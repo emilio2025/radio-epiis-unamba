@@ -1,0 +1,83 @@
+---
+// Ingreso al panel de la radio (roles: administrador y operador). Página pública.
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+if (Astro.locals.usuario) return Astro.redirect('/');
+const vuelta = Astro.url.searchParams.get('vuelta') ?? '/';
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#05080a" />
+    <meta name="description" content="Ingreso al sistema de control y operación de Radio Sol Andino 98.7 FM, Apurímac." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>Ingresar · Radio Sol Andino</title>
+    <script is:inline>
+      try { let t = localStorage.getItem('tema'); if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'oscuro'; document.documentElement.dataset.tema = t; } catch {}
+    </script>
+  </head>
+  <body class="grid min-h-dvh place-items-center px-4 py-8">
+    <main class="card w-full max-w-[420px] p-8 max-sm:p-6">
+      <div class="flex items-center gap-3">
+        <Logo size={44} />
+        <div>
+          <h1 class="font-display text-[22px] leading-7 font-bold tracking-[.04em] text-hi">SOL ANDINO</h1>
+          <p class="font-mono text-[11px] tracking-[.16em] text-muted">RADIO · 98.7 FM · APURÍMAC</p>
+        </div>
+      </div>
+      <p class="mt-6 text-[15px] leading-[22px] text-soft">Ingresa con tu cuenta para operar la cabina, la música y la parrilla.</p>
+      <form id="f-login" class="mt-5 flex flex-col gap-4" novalidate>
+        <label class="text-xs font-semibold text-muted">Correo
+          <input name="correo" type="email" autocomplete="username" required class="field mt-1.5" placeholder="tu.nombre@solandino.pe"
+            data-error="Escribe el correo con el que te registraron, por ejemplo operador@solandino.pe." />
+        </label>
+        <label class="text-xs font-semibold text-muted">Contraseña
+          <span class="relative mt-1.5 block">
+            <input name="clave" type="password" autocomplete="current-password" required class="field pr-24" data-error="Escribe tu contraseña." />
+            <button type="button" id="ver" class="link absolute top-1/2 right-3 -translate-y-1/2 text-xs" aria-pressed="false">Mostrar</button>
+          </span>
+        </label>
+        <p id="msg" role="alert" class="hidden rounded-lg border border-coral/40 bg-coral/[.08] px-3 py-2.5 text-[13px] leading-[18px] text-soft"></p>
+        <button class="btn-primary h-12 text-[15px]" data-cargando="Ingresando…">Ingresar</button>
+      </form>
+      <div class="mt-4 flex justify-end"><button type="button" data-cambiar-idioma class="btn-ghost h-10 !px-3.5 py-0 text-[13px]" aria-label="Cambiar idioma: español o quechua">🌐 <span data-idioma-corto data-no-traducir>ES</span></button></div>
+      <div class="mt-4 border-t border-white/[.08] pt-4 text-[13px] leading-5 text-muted">
+        ¿Eres oyente? <a href="/escuchar" class="link">Escucha la radio en vivo y envía tu saludo</a>.
+      </div>
+    </main>
+    <script define:vars={{ vuelta }}>
+      const f = document.getElementById('f-login'), msg = document.getElementById('msg'), clave = f.clave;
+      document.getElementById('ver').onclick = (e) => {
+        const on = clave.type === 'password'; clave.type = on ? 'text' : 'password';
+        e.currentTarget.textContent = on ? 'Ocultar' : 'Mostrar'; e.currentTarget.setAttribute('aria-pressed', String(on));
+      };
+      const avisar = (t, campo) => { msg.textContent = t; msg.classList.remove('hidden'); campo?.focus(); };
+      f.onsubmit = async (e) => {
+        e.preventDefault(); msg.classList.add('hidden');
+        if (!f.correo.value.trim()) return avisar(f.correo.dataset.error, f.correo);
+        if (!clave.value) return avisar(clave.dataset.error, clave);
+        const b = f.querySelector('button.btn-primary'), antes = b.textContent;
+        b.disabled = true; b.setAttribute('aria-busy', 'true'); b.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>' + b.dataset.cargando + '</span>';
+        try {
+          const r = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ correo: f.correo.value, clave: clave.value }) });
+          const d = await r.json().catch(() => ({}));
+          if (r.ok) return location.replace(vuelta.startsWith('/') && !vuelta.startsWith('//') ? vuelta : '/');
+          avisar(`${d.error ?? 'No se pudo ingresar'}. ${d.detalle ?? ''}`, r.status === 401 ? clave : null);
+        } catch { avisar('Sin conexión con el servidor. Revisa tu internet e inténtalo de nuevo.'); }
+        b.disabled = false; b.removeAttribute('aria-busy'); b.textContent = antes;
+      };
+    </script>
+
+    <script>
+      // Idioma (español / quechua) también en las páginas públicas
+      import { iniciarIdioma, ponerIdioma, idiomaActual } from '../i18n/idioma';
+      iniciarIdioma();
+      const pintarIdioma = () => document.querySelectorAll('[data-idioma-corto]').forEach((e) => (e.textContent = idiomaActual() === 'qu' ? 'QU' : 'ES'));
+      pintarIdioma();
+      document.querySelectorAll('[data-cambiar-idioma]').forEach((b) => b.addEventListener('click', () => { ponerIdioma(idiomaActual() === 'qu' ? 'es' : 'qu'); pintarIdioma(); }));
+    </script>
+  </body>
+</html>

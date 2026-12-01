@@ -1,0 +1,83 @@
+---
+import App from '../layouts/App.astro';
+import Modal from '../components/Modal.astro';
+import OyentesBasica from '../components/niveles/OyentesBasica.astro';
+// Todo lo que se muestra aquí sale de /api/oyentes (MySQL: audiencia_hora y escuchas); mientras llega, skeleton
+const rangos = [['hoy', 'Hoy'], ['7d', '7 días'], ['30d', '30 días']];
+const TARJETAS = [['ahora', 'Oyentes en vivo'], ['pico', 'Pico del rango'], ['promedio', 'Promedio por hora'], ['media', 'Escucha media']];
+const esq = (n: number) => Array.from({ length: n }, () => '<div class="flex flex-col gap-1.5"><span class="esqueleto-t h-3.5 w-3/4"></span><span class="esqueleto-t h-2 w-full"></span></div>').join('');
+---
+<App title="Oyentes" active="Oyentes">
+  <div class="flex min-w-0 flex-col gap-4" data-niveles="intermedio avanzado">
+    <!-- INDICADORES -->
+    <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {TARJETAS.map(([id, label]) => (
+        <section class="card flex flex-col gap-1" aria-busy="true" data-tarjeta={id}>
+          <p class="label !text-muted">{label}</p>
+          <b id={`k-${id}`} class="font-mono text-4xl leading-[48px] font-bold whitespace-nowrap text-hi tabular-nums"><span class="esqueleto-t h-9 w-20"></span></b>
+          <p id={`n-${id}`} class="text-[12.5px] leading-[17px] font-bold text-muted"><span class="esqueleto-t w-24"></span></p>
+        </section>
+      ))}
+    </div>
+
+    <!-- GRÁFICO -->
+    <section class="card flex flex-col gap-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="label">Oyentes por hora</p>
+          <p id="rango-txt" class="mt-1 text-[12.5px] leading-[17px] text-muted">Promedio del rango seleccionado</p>
+        </div>
+        <div id="rangos" class="seg max-w-full overflow-x-auto" role="group" aria-label="Rango de fechas">
+          {rangos.map(([r, t]) => <button type="button" class="!px-3" data-rango={r} aria-pressed={r === '7d' ? 'true' : 'false'}>{t}</button>)}
+          <button type="button" class="!px-3" id="btn-rango" aria-pressed="false">📅 Rango…</button>
+        </div>
+      </div>
+      <div class="relative h-[300px] rounded-xl bg-black/30 px-5 pt-[15px] pb-[38px]">
+        <div id="barras" class="flex h-full items-end justify-between gap-1" role="img" aria-label="Oyentes por hora del día" aria-busy="true">
+          {Array.from({ length: 24 }, (_, h) => <span class="esqueleto-t !min-w-0 w-7 rounded-b-none" style={`height:${30 + ((h * 37) % 55)}%`}></span>)}
+        </div>
+        <div class="absolute inset-x-5 bottom-[15px] flex justify-between font-mono text-[11px] leading-[13px] text-faint">
+          {Array.from({ length: 24 }, (_, h) => <span class="w-7 text-center">{h % 3 === 0 ? `${String(h).padStart(2, '0')}h` : ''}</span>)}
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <aside class="flex min-w-0 flex-col gap-4" data-niveles="intermedio avanzado">
+    <section class="card flex flex-col gap-3">
+      <p class="label">Por dónde escuchan</p>
+      <div id="canales" class="flex min-h-[196px] flex-col gap-3" set:html={esq(4)}></div>
+    </section>
+
+    <section class="card flex flex-col gap-2.5">
+      <p class="label">Ciudades</p>
+      <div id="ciudades" class="flex min-h-[290px] flex-col gap-2.5" set:html={esq(6)}></div>
+    </section>
+
+    <!-- PUNTOS DE MONTAJE Y DISPOSITIVOS (solo nivel avanzado) -->
+    <section class="card flex flex-col gap-2.5" data-niveles="avanzado">
+      <div class="flex items-center justify-between gap-3"><p class="label">Dispositivos</p><span class="pill c-violet">Avanzado</span></div>
+      <div id="dispositivos" class="flex flex-col gap-2.5" set:html={esq(4)}></div>
+      <p class="text-xs leading-4 text-muted">«Oyentes en vivo» cuenta a quienes escuchan ahora en <a href="/escuchar" class="link">/escuchar</a> (se actualiza cada 30 s). El histórico por hora viene de la tabla de audiencia.</p>
+    </section>
+
+    <button id="btn-exportar" type="button" class="btn h-12 border border-aqua/55 bg-white/[.06] px-4 text-[13px] leading-5 font-bold text-aqua" data-cargando="Preparando reporte…">⬇&nbsp; Exportar reporte para anunciantes</button>
+  </aside>
+
+  <OyentesBasica />
+
+  <Fragment slot="modales">
+    <Modal id="m-rango" etiqueta="OYENTES" tono="mint" titulo="Elegir rango de fechas">
+      <form id="f-rango" class="mt-4 flex flex-col gap-3">
+        <div class="grid grid-cols-2 gap-3">
+          <label class="text-xs font-semibold text-muted">Desde<input name="desde" type="date" value="2026-10-19" class="field mt-1.5" required /></label>
+          <label class="text-xs font-semibold text-muted">Hasta<input name="hasta" type="date" value="2026-10-25" class="field mt-1.5" required /></label>
+        </div>
+        <button class="btn-primary mt-2 h-[46px]" data-cargando="Consultando…" data-listo="Listo">Ver ese rango</button>
+        <button type="button" data-cerrar="m-rango" class="btn-ghost h-[46px]">Cancelar</button>
+      </form>
+    </Modal>
+  </Fragment>
+</App>
+
+<script>import '../scripts/oyentes.ts'; import '../scripts/basico.ts';</script>

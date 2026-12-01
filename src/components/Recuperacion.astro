@@ -1,0 +1,39 @@
+---
+// Act. 24 · Vista de recuperación guiada (404, 500 y sin red).
+// Siempre dice qué pasó, tranquiliza sobre la transmisión y ofrece caminos de vuelta: nunca deja al usuario sin salida.
+interface Props { codigo: string; tono: 'amber' | 'coral' | 'aqua'; titulo: string; texto: string; icono: string }
+const { codigo, tono, titulo, texto, icono } = Astro.props;
+const atajos = [
+  { href: '/', t: 'Cabina', d: 'Lo que suena ahora' },
+  { href: '/musica', t: 'Música', d: 'Biblioteca y listas' },
+  { href: '/parrilla', t: 'Parrilla', d: 'Programación semanal' },
+  { href: '/sonido', t: 'Sonido', d: 'Ecualizador y perfiles' },
+  { href: '/oyentes', t: 'Oyentes', d: 'Audiencia y horarios' },
+  { href: '/pedido', t: 'Pedidos', d: 'Saludos y dedicatorias' },
+];
+---
+<section class={`card c-${tono} col-span-full mx-auto w-full max-w-[880px] p-7 max-sm:p-5`} aria-labelledby="rec-t">
+  <div class="flex flex-wrap items-start gap-5">
+    <span class="grid h-16 w-16 flex-none place-items-center rounded-2xl text-3xl" style="background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)" aria-hidden="true">{icono}</span>
+    <div class="min-w-0 flex-1">
+      <p class="label" style="color:var(--c)" data-no-traducir>{codigo}</p>
+      <h1 id="rec-t" class="mt-1 font-display text-[26px] leading-8 font-semibold text-hi text-balance">{titulo}</h1>
+      <p class="mt-2 max-w-[62ch] text-[14px] leading-[21px] text-soft">{texto}</p>
+      <slot />
+      <p class="region mt-4 flex items-center gap-2.5 px-3.5 py-2.5 text-[13px] leading-[18px] text-soft">
+        <span class="h-2.5 w-2.5 flex-none animate-pulse rounded-full bg-mint" aria-hidden="true"></span>
+        La transmisión no se detuvo: el AutoDJ sigue sonando mientras vuelves.
+      </p>
+    </div>
+  </div>
+  <nav class="mt-6" aria-label="Volver a una sección">
+    <p class="label !text-muted">Ir directo a</p>
+    <ul class="mt-2 grid grid-cols-3 gap-2 max-md:grid-cols-2">
+      {atajos.map((a) => (
+        <li><a href={a.href} class="region flex flex-col px-4 py-3 transition hover:bg-white/[.08] focus-visible:outline-2 focus-visible:outline-mint">
+          <b class="text-[14px] leading-5 text-hi">{a.t}</b><span class="text-xs leading-4 text-muted">{a.d}</span>
+        </a></li>
+      ))}
+    </ul>
+  </nav>
+</section>

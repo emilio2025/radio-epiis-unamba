@@ -1,0 +1,12 @@
+---
+// Ventana modal del diseño V8. Flowbite (Modal) se encarga de abrirla, cerrarla y del fondo.
+interface Props { id: string; etiqueta?: string; tono?: string; titulo: string; ancho?: string }
+const { id, etiqueta, tono = 'amber', titulo, ancho } = Astro.props;
+---
+<div id={id} tabindex="-1" aria-hidden="true" class="fixed inset-0 z-50 hidden items-center justify-center overflow-y-auto p-4">
+  <div class="modal-card" style={ancho ? `width:min(92vw,${ancho})` : undefined} role="dialog" aria-modal="true" aria-labelledby={`${id}-t`}>
+    {etiqueta && <span class={`pill c-${tono}`}>{etiqueta}</span>}
+    <h2 id={`${id}-t`} class="mt-4 font-display text-2xl leading-[30px] font-semibold text-hi">{titulo}</h2>
+    <slot />
+  </div>
+</div>

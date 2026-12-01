@@ -1,0 +1,38 @@
+{
+  "name": "g1-sistema-radial",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Sistema de Control y Operación Radial · Radio Sol Andino. Astro 6 + Tailwind CSS 4 + Flowbite 4.",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "node --env-file-if-exists=.env server.mjs",
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "db:generar": "node database/generar_seed.mjs",
+    "audios:generar": "python database/generar_audios.py",
+    "db:instalar": "node --env-file-if-exists=.env database/importar.mjs",
+    "start:railway": "node database/importar.mjs --si-vacia && node server.mjs"
+  },
+  "dependencies": {
+    "@astrojs/node": "^10.1.4",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/manrope": "^5.3.0",
+    "@fontsource-variable/sora": "^5.3.0",
+    "@fontsource-variable/unbounded": "^5.3.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^6.4.8",
+    "bcryptjs": "^3.0.3",
+    "compression": "^1.8.2",
+    "express": "^4.22.3",
+    "flowbite": "^4.0.2",
+    "mysql2": "^3.26.0",
+    "tailwindcss": "^4.3.5"
+  },
+  "overrides": {
+    "vite": "^7.3.2"
+  }
+}

@@ -1,0 +1,155 @@
+---
+import App from '../layouts/App.astro';
+import Modal from '../components/Modal.astro';
+import ParrillaBasica from '../components/niveles/ParrillaBasica.astro';
+import { sql } from '../lib/db';
+import { semana } from '../lib/semana';
+const S = semana(), DIAS = S.dias;
+const CONDUCTORES = (await sql<{ nombre: string }>('SELECT nombre FROM conductores ORDER BY nombre')).map((c) => c.nombre);
+const esAdmin = Astro.locals.usuario?.rol === 'administrador';
+// Calendario semanal: de 06:00 a 22:00, 40 px por hora
+const H0 = 6, H1 = 24, PX = 40; // de 06:00 a medianoche
+const horas = Array.from({ length: H1 - H0 }, (_, i) => H0 + i);
+---
+<App title="Parrilla" active="Parrilla">
+  <script is:inline define:vars={{ par: { dias: DIAS, hoy: S.hoy, iso: S.iso, esAdmin } }}>window.PARRILLA = par;</script>
+  <div class="flex min-w-0 flex-col gap-4" data-niveles="intermedio avanzado">
+    <!-- ENCABEZADO -->
+    <section class="card flex flex-col gap-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="label">Parrilla de programación</p>
+          <h1 class="mt-1 font-display text-[22px] leading-7 font-semibold text-hi">{S.titulo}</h1>
+          <p id="resumen-txt" class="mt-1 text-[12.5px] leading-[17px] text-muted"><span class="esqueleto-t w-48">Cargando…</span></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <input id="buscar" type="search" class="field w-[220px]" placeholder="🔍  Buscar programa…" aria-label="Buscar programa" autocomplete="off" />
+          <button id="btn-nuevo" type="button" class="btn-primary h-10 py-0" aria-describedby={esAdmin ? undefined : 'solo-admin'}>＋&nbsp; Nuevo programa</button>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div id="dias" class="seg seg-b max-w-full overflow-x-auto lg:hidden" role="group" aria-label="Día que se muestra">
+          {DIAS.map((d, i) => <button type="button" aria-pressed={i === S.hoy ? 'true' : 'false'} data-dia={i}>{d}</button>)}
+        </div>
+        <p class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
+          <span class="flex items-center gap-1.5"><i class="h-2.5 w-2.5 rounded-sm border-2 border-coral"></i>Al aire ahora</span>
+          <span class="flex items-center gap-1.5"><i class="h-2.5 w-2.5 rounded-sm border-2 border-dashed border-amber"></i>Sin conductor</span>
+          <span class="flex items-center gap-1.5" data-niveles="avanzado"><i class="h-2.5 w-2.5 rounded-sm bg-violet"></i>Arrastra para mover · Alt + flechas</span>
+        </p>
+      </div>
+      {!esAdmin && <p id="solo-admin" class="text-xs leading-4 text-amber">Tu cuenta es de operador: puedes ver la parrilla; crear, mover o quitar programas lo hace un administrador.</p>}
+    </section>
+
+    <!-- CALENDARIO SEMANAL -->
+    <section class="card overflow-x-auto p-0" aria-labelledby="cal-t">
+      <h2 id="cal-t" class="sr-only">Calendario semanal de programas</h2>
+      <div id="cal" class="cal" style={`--h:${PX}px;--n:${H1 - H0}`} data-h0={H0} data-h1={H1} data-px={PX}>
+        <div class="cal-cab">
+          <span></span>
+          {DIAS.map((d, i) => <b class="cal-dia" data-col={i} data-hoy={i === S.hoy ? '' : undefined}>{d}{i === S.hoy && <small class="font-medium text-muted"> · hoy</small>}</b>)}
+        </div>
+        <div class="cal-cuerpo">
+          <div class="cal-horas" aria-hidden="true">{horas.map((h) => <span>{String(h).padStart(2, '0')}:00</span>)}</div>
+          {DIAS.map((d, i) => (
+            <div class="cal-col" data-col={i} data-hoy={i === S.hoy ? '' : undefined} role="group" aria-label={`Programas del ${d}`}>
+              {[0, 1, 2].map((k) => <span class="esqueleto-t absolute right-1 left-1 !rounded-lg" style={`top:${(k * 4 + (i % 3)) * PX}px;height:${(2 + (k % 2)) * PX}px`} aria-hidden="true"></span>)}
+            </div>
+          ))}
+          <i id="cal-ahora" class="cal-ahora" hidden aria-hidden="true"></i>
+        </div>
+      </div>
+      <p id="vacio" hidden class="py-6 text-center text-[13px] text-muted">Ningún programa coincide con la búsqueda.</p>
+    </section>
+  </div>
+
+  <aside class="flex min-w-0 flex-col gap-4" data-niveles="intermedio avanzado">
+    <section class="card flex flex-col gap-3">
+      <p class="label">Resumen del día</p>
+      {[['Horas en vivo', 'rd-vivo'], ['Horas con AutoDJ', 'rd-autodj'], ['Horas sin programa', 'rd-libre']].map(([k, id]) => (
+        <p class="flex items-center justify-between text-[13px] leading-[18px] text-muted">{k}<b id={id} class="font-mono text-[15px] leading-5 font-bold text-hi">—</b></p>
+      ))}
+      <p class="flex items-center justify-between text-[13px] leading-[18px] text-muted">Programas sin conductor<b id="sin-cond" class="font-mono text-[15px] leading-5 font-bold text-amber">—</b></p>
+    </section>
+
+    <section id="alerta" hidden class="glass flex flex-col items-start gap-2.5 border-amber/45 bg-amber/[.08] px-5 py-[18px]">
+      <p class="label !text-amber">Atención</p>
+      <b class="text-sm leading-[19px] font-bold text-amber">«Tarde deportiva» no tiene conductor</b>
+      <p class="text-[12.5px] leading-[17px] text-muted">Si nadie lo toma, sonará el AutoDJ de 14:00 a 16:00.</p>
+      <button id="btn-asignar" type="button" class="btn-tone py-[11px]">Asignar conductor</button>
+    </section>
+
+    <section class="card flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-3">
+        <b class="text-[13px] leading-[18px] font-semibold text-hi">Repetir parrilla cada semana</b>
+        <button id="repetir" type="button" role="switch" aria-checked="true" class="toggle" aria-label="Repetir parrilla cada semana"></button>
+      </div>
+      <p class="text-xs leading-[18px] text-muted">Los cambios de esta semana se copian a la siguiente.</p>
+    </section>
+    <!-- REGLAS DE ROTACIÓN DEL AUTODJ (solo nivel avanzado) -->
+    <section class="card flex flex-col gap-3.5" data-niveles="avanzado">
+      <div class="flex items-center justify-between gap-3"><p class="label">Reglas de rotación del AutoDJ</p><span class="pill c-violet">Avanzado</span></div>
+      <label class="text-xs font-semibold text-muted"><span class="flex justify-between">No repetir artista antes de<b class="font-mono text-hi"><output>30</output> min</b></span>
+        <input type="range" min="0" max="120" step="15" value="30" class="proc mt-3 w-full" style="--p:25%" data-ajuste-rango />
+        <span class="escala" aria-hidden="true">{[0, 30, 60, 90, 120].map((m) => <span style={`left:${m / 1.2}%`}><i></i>{m}</span>)}</span>
+      </label>
+      <label class="text-xs font-semibold text-muted"><span class="flex justify-between">No repetir canción antes de<b class="font-mono text-hi"><output>3</output> h</b></span>
+        <input type="range" min="1" max="12" value="3" class="proc mt-3 w-full" style="--p:18.2%" data-ajuste-rango />
+        <span class="escala" aria-hidden="true">{[1, 3, 6, 9, 12].map((m) => <span style={`left:${((m - 1) / 11) * 100}%`}><i></i>{m}</span>)}</span>
+      </label>
+      <div class="flex flex-col gap-2">
+        <p class="flex justify-between text-xs font-semibold text-muted">Mezcla de géneros<b id="mezcla-total" class="font-mono text-hi">100 %</b></p>
+        <div class="flex h-2.5 overflow-hidden rounded-full" aria-hidden="true">
+          <i id="mz-huayno" class="block bg-mint" style="width:60%"></i><i id="mz-criolla" class="block bg-aqua" style="width:25%"></i><i id="mz-cumbia" class="block bg-violet" style="width:15%"></i>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          {[['huayno', 'Huayno', 60, 'mint'], ['criolla', 'Criolla', 25, 'aqua'], ['cumbia', 'Cumbia', 15, 'violet']].map(([id, n, v, t]) => (
+            <label class={`c-${t} flex flex-col gap-1 text-xs font-semibold text-muted`}><span class="flex items-center gap-1.5"><i class="h-2 w-2 rounded-full bg-(--c)"></i>{n}</span>
+              <span class="flex items-center gap-1"><input type="number" min="0" max="100" step="5" value={v} data-mezcla={id} class="field !px-2 !py-1.5 text-center font-mono" aria-label={`Porcentaje de ${n}`} />%</span></label>
+          ))}
+        </div>
+        <p id="mezcla-aviso" class="text-xs leading-4 text-amber" hidden>La mezcla debe sumar 100 %.</p>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" class="btn-ghost flex-1 !py-2 text-xs" data-exportar="CSV" data-cargando="Exportando…" data-listo="Exportado">⬇&nbsp; Exportar CSV</button>
+        <button type="button" class="btn-ghost flex-1 !py-2 text-xs" data-exportar="iCal" data-cargando="Exportando…" data-listo="Exportado">⬇&nbsp; Exportar iCal</button>
+      </div>
+    </section>
+  </aside>
+
+  <ParrillaBasica />
+
+  <Fragment slot="modales">
+    <Modal id="m-paso-b" etiqueta="CAMBIO DE PROGRAMA" tono="amber" titulo="¿Dar paso al siguiente programa?">
+      <p class="mt-4 text-sm leading-[18px] text-muted">Termina lo que está al aire y entra el siguiente programa de la parrilla. La canción actual se desvanece en 3 segundos.</p>
+      <button id="b-paso-ok" type="button" data-cargando="Dando paso…" class="btn-primary mt-4 h-[54px] w-full rounded-[14px]">▶&nbsp; Sí, dar paso ahora</button>
+      <button type="button" data-cerrar="m-paso-b" class="btn-ghost mt-3 h-[46px] w-full">Seguir con mi programa</button>
+    </Modal>
+    <Modal id="m-programa" etiqueta="PARRILLA" tono="mint" titulo="Nuevo programa" ancho="540px">
+      <form id="f-programa" class="mt-4 flex flex-col gap-3" novalidate>
+        <label class="text-xs font-semibold text-muted">Día
+          <select name="dia" class="field mt-1.5">{DIAS.map((d, i) => <option value={i}>{d}</option>)}</select>
+        </label>
+        <label class="text-xs font-semibold text-muted">Nombre del programa
+          <input name="programa" class="field mt-1.5" placeholder="Ej.: Tarde deportiva" required maxlength="40" data-error="Falta el nombre del programa: así aparecerá en la cabina y en la parrilla. Escríbelo para guardar." />
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="text-xs font-semibold text-muted">Empieza<input name="ini" type="time" class="field mt-1.5" required /></label>
+          <label class="text-xs font-semibold text-muted">Termina<input name="fin" type="time" class="field mt-1.5" required /></label>
+        </div>
+        <label class="text-xs font-semibold text-muted">Conductor
+          <input name="conductor" class="field mt-1.5" list="conductores" placeholder="Escribe 2 letras: «Ro» → Rosa Huamán" autocomplete="off" />
+          <datalist id="conductores">{CONDUCTORES.map((c) => <option value={c} />)}</datalist>
+        </label>
+        <div id="cruce" hidden class="flex flex-col items-start gap-2 rounded-xl border border-amber/45 bg-amber/10 px-3.5 py-3" role="alert">
+          <b id="cruce-txt" class="text-[13px] leading-5 font-bold text-amber"></b>
+          <button id="cruce-mover" type="button" class="btn-tone"></button>
+        </div>
+        <button id="btn-guardar" class="btn-primary mt-2 h-[46px]" data-cargando="Guardando…" data-listo="Guardado">Guardar programa</button>
+        <button id="btn-quitar" type="button" class="btn-ghost h-[46px] !text-coral" hidden>Quitar de la parrilla</button>
+        <button type="button" data-cerrar="m-programa" class="btn-ghost h-[46px]">Cancelar</button>
+      </form>
+    </Modal>
+  </Fragment>
+</App>
+
+<script>import '../scripts/parrilla.ts'; import '../scripts/basico.ts';</script>

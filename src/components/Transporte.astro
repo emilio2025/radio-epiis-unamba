@@ -1,0 +1,15 @@
+---
+// Barra de transporte persistente: lo que suena y el micrófono, visibles desde cualquier módulo.
+---
+<footer class="sticky bottom-4 z-20 flex min-h-[60px] flex-wrap items-center gap-4 rounded-2xl border border-mint/35 bg-panel/[.88] px-3.5 py-2.5 shadow-[0_18px_40px_-8px_rgb(0_0_0/.45)] backdrop-blur-[28px]" aria-label="Al aire ahora">
+  <span class="pill c-coral">AL AIRE</span>
+  <div class="w-[260px] max-md:w-auto max-md:flex-1">
+    <p class="truncate font-display text-sm leading-[18px] font-semibold text-hi" data-np="titulo"><span class="esqueleto-t w-32">Cargando…</span></p>
+    <p class="truncate text-[12.5px] leading-4 text-muted" data-np="meta-corta">&nbsp;</p>
+  </div>
+  <div class="bar h-[5px] min-w-24 flex-1 max-md:hidden"><i data-np="barra" style="width:0"></i></div>
+  <b class="font-mono text-[16px] leading-[21px] font-bold text-hi tabular-nums" data-np="restan-corto">−-:--</b>
+  <span class="vu vu-mini max-sm:hidden" data-n="10" aria-hidden="true"></span>
+  <button type="button" data-mic="mini" class="btn-danger rounded-[10px] px-3.5 py-[9px] text-[13px] leading-4 shadow-none">🎙&nbsp; Hablar</button>
+  <a href="/" class="btn-ghost rounded-[10px] px-3.5 py-[9px]">↩&nbsp; Volver a la cabina</a>
+</footer>

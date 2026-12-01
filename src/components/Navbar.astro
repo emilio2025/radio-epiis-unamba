@@ -1,0 +1,163 @@
+---
+import Logo from './Logo.astro';
+import { ESTACION } from '../data/radio';
+import { IDIOMAS } from '../i18n/idioma';
+interface Props { active: string }
+const { active } = Astro.props;
+const tabs: [string, string, string?][] = [
+  ['Cabina', '/'], ['Música', '/musica'], ['Parrilla', '/parrilla'], ['Sonido', '/sonido', 'intermedio avanzado'], ['Oyentes', '/oyentes'],
+];
+const cabina = active === 'Cabina';
+const u = Astro.locals.usuario;
+const iniciales = u ? u.nombre.split(' ').map((x) => x[0]).slice(0, 2).join('').toUpperCase() : '··';
+const niveles = [
+  ['basico', 'Básico', 'Al aire, música, cuñas y avisos.'],
+  ['intermedio', 'Intermedio', 'Además parrilla completa, mensajes, ecualizador de 5 bandas y estadísticas.'],
+  ['avanzado', 'Avanzado', 'Además cola del AutoDJ, servidor, compresor y limitador, reglas de rotación, datos técnicos de cada canción y puntos de montaje.'],
+];
+---
+<header class="glass relative z-30 flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 rounded-[18px] bg-white/[.06] px-5 py-2.5">
+  <a href="/" class="flex flex-none items-center gap-3" title="Radio Sol Andino · ir a la cabina">
+    <Logo />
+    <span>
+      <span class="block font-logo text-[15px] leading-[19px] font-bold tracking-[.06em] text-hi">{ESTACION.nombre}</span>
+      <span class="mt-px block font-mono text-[9.5px] leading-[11px] font-medium tracking-[.14em] text-mint/85">{ESTACION.lema}</span>
+    </span>
+    <span class="sr-only">· ir a la cabina</span>
+  </a>
+
+  <div class:list={['nav-centro flex flex-none items-center gap-3 max-lg:order-last max-lg:flex-auto max-lg:w-full max-lg:overflow-x-auto', cabina ? 'lg:ml-auto lg:mr-[13px]' : 'lg:ml-6']}>
+    <nav class="seg seg-b seg-nav max-w-full overflow-x-auto" aria-label="Módulos">
+      {tabs.map(([t, href, niv]) => <a href={href} data-niveles={niv} aria-current={t === active ? 'page' : undefined}>{t}</a>)}
+    </nav>
+    {cabina && (
+      <a href="/oyentes" class="flex items-center gap-1.5 rounded-full border border-mint/35 bg-white/[.06] px-2.5 py-[7px] max-xl:hidden" title="Ver oyentes">
+        <b class="font-mono text-[13px] leading-[17px] font-bold text-hi" data-np="oyentes">—</b>
+        <span class="text-[12px] leading-[15px] text-mint">oyentes en vivo</span>
+      </a>
+    )}
+  </div>
+
+  <div class="ml-auto flex items-center gap-3 max-sm:gap-1.5 lg:ml-0" class:list={[!cabina && 'lg:!ml-auto']}>
+    <button id="btn-hora" type="button" title="Cambiar formato de hora (24 h / 12 h)"
+      class="mr-1 flex flex-col items-end rounded-lg px-1.5 py-0.5 text-right hover:bg-white/[.06] max-sm:hidden" data-no-traducir>
+      <span class="sr-only">Cambiar formato de hora:</span>
+      <time id="reloj" class="font-mono text-sm leading-[18px] whitespace-nowrap text-soft tabular-nums">10:42:18</time>
+      <time id="fecha-hoy" class="font-mono text-[11.5px] leading-[13px] text-muted tabular-nums" data-fecha>16/11/2026</time>
+    </button>
+    <span class="flex items-center gap-2 rounded-full border border-onair/55 bg-onair/[.16] py-[7px] pr-3.5 pl-3 whitespace-nowrap max-sm:gap-1.5 max-sm:pr-2.5 max-sm:pl-2">
+      <i class="pulso h-2 w-2 rounded-full bg-onair"></i>
+      <b class="text-xs leading-4 font-bold tracking-[.08em] text-rose">AL AIRE</b>
+    </span>
+    <button id="btn-idioma" data-dropdown-toggle="dd-idioma" data-dropdown-placement="bottom-end" type="button" title="Cambiar idioma"
+      class="flex items-center gap-1.5 rounded-full border border-white/[.12] bg-white/[.06] px-3 py-[7px] text-xs leading-4 font-semibold text-soft hover:bg-white/10">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z" /></svg>
+      <span class="sr-only">Idioma:</span> <span id="idioma-txt" data-no-traducir>ES</span>
+    </button>
+    <div id="dd-idioma" class="z-50 hidden w-[230px] rounded-2xl border border-white/[.12] bg-panel/95 p-2 shadow-[0_18px_40px_-8px_rgb(0_0_0/.7)] backdrop-blur-xl">
+      <p class="label px-3 pt-2 pb-1.5 !text-muted">Idioma</p>
+      {IDIOMAS.map((i) => (
+        <button type="button" role="menuitemradio" data-idioma-op={i.id} aria-checked="false" lang={i.lang} data-no-traducir
+          class="flex w-full items-center justify-between gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left hover:bg-white/[.06] aria-checked:border-mint/45 aria-checked:bg-mint/[.08]">
+          <b class="text-[13px] leading-[18px] font-bold text-hi">{i.nombre}</b>
+          <span class="font-mono text-[12px] text-muted">{i.corto}</span>
+        </button>
+      ))}
+      <div class="region mx-1 mt-2 px-2 pt-3 pb-1.5">
+        <p class="label pb-2 !text-muted">Formato regional</p>
+        <dl class="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 text-xs leading-4">
+          <dt class="text-muted">Fecha</dt><dd class="text-right font-mono text-hi" data-fecha>16/11/2026</dd>
+          <dt class="text-muted">Hora</dt>
+          <dd class="flex justify-end">
+            <span class="seg seg-b" role="group" aria-label="Formato de hora">
+              <button type="button" data-hora-op="24h" aria-pressed="true" class="whitespace-nowrap">24 h</button>
+              <button type="button" data-hora-op="12h" aria-pressed="false" class="whitespace-nowrap">12 h</button>
+            </span>
+          </dd>
+          <dt class="text-muted">Moneda</dt><dd class="text-right font-mono text-hi"><span data-moneda="1250">S/ 1,250.00</span> <span class="text-muted">(PEN)</span></dd>
+        </dl>
+      </div>
+    </div>
+    <button id="btn-nivel" data-dropdown-toggle="dd-nivel" data-dropdown-placement="bottom-end" type="button"
+      class="rounded-full border border-white/[.12] bg-white/[.06] px-3 py-[7px] text-xs leading-4 font-semibold text-soft hover:bg-white/10" title="Cambiar nivel de interfaz">
+      <span class="sr-only">Nivel de interfaz:</span> <span id="nivel-txt">Intermedio</span>
+    </button>
+    <div id="dd-nivel" class="z-50 hidden w-[272px] rounded-2xl border border-white/[.12] bg-panel/95 p-2 shadow-[0_18px_40px_-8px_rgb(0_0_0/.7)] backdrop-blur-xl">
+      <p class="label px-3 pt-2 pb-1.5 !text-muted">Nivel de interfaz</p>
+      {niveles.map(([id, nombre, d]) => (
+        <button type="button" role="menuitemradio" data-nivel-op={id} aria-checked="false"
+          class="block w-full rounded-xl border border-transparent px-3 py-2.5 text-left hover:bg-white/[.06] aria-checked:border-mint/45 aria-checked:bg-mint/[.08]">
+          <b class="block text-[13px] leading-[18px] font-bold text-hi">{nombre}</b>
+          <span class="block text-xs leading-4 text-muted">{d}</span>
+        </button>
+      ))}
+      <button type="button" data-abrir-atajos class="region mt-2 flex w-full items-center justify-between gap-3 rounded-xl px-3 pt-3 pb-2.5 text-left hover:bg-white/[.06]">
+        <b class="text-[13px] leading-[18px] font-bold text-hi">Atajos de teclado</b><kbd class="tecla">?</kbd>
+      </button>
+    </div>
+    <button id="btn-contraste" type="button" aria-pressed="false" title="Alto contraste (Alt + C)"
+      class="-ml-1.5 grid h-8 w-8 flex-none place-items-center rounded-full border border-white/[.12] bg-white/[.06] text-soft hover:text-hi aria-pressed:border-mint aria-pressed:text-mint max-sm:hidden">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" /></svg>
+      <span class="sr-only">Alto contraste</span>
+    </button>
+    <button id="btn-tema" type="button" aria-label="Cambiar a modo claro" title="Cambiar a modo claro"
+      class="-ml-1.5 grid h-8 w-8 flex-none place-items-center rounded-full border border-white/[.12] bg-white/[.06] text-soft hover:text-hi">
+      <svg class="icono-sol" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" /></svg>
+      <svg class="icono-luna" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z" /></svg>
+    </button>
+    <button type="button" data-abrir-voz title="Órdenes por voz (Alt + V)"
+      class="-ml-1.5 grid max-sm:hidden h-8 w-8 flex-none place-items-center rounded-full border border-white/[.12] bg-white/[.06] text-soft hover:text-hi">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+      <span class="sr-only">Órdenes por voz</span>
+    </button>
+    <button id="btn-sonido" data-dropdown-toggle="dd-sonido" data-dropdown-placement="bottom-end" type="button" aria-label="Sonido y voz"
+      class="-ml-1.5 grid h-8 w-8 flex-none place-items-center rounded-full border border-white/[.12] bg-white/[.06] text-sm hover:bg-white/10 data-[apagado=true]:opacity-60" data-no-traducir>🔊</button>
+    <div id="dd-sonido" class="z-50 hidden w-[292px] rounded-2xl border border-white/[.12] bg-panel/95 p-2 shadow-[0_18px_40px_-8px_rgb(0_0_0/.7)] backdrop-blur-xl">
+      <p class="label px-3 pt-2 pb-1.5 !text-muted">Sonido y voz</p>
+      <div class="grid gap-1">
+        <div class="flex items-center justify-between gap-3 rounded-xl px-3 py-2">
+          <span><b id="sw-sonido-t" class="block text-[13px] leading-[18px] font-bold text-hi">Sonidos de la interfaz</b><span class="block text-xs leading-4 text-muted">Éxito, error, cancelación y carga</span></span>
+          <button id="sw-sonido" type="button" role="switch" class="toggle flex-none" aria-checked="true" aria-labelledby="sw-sonido-t"></button>
+        </div>
+        <div class="flex items-center justify-between gap-3 rounded-xl px-3 py-2">
+          <span><b id="sw-voz-t" class="block text-[13px] leading-[18px] font-bold text-hi">Lectura por voz</b><span class="block text-xs leading-4 text-muted">Lee los avisos en voz alta (se calla con el micrófono abierto)</span></span>
+          <button id="sw-voz" type="button" role="switch" class="toggle flex-none" aria-checked="false" aria-labelledby="sw-voz-t"></button>
+        </div>
+        <div class="flex items-center justify-between gap-3 rounded-xl px-3 py-2">
+          <span><b id="sw-vibra-t" class="block text-[13px] leading-[18px] font-bold text-hi">Vibración</b><span class="block text-xs leading-4 text-muted">Solo en celulares y tablets</span></span>
+          <button id="sw-vibra" type="button" role="switch" class="toggle flex-none" aria-checked="true" aria-labelledby="sw-vibra-t"></button>
+        </div>
+        <label class="block rounded-xl px-3 py-2">
+          <span class="flex justify-between text-[13px] leading-[18px] font-bold text-hi">Volumen de las señales <output class="font-mono text-xs font-medium text-mint" data-no-traducir>50 %</output></span>
+          <input id="rg-volumen" type="range" min="5" max="100" step="5" value="50" class="proc mt-2 w-full cursor-pointer" aria-label="Volumen de las señales" />
+        </label>
+      </div>
+      <div class="mt-2 grid gap-2 px-1 pb-1">
+        <button id="btn-probar-firmas" type="button" class="btn-ghost !justify-start !px-3 !py-2 text-xs !whitespace-normal">▶&nbsp; Probar señales</button>
+        <button type="button" data-abrir-voz class="btn-ghost !justify-start !px-3 !py-2 text-xs !whitespace-normal">🎙&nbsp; Órdenes por voz</button>
+      </div>
+    </div>
+    <div class="relative flex-none">
+      <button id="btn-cuenta" type="button" class="grid h-9 w-9 place-items-center rounded-full bg-mint font-display text-[13px] font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
+        aria-haspopup="true" aria-expanded="false" aria-controls="menu-cuenta" aria-label={u ? `${iniciales}, cuenta de ${u.nombre}` : 'Cuenta'} data-no-traducir>{iniciales}</button>
+      <div id="menu-cuenta" hidden class="modal-card absolute top-11 right-0 z-50 w-64 !p-3 text-soft">
+        <p class="px-1 text-[13px] leading-[18px] font-bold text-hi" data-no-traducir>{u?.nombre}</p>
+        <p class="px-1 text-xs leading-4 text-muted"><span data-no-traducir>{u?.correo}</span> · <span class="font-semibold text-mint">{u?.rol === 'administrador' ? 'Administrador' : 'Operador'}</span></p>
+        <a href="/escuchar" class="btn-ghost mt-3 w-full !justify-start !px-3 !py-2 text-xs">🎧&nbsp; Escuchar como oyente</a>
+        <button id="btn-salir" type="button" class="btn-ghost mt-2 w-full !justify-start !px-3 !py-2 text-xs !text-coral">⎋&nbsp; Cerrar sesión</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  const b = document.getElementById('btn-cuenta')!, m = document.getElementById('menu-cuenta')!;
+  const poner = (on: boolean) => { m.hidden = !on; b.setAttribute('aria-expanded', String(on)); };
+  b.addEventListener('click', (e) => { e.stopPropagation(); poner(m.hidden); });
+  document.addEventListener('click', (e) => { if (!m.hidden && !m.contains(e.target as Node)) poner(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !m.hidden) { poner(false); b.focus(); } });
+  document.getElementById('btn-salir')!.addEventListener('click', async () => {
+    try { await fetch('/api/auth/salir', { method: 'POST' }); } catch {}
+    location.replace('/login');
+  });
+</script>

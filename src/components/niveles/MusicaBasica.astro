@@ -1,0 +1,40 @@
+---
+// Música del nivel básico: buscar una canción (MySQL) y ponerla a continuación en la cola del AutoDJ.
+import Nota from './Nota.astro';
+import { sql } from '../../lib/db';
+const pedidos = await sql<{ id: number; oyente: string; canal: string; mensaje: string; cancion_id: number; titulo: string }>(
+  "SELECT p.id, p.oyente, p.canal, p.mensaje, p.cancion_id, c.titulo FROM pedidos p JOIN canciones c ON c.id = p.cancion_id WHERE p.estado = 'nuevo' ORDER BY p.creado DESC LIMIT 3");
+const CANAL: Record<string, string> = { whatsapp: 'WhatsApp', facebook: 'Facebook', web: 'Web', llamada: 'Llamada' };
+---
+<div class="flex min-w-0 flex-col gap-4" data-niveles="basico">
+  <section class="card flex flex-col gap-3.5 pb-5">
+    <p class="label">Poner una canción</p>
+    <h1 class="font-display text-[22px] leading-7 font-semibold text-hi">¿Qué canción quieres que suene después?</h1>
+    <input id="b-buscar" type="search" class="field h-[54px] rounded-[14px] !border-mint/50 px-[18px] text-[16px]" placeholder="🔍  Escribe el nombre de la canción o del artista…" aria-label="Buscar canción" autocomplete="off" />
+    <p id="b-sugerencia" class="label !text-muted">Las más pedidas hoy</p>
+    <ul id="b-resultados" class="flex flex-col gap-3" aria-live="polite">
+      {[0, 1, 2].map(() => <li class="inner esqueleto-fila p-2.5 pr-3" aria-hidden="true"><span class="flex flex-1 flex-col gap-1.5"><span class="esqueleto-t h-4 w-1/2"></span><span class="esqueleto-t h-3 w-1/3"></span></span><span class="esqueleto-t h-[42px] w-44 rounded-xl"></span></li>)}
+    </ul>
+    <p id="b-vacio" hidden class="py-5 text-center text-[13px] text-muted">No encontré esa canción. Revisa cómo está escrita o prueba con el artista.</p>
+  </section>
+
+  <section class="card flex flex-col gap-2.5">
+    <div class="flex items-center justify-between"><p class="label">Pedidos de oyentes</p><a href="/pedido" class="link text-xs">🎙 Registrar pedido por voz o teclado →</a></div>
+    {pedidos.length ? pedidos.map((p) => (
+      <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0"><p class="text-[12.5px] leading-4 font-bold text-aqua" data-no-traducir>{p.oyente} · {CANAL[p.canal]}</p><p class="mt-0.5 truncate text-sm leading-5 text-hi" data-no-traducir>«{p.titulo}» · {p.mensaje}</p></div>
+        <button type="button" class="b-poner btn-ghost h-9 flex-none py-0" data-titulo={p.titulo} data-id={p.cancion_id} data-pedido={p.id} data-cargando="Un momento…">Poner a continuación</button>
+      </div>
+    )) : <p class="text-sm leading-5 text-muted">No hay pedidos de canciones por ahora.</p>}
+  </section>
+</div>
+
+<aside class="flex min-w-0 flex-col gap-4" data-niveles="basico">
+  <section class="card flex flex-col gap-2.5">
+    <p class="label">Sonará después</p>
+    <ol id="b-cola" class="flex flex-col gap-2.5" aria-live="polite">
+      {[0, 1].map(() => <li class="esqueleto-fila rounded-[10px] bg-black/30 px-3 py-2" aria-hidden="true"><span class="esqueleto-t w-4"></span><span class="esqueleto-t flex-1"></span></li>)}
+    </ol>
+  </section>
+  <Nota>Subir música y editar listas está en el nivel Intermedio.</Nota>
+</aside>

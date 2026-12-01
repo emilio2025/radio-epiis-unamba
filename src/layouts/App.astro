@@ -1,0 +1,115 @@
+---
+import '../styles/global.css';
+import Navbar from '../components/Navbar.astro';
+import Transporte from '../components/Transporte.astro';
+import { ATAJOS, EJEMPLOS } from '../data/atajos';
+interface Props { title: string; active: string; transporte?: boolean }
+const { title, active, transporte = true } = Astro.props;
+---
+<!doctype html>
+<html lang="es" data-nivel="intermedio">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#05080a" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/iconos/apple-180.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title} · Radio Sol Andino</title>
+    <meta name="description" content="Sistema de control y operación de Radio Sol Andino 98.7 FM (Abancay, Apurímac): cabina, música, parrilla, sonido y oyentes." />
+    <script is:inline>
+      document.documentElement.dataset.cargando = 'datos'; // esqueleto de los paneles con datos (lo quita comun.ts)
+      try { let t = localStorage.getItem('tema'); if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'oscuro'; document.documentElement.dataset.tema = t; } catch {}
+      try { let c = localStorage.getItem('contraste'); if (!c && matchMedia('(prefers-contrast: more)').matches) c = 'alto'; if (c === 'alto') document.documentElement.dataset.contraste = 'alto'; } catch {}
+      try { const n = localStorage.getItem('nivel'); if (n) document.documentElement.dataset.nivel = n; } catch {}
+      try { const i = localStorage.getItem('idioma'); if (i && i !== 'es') { document.documentElement.dataset.idioma = i; document.documentElement.lang = i; setTimeout(() => (document.documentElement.dataset.traducido = ''), 1500); } } catch {}
+    </script>
+  </head>
+  <body class="min-h-dvh">
+    <a href="#contenido" class="saltar">Saltar al contenido</a>
+    <div id="barra-carga" aria-hidden="true"></div>
+    <div class="flex min-h-dvh flex-col gap-5 px-6 pt-5 pb-4 max-sm:px-3">
+      <Navbar active={active} />
+      <!-- Act. 24 · Aviso sin red: va en el flujo de la página para no tapar el micrófono ni la barra inferior -->
+      <div id="banner-red" role="status" hidden class="rounded-2xl border border-aqua/40 bg-aqua/[.08] px-5 py-3 text-soft max-sm:px-3">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span class="grid h-8 w-8 flex-none place-items-center rounded-full bg-aqua/15 text-aqua" aria-hidden="true">📡</span>
+          <p class="min-w-0 flex-1 text-[13px] leading-[18px]"><b class="text-hi">Sin conexión a internet.</b> <span data-red="pend">Lo que hagas se guarda en este equipo y se enviará al volver.</span> La transmisión sigue con el AutoDJ.</p>
+          <button id="red-reintentar" type="button" class="btn-ghost !py-2 text-xs">↻ Reintentar</button>
+        </div>
+      </div>
+      <main id="contenido" tabindex="-1" class="grid outline-none flex-1 content-start items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <slot />
+      </main>
+      {transporte && <Transporte />}
+    </div>
+    <slot name="modales" />
+    <!-- Act. 24 · Aviso fijo sin red y panel de fallo de la aplicación -->
+    <dialog id="fallo-app" aria-labelledby="fallo-t" class="modal-card m-auto w-[min(94vw,520px)] text-soft backdrop:bg-black/60">
+      <p class="label !text-coral">Algo falló en esta pantalla</p>
+      <h2 id="fallo-t" class="mt-1 font-display text-xl leading-7 font-semibold text-hi">No pudimos mostrar esta sección completa</h2>
+      <p class="mt-2 text-sm leading-5 text-muted">El error fue de la aplicación, no tuyo. La transmisión no se detuvo y lo que guardaste sigue guardado. Reintentar suele resolverlo.</p>
+      <div class="mt-4 grid grid-cols-2 gap-2.5">
+        <button id="fallo-reintentar" type="button" class="btn-primary h-[46px]">↻ Reintentar</button>
+        <a href="/" class="btn-ghost h-[46px]">Ir a la Cabina</a>
+      </div>
+      <details class="mt-3 text-xs text-muted"><summary class="cursor-pointer">Datos para soporte</summary><p class="mt-1.5 font-mono" data-no-traducir>Código: <span data-fallo="codigo"></span><br /><span data-fallo="tecnico"></span></p></details>
+      <form method="dialog" class="mt-2 text-center"><button class="link text-xs">Seguir en esta pantalla</button></form>
+    </dialog>
+    <dialog id="atajos" aria-labelledby="atajos-t" class="modal-card m-auto text-soft backdrop:bg-black/60">
+      <div class="flex items-center justify-between gap-4">
+        <h2 id="atajos-t" class="font-display text-xl leading-7 font-semibold text-hi">Atajos de teclado</h2>
+        <form method="dialog"><button class="btn-ghost !px-3 !py-1.5 text-xs" aria-label="Cerrar atajos">Esc ✕</button></form>
+      </div>
+      <p class="mt-1 text-xs leading-[17px] text-muted">Pensados para una sola mano. No funcionan mientras escribes en un campo.</p>
+      <table class="tabla-region mt-3 w-full text-left text-[13px] leading-[18px]">
+        <thead class="sr-only"><tr><th>Tecla</th><th>Acción</th><th>Dónde</th></tr></thead>
+        <tbody>
+          {ATAJOS.map((a) => (
+            <tr>
+              <td class="py-2 pr-3 whitespace-nowrap"><kbd class="tecla">{a.tecla}</kbd></td>
+              <td class="py-2 pr-3 text-hi">{a.accion}</td>
+              <td class="py-2 text-xs text-muted">{a.donde}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div class="region mt-3 flex items-center justify-between gap-4 px-3 py-2.5">
+        <span id="atajos-on-t" class="text-[13px] font-semibold text-hi">Atajos de una tecla (M, N, A, I, 1–6, /)</span>
+        <button id="atajos-on" type="button" role="switch" class="toggle" aria-checked="true" aria-labelledby="atajos-on-t"></button>
+      </div>
+    </dialog>
+    <dialog id="d-voz" aria-labelledby="d-voz-t" class="modal-card m-auto w-[min(94vw,520px)] text-soft backdrop:bg-black/60">
+      <div class="flex items-center justify-between gap-4">
+        <h2 id="d-voz-t" class="font-display text-xl leading-7 font-semibold text-hi">Órdenes por voz</h2>
+        <form method="dialog"><button class="btn-ghost !px-3 !py-1.5 text-xs" aria-label="Cerrar órdenes por voz">Esc ✕</button></form>
+      </div>
+      <p class="mt-1 text-xs leading-[17px] text-muted">Dila en voz alta o escríbela: las dos formas hacen lo mismo. Atajo: Alt + V.</p>
+      <div class="mt-4 flex items-center gap-4">
+        <button id="voz-mic" type="button" aria-pressed="false" class="voz-mic grid h-16 w-16 flex-none place-items-center rounded-full border-2 border-mint/60 bg-mint/[.1] text-mint" aria-label="Escuchar orden">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+        </button>
+        <div class="min-w-0 flex-1">
+          <p id="voz-estado" role="status" aria-live="polite" class="voz-estado text-sm leading-5 font-semibold text-hi">Pulsa el micrófono o escribe la orden.</p>
+          <p id="voz-oido" class="mt-1 min-h-5 truncate font-mono text-xs text-muted" aria-hidden="true"></p>
+        </div>
+      </div>
+      <div id="voz-duda" class="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-amber/[.1] px-3 py-2.5 text-[13px]" hidden>
+        <span class="flex-1">¿Quisiste decir «<b class="text-hi"></b>»?</span>
+        <button id="voz-si" type="button" class="btn-primary !px-3 !py-1.5 text-xs">Sí, hazlo</button>
+        <button id="voz-no" type="button" class="btn-ghost !px-3 !py-1.5 text-xs">No, corregir</button>
+      </div>
+      <form id="voz-form" class="mt-4 flex gap-2">
+        <label for="voz-texto" class="sr-only">Escribe la orden</label>
+        <input id="voz-texto" class="field min-w-0 flex-1" autocomplete="off" placeholder="Ej.: ir a música" />
+        <button type="submit" class="btn-primary flex-none">Hacer</button>
+      </form>
+      <p class="label mt-4 !text-muted">Puedes decir</p>
+      <ul class="mt-1.5 grid gap-1.5 text-[13px] leading-[18px]">
+        {EJEMPLOS.map(([o, d]) => <li class="flex justify-between gap-3"><span class="text-hi">{o}</span><span class="text-right text-xs text-muted">{d}</span></li>)}
+      </ul>
+    </dialog>
+    <div id="toasts" class="pointer-events-none fixed top-[100px] left-1/2 z-[60] flex w-[min(92vw,380px)] -translate-x-1/2 flex-col gap-2.5" aria-live="polite"></div>
+    <script>import '../scripts/comun.ts';</script>
+  </body>
+</html>

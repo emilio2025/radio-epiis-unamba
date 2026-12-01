@@ -1,0 +1,1660 @@
+{
+  "meta": {
+    "id": "qu",
+    "nombre": "Runasimi (Quechua)",
+    "corto": "QU",
+    "lang": "qu",
+    "variedad": "Quechua chanka (Apurímac)"
+  },
+  "formatos": {
+    "locale": "es-PE",
+    "zonaHoraria": "America/Lima",
+    "fecha": "DD/MM/AAAA",
+    "hora": "24h",
+    "horaOpciones": [
+      "24h",
+      "12h"
+    ],
+    "moneda": "PEN",
+    "simboloMoneda": "S/",
+    "decimales": 2
+  },
+  "textos": {
+    "navegacion": {
+      "Cabina": "Cabina",
+      "Música": "Takikuna",
+      "Parrilla": "Programakuna",
+      "Sonido": "Uyarina",
+      "Oyentes": "Uyariqkuna",
+      "Módulos": "Modulokuna",
+      "AL AIRE": "AIREPI",
+      "Básico": "Qallariq",
+      "Intermedio": "Chawpi",
+      "Avanzado": "Yachaq",
+      "básico": "qallariq",
+      "intermedio": "chawpi",
+      "avanzado": "yachaq",
+      "Nivel de interfaz": "Interfazpa nivelnin",
+      "Cambiar nivel de interfaz": "Interfazpa nivelninta tikray",
+      "Al aire, música, cuñas y avisos.": "Airepi kay, takikuna, cuñakuna, willakuykunapas.",
+      "Además parrilla, música y sonido con 5 bandas.": "Chaymantapas programakuna, takikuna, 5 bandayuq uyarinapas.",
+      "Además procesamiento, compresor y limitador.": "Chaymantapas procesamiento, compresor, limitadorpas.",
+      "Emilio Paniagua · en turno": "Emilio Paniagua · turnopi",
+      "Radio Sol Andino · ir a la cabina": "Radio Sol Andino · cabinaman riy",
+      "Ver oyentes": "Uyariqkunata qaway",
+      "Sonidos de la interfaz": "Interfazpa uyarisqankuna",
+      "Sonidos activados · clic para silenciar": "Uyarisqakuna kawsachkan · upallachinapaq ñitiy",
+      "Sonidos silenciados · clic para activar": "Uyarisqakuna upallachisqa · kawsachinapaq ñitiy",
+      "Sonidos activados": "Uyarisqakuna kawsachkan",
+      "Sonidos silenciados": "Uyarisqakuna upallachisqa",
+      "Confirmaciones, avisos y errores suenan distinto": "Chiqaqchaykuna, willakuykuna, pantaykunapas hukniray uyarikun",
+      "La interfaz ya no emite sonidos": "Interfazqa manañam uyarichinchu",
+      "La pantalla muestra solo lo que ese nivel necesita": "Pantallaqa chay nivelpa necesitasqallantam rikuchin",
+      "Idioma": "Simi",
+      "Cambiar a modo claro": "Kanchariq modoman tikray",
+      "Cambiar a modo oscuro": "Tutayaq modoman tikray",
+      "Cambiar idioma": "Simita tikray",
+      "Idioma cambiado": "Simi tikrasqa",
+      "Al aire ahora": "Kunan airepi",
+      "Un momento…": "Huk ratulla…",
+      "Deshacer": "Kutichiy",
+      "Cancelar": "Saqiy",
+      "Cerrar": "Wichqay"
+    },
+    "transporte": {
+      "🎙 Hablar": "🎙 Rimay",
+      "■ Cerrar": "■ Wichqay",
+      "↩ Volver a la cabina": "↩ Cabinaman kutiy"
+    },
+    "cabina": {
+      "Estás al aire": "Airepim kachkanki",
+      "toca para terminar": "tukunapaq ñitiy",
+      "Sonando ahora": "Kunan takichkan",
+      "Restan": "Puchun",
+      "⏭ Siguiente canción": "⏭ Qatiq taki",
+      "↺ Volver al AutoDJ": "↺ AutoDJ-man kutiy",
+      "Pausar está protegido: pide confirmación": "Sayachiyqa harkasqam: chiqaqchayta mañan",
+      "Cambiando…": "Tikrachkan…",
+      "Pauta · tanda de las 10:45": "Pauta · 10:45 tanda",
+      "Un toque lanza la pieza al aire. Cada cartucho dice qué suena y cuánto dura.": "Huk ñitiylla airepi kacharin. Sapa cartuchom ima uyarikunanta, hayka unananta willan.",
+      "Próxima tanda en": "Qatiq tanda",
+      "CUÑA": "CUÑA",
+      "AVISO": "WILLAKUY",
+      "Hora exacta": "Chiqap hora",
+      "Municipalidad de Abancay": "Abancay Municipalidad",
+      "Hoy en la parrilla": "Kunan punchawpa programankuna",
+      "Ver parrilla completa →": "Llapan programakunata qaway →",
+      "Al aire": "Airepi",
+      "En 18 min": "18 min-manta",
+      "Programado": "Churasqa",
+      "Mensajes de oyentes": "Uyariqkunapa willakuyninkuna",
+      "Leer al aire →": "Airepi ñawinchay →",
+      "Leer al aire": "Airepi ñawinchay",
+      "Leído ✓": "Ñawinchasqa ✓",
+      "Al día": "Llapanmi ñawinchasqa",
+      "Micrófono": "Micrófono",
+      "Cerrado": "Wichqasqa",
+      "MIC ABIERTO": "MIC KICHASQA",
+      "Abriendo…": "Kichachkan…",
+      "🎙 Hablar al aire": "🎙 Airepi rimay",
+      "■ Cerrar micrófono": "■ Micrófonota wichqay",
+      "Nivel de voz (L / R)": "Kunkapa nivelnin (L / R)",
+      "Nivel correcto": "Allin nivel",
+      "Avisos": "Willakuykuna",
+      "Aviso": "Willakuy",
+      "Identificación de emisora en 6 min": "Radiopa riqsichikuynin 6 min-manta",
+      "Lánzala al terminar la canción.": "Taki tukuptin kacharimuy.",
+      "Lanzar ID ahora": "ID-ta kunan kacharimuy",
+      "Identificación lanzada ✓": "Riqsichikuy kacharisqa ✓",
+      "La próxima toca en 30 minutos.": "Qatiqninqa 30 minutopim.",
+      "Lo que viene": "Hamuq",
+      "▶ Dar paso al noticiero": "▶ Noticieroman yaykuchiy",
+      "▶ Dar paso a Música criolla": "▶ Música criolla-man yaykuchiy",
+      "Servidor · AzuraCast": "Servidor · AzuraCast",
+      "Latencia": "Latencia",
+      "Silenciar toda la emisora": "Llapan radiota upallachiy",
+      "⏻ Silenciar": "⏻ Upallachiy",
+      "Cola del AutoDJ": "AutoDJ-pa colan",
+      "＋ Insertar": "＋ Churay",
+      "sigue": "qatiq",
+      "Pauta": "Pauta",
+      "Jingle": "Jingle",
+      "La emisora está en silencio": "Radioqa upallachkan",
+      "Sin señal hace": "Mana señalniyuq",
+      ". A los 15 s se avisa al director por celular.": ". 15 s nisqapi directorman celularpi willakunqa.",
+      "▶ Reanudar AutoDJ": "▶ AutoDJ-ta kutichiy",
+      "Transmisión restablecida": "Transmisión kutimurqa",
+      "Programa terminado": "Programa tukusqa",
+      "AUTODJ": "AUTODJ",
+      "la música sigue sola": "takiqa sapallan qatin",
+      "El AutoDJ sigue con «Mañanas andinas»": "AutoDJ «Mañanas andinas»-wan qatin",
+      "Noticiero regional al aire": "Noticiero regional airepi",
+      "Mensaje marcado como leído al aire": "Willakuy airepi ñawinchasqa hina churasqa",
+      "Mensaje leído al aire": "Willakuy airepi ñawinchasqa",
+      "Se guardó en el historial del programa": "Programapa historialninpi waqaychakurqa",
+      "Micrófono cerrado": "Micrófono wichqasqa",
+      "La música volvió a su volumen normal": "Takiqa allin volumenninman kutirqa",
+      "Micrófono abierto · estás hablando al aire": "Micrófono kichasqa · airepim rimachkanki",
+      "Micrófono abierto · estás al aire": "Micrófono kichasqa · airepim kachkanki",
+      "La música bajó al 20 % automáticamente": "Takiqa kikinmanta 20 %-man urarqa",
+      "AutoDJ al mando": "AutoDJ kamachichkan",
+      "Sigue la lista «Mañanas andinas» en su orden": "«Mañanas andinas» listata kamachisqanpi qatin",
+      "ACCIÓN PROTEGIDA": "HARKASQA RURAY",
+      "¿Silenciar toda la emisora?": "¿Llapan radiota upallachinki?",
+      "Los oyentes escucharán silencio. Mantén presionado el botón 2 segundos para confirmar.": "Uyariqkunaqa upallaytam uyarinqaku. Chiqaqchanapaq botonta 2 segundo ñitiy.",
+      "⏻ Mantener 2 s para silenciar": "⏻ Upallachinapaq 2 s ñitiy",
+      "CAMBIO DE PROGRAMA": "PROGRAMA TIKRAY",
+      "¿Dar paso al noticiero?": "¿Noticieroman yaykuchinki?",
+      "«Mañanas andinas» termina y entra «Noticiero regional» con Lucía Ccahuana. La canción actual se desvanece en 3 segundos.": "«Mañanas andinas» tukun, «Noticiero regional»-taq Lucía Ccahuanawan yaykun. Kunan takiqa 3 segundopi chinkanqa.",
+      "▶ Sí, dar paso ahora": "▶ Arí, kunan yaykuchiy",
+      "Seguir con mi programa": "Programaywan qatiy",
+      "FIN DEL PROGRAMA": "PROGRAMAPA TUKUYNIN",
+      "¿Terminar «Mañanas andinas»?": "¿«Mañanas andinas»-ta tukunki?",
+      "Tu micrófono se cierra y el AutoDJ sigue con la lista «Mañanas andinas». La radio no se queda en silencio.": "Micrófonoyki wichqakunqa, AutoDJ-taq «Mañanas andinas» listawan qatinqa. Radioqa manam upallanqachu.",
+      "Terminar mi programa": "Programayta tukuy",
+      "Seguir al aire": "Airepi qatiy",
+      "COLA DEL AUTODJ": "AUTODJ-PA COLAN",
+      "¿Qué quieres insertar?": "¿Imatam churayta munanki?",
+      "Categoría": "Raki",
+      "Canción": "Taki",
+      "Cuña y pauta": "Cuña, pautapas",
+      "Jingle e ID": "Jingle, ID-pas",
+      "Cuña": "Cuña",
+      "Toca ahora: Tanda comercial 10:45": "Kunan churana: 10:45 rantina tanda",
+      "Programada en la parrilla · empieza en 3 min": "Programakunapi churasqa · 3 min-manta qallarinqa",
+      "Insertar": "Churay",
+      "Buscar en la categoría": "Kay rakipi maskay",
+      "Nada con ese nombre en esta categoría.": "Kay rakipiqa manam chay sutiyuq kanchu.",
+      "Sonará al terminar la canción actual": "Kunan taki tukuptin uyarikunqa",
+      "Tanda comercial 10:45": "10:45 rantina tanda",
+      "Tanda 10:45 (3 cuñas)": "10:45 tanda (3 cuña)",
+      "Pauta municipal": "Municipiopa pautan",
+      "Cortina Noticiero": "Noticieropa cortinan",
+      "Separador musical": "Taki rakiq",
+      "Termina en": "Tukunqa",
+      "Prepárate para hablar cuando llegue a 0:10": "0:10-man chayaptin rimanaykipaq wakichikuy",
+      "Toca para lanzar · tanda de las 10:45": "Kacharinapaq ñitiy · 10:45 tanda",
+      "Cuña siguiente": "Qatiq cuña",
+      "Identificación": "Riqsichikuy",
+      "Automático": "Kikinmanta",
+      "Aviso municipal": "Municipiopa willakuynin",
+      "💡 Nivel básico: solo lo esencial para estar al aire.": "💡 Qallariq nivel: airepi kanapaq kaqllam.",
+      "¿Necesitas la parrilla completa o el ecualizador? Cambia a Intermedio con el botón «Básico» de arriba a la derecha.": "¿Llapan programakunata utaq ecualizadorta munankichu? Hawa paña ladopi «Qallariq» botonwan Chawpiman tikray.",
+      "Tu voz": "Kunkayki",
+      "Nivel correcto · te escuchan bien": "Allin nivel · allintam uyarisunki",
+      "Silenciar la emisora no está disponible en el nivel básico.": "Qallariq nivelpiqa radiota upallachiyqa manam kanchu.",
+      "▶ Demo: ¿qué pasa si la radio queda en silencio?": "▶ Demo: ¿imataq pasan radio upallaptin?",
+      "Siguiente canción en cola": "Qatiq takiy suyachkan",
+      "Cediste el aire": "Airetam quykurqanki",
+      "NOTICIERO": "NOTICIERO",
+      "conduce Lucía Ccahuana": "Lucía Ccahuana pusan",
+      "Reconectando con el transmisor…": "Transmisorwan kaqmanta tinkichkan…",
+      "Le diste paso al Noticiero regional y tu turno quedó cerrado. Esto es lo que salió al aire en tu turno:": "Noticiero regionalman airetam qurqanki, turnoykitaq wichqasqa. Kaykunam turnoykipi airepi lluqsirqa:"
+    },
+    "musica": {
+      "Biblioteca musical": "Taki waqaychana",
+      "Música de la radio": "Radiopa takinkuna",
+      "1 248 canciones · 86 h · 42 cuñas y jingles": "1 248 taki · 86 h · 42 cuña, jinglepas",
+      "Buscar canción o artista": "Takita utaq takiqta maskay",
+      "Buscar canción": "Takita maskay",
+      "🔍 Buscar canción…": "🔍 Takita maskay…",
+      "⬆ Subir canciones": "⬆ Takikunata wichachiy",
+      "🎙 Registrar pedido": "🎙 Mañakuyta qillqay",
+      "Filtrar por género": "Rikchaqninman hina akllay",
+      "Todo": "Llapan",
+      "Cuñas": "Cuñakuna",
+      "Sonando": "Takichkan",
+      "＋ Añadir a lista": "＋ Listaman yapay",
+      "✓ En la lista": "✓ Listapim",
+      "Editar": "Allichay",
+      "Eliminar": "Qichuy",
+      "No hay canciones con ese nombre. Prueba con otra palabra o": "Manam chay sutiyuq takikuna kanchu. Huk simiwan maskay utaq",
+      "limpia la búsqueda": "maskasqaykita pichay",
+      "Listas de reproducción": "Taki listakuna",
+      "＋ Nueva": "＋ Musuq",
+      "Orden · Mañanas andinas": "Kamachisqa · Mañanas andinas",
+      "Arrastra ⋮⋮ para reordenar. Se guarda al soltar.": "⋮⋮ aysay kamachinapaq. Kacharispaqa waqaychakunmi.",
+      "Orden guardado": "Kamachisqa waqaychasqa",
+      "La lista «Mañanas andinas» sonará en este orden": "«Mañanas andinas» listaqa kay kamachisqapi uyarikunqa",
+      "Sonará en su horario": "Horanpi uyarikunqa",
+      "El AutoDJ no la usará": "AutoDJ manam llamkachinqachu",
+      "Añádele canciones desde la biblioteca": "Waqaychanamanta takikunata yapay",
+      "Ya aparecen en la biblioteca": "Waqaychanapiña rikurin",
+      "BIBLIOTECA": "TAKI WAQAYCHANA",
+      "Subir canciones": "Takikunata wichachiy",
+      "Acepta MP3, OGG y FLAC. Puedes seguir trabajando mientras suben.": "MP3, OGG, FLAC nisqakunata chaskin. Wichachkaptinqa llamkayta atinkiraqmi.",
+      "Elegir archivos de audio": "Audio archivokunata akllay",
+      "o usa los tres de ejemplo para ver el proceso": "utaq kimsa ahinakunata llamkachiy imayna kasqanta qawanapaq",
+      "Subir 3 de ejemplo": "3 ahinata wichachiy",
+      "Lista ✓": "Tukusqa ✓",
+      "LISTAS": "LISTAKUNA",
+      "Nueva lista de reproducción": "Musuq taki lista",
+      "Nombre de la lista": "Listapa sutin",
+      "Ej.: Domingo criollo": "Ahina: Domingo criollo",
+      "Desde": "Kaymanta",
+      "Hasta": "Kaykama",
+      "Crear lista": "Listata ruray",
+      "Editar metadatos": "Willakuyninkunata allichay",
+      "Título": "Takipa sutin",
+      "Artista": "Takiq",
+      "Género": "Rikchaq",
+      "Escribe 2 letras: «Hu» → Huayno": "2 qillqata qillqay: «Hu» → Huayno",
+      "Géneros más usados": "Aswan llamkachisqa rikchaqkuna",
+      "Guardar cambios": "Tikraykunata waqaychay",
+      "Faltan datos": "Willakuykuna pisin",
+      "El título y el artista no pueden quedar vacíos": "Takipa sutinqa, takiqpas manam chusaq kanmanchu",
+      "Metadatos guardados": "Willakuykuna waqaychasqa",
+      "ACCIÓN QUE NO SE RECUPERA": "MANA KUTICHIY ATIKUQ RURAY",
+      "Eliminar canción de la biblioteca": "Takita waqaychanamanta qichuy",
+      "Se quitará «": "Qichusqa kanqa «",
+      "» de la biblioteca y de todas las listas.": "» waqaychanamanta, llapan listakunamantapas.",
+      "Para confirmar, escribe el nombre de la canción": "Chiqaqchanapaq takipa sutinta qillqay",
+      "Coincide ✓": "Tupanmi ✓",
+      "Entiendo que saldrá de todas las listas": "Llapan listakunamanta lluqsinanta hamutani",
+      "Eliminar canción": "Takita qichuy",
+      "Tienes 10 segundos para deshacer": "Kutichinapaq 10 segundoyuqmi kanki",
+      "Cuña comercial · 30 s": "Rantina cuña · 30 s",
+      "Identificación de emisora": "Radiopa riqsichikuynin",
+      "Poner una canción": "Huk takita churay",
+      "¿Qué canción quieres que suene después?": "¿Ima takitam qipaman uyarikunanta munanki?",
+      "🔍 Escribe el nombre de la canción o del artista…": "🔍 Takipa utaq takiqpa sutinta qillqay…",
+      "Las más pedidas hoy": "Kunan aswan mañakusqakuna",
+      "＋ Poner a continuación": "＋ Qatiqninpi churay",
+      "Poner a continuación": "Qatiqninpi churay",
+      "✓ En cola": "✓ Colapim",
+      "Quedó segunda en la cola": "Colapi iskay kaqpim kachkan",
+      "No encontré esa canción. Revisa cómo está escrita o prueba con el artista.": "Manam chay takita tarinichu. Imayna qillqasqa kasqanta qaway utaq takiqwan maskay.",
+      "Pedidos de oyentes": "Uyariqkunapa mañakuyninkuna",
+      "🎙 Registrar pedido por voz o teclado →": "🎙 Kunkawan utaq tecladowan mañakuyta qillqay →",
+      "Sonará después": "Qipaman uyarikunqa",
+      "Subir música y editar listas está en el nivel Intermedio.": "Takikunata wichachiy, listakunata allichaypas Chawpi nivelpim kachkan.",
+      "Cambiar ahora": "Kunan tikray"
+    },
+    "parrilla": {
+      "Parrilla de programación": "Programakunapa listan",
+      "Semana del 19 al 25 de octubre": "19 – 25 octubre semana",
+      "Buscar programa": "Programata maskay",
+      "🔍 Buscar programa…": "🔍 Programata maskay…",
+      "＋ Nuevo programa": "＋ Musuq programa",
+      "Día de la semana": "Semanapa punchawnin",
+      "Lun 19": "Kil 19",
+      "Mar 20": "Ati 20",
+      "Mié 21": "Quy 21",
+      "Jue 22": "Ill 22",
+      "Vie 23": "Cha 23",
+      "Sáb 24": "Kuy 24",
+      "Dom 25": "Int 25",
+      "Programas del día": "Punchawpa programankuna",
+      "Hora": "Hora",
+      "Programa": "Programa",
+      "Conductor": "Pusaq",
+      "Tipo": "Rikchaq",
+      "Estado": "Imayna",
+      "Acciones": "Ruraykuna",
+      "Magazine": "Magazine",
+      "Noticias": "Noticiakuna",
+      "En vivo": "Kawsaypi",
+      "Deportes": "Pukllaykuna",
+      "Sin conductor": "Mana pusaqniyuq",
+      "— sin asignar —": "— mana churasqa —",
+      "Ningún programa coincide con la búsqueda.": "Manam ima programapas maskasqaykiwan tupanchu.",
+      "Resumen del día": "Punchawpa pisillapi",
+      "Horas en vivo": "Kawsaypi horakuna",
+      "Horas con AutoDJ": "AutoDJ-wan horakuna",
+      "Tandas comerciales": "Rantina tandakuna",
+      "Programas sin conductor": "Mana pusaqniyuq programakuna",
+      "Atención": "Qaway",
+      "«Tarde deportiva» no tiene conductor": "«Tarde deportiva»-qa manam pusaqniyuqchu",
+      "Si nadie lo toma, sonará el AutoDJ de 14:00 a 16:00.": "Mana pipas hapiptinqa, AutoDJ-mi 14:00-manta 16:00-kama uyarikunqa.",
+      "Asignar conductor": "Pusaqta churay",
+      "Repetir parrilla cada semana": "Sapa semana programakunata kutichiy",
+      "Los cambios de esta semana se copian a la siguiente.": "Kay semanapa tikraykunanqa hamuq semanaman copiakunqa.",
+      "PARRILLA": "PROGRAMAKUNA",
+      "Nuevo programa": "Musuq programa",
+      "Editar programa": "Programata allichay",
+      "Nombre del programa": "Programapa sutin",
+      "Ej.: Tarde deportiva": "Ahina: Tarde deportiva",
+      "Empieza": "Qallarin",
+      "Termina": "Tukun",
+      "Escribe 2 letras: «Ro» → Rosa Huamán": "2 qillqata qillqay: «Ro» → Rosa Huamán",
+      "Guardar programa": "Programata waqaychay",
+      "Revisa los datos": "Willakuykunata qaway",
+      "Falta el nombre del programa": "Programapa sutin pisin",
+      "La hora de fin debe ser posterior a la de inicio": "Tukuna horaqa qallarina horamanta qipaman kanan",
+      "Cambios guardados": "Tikraykuna waqaychasqa",
+      "Programa guardado": "Programa waqaychasqa",
+      "La parrilla se repetirá cada semana": "Programakunaqa sapa semana kutinqa",
+      "Cada semana se programa por separado": "Sapa semana sapaqmanta programakun",
+      "Se repite la programación de la semana": "Semanapa programankuna kutin",
+      "Programación propia de ese día": "Chay punchawpa kikin programankuna",
+      "Programación de hoy": "Kunan punchawpa programankuna",
+      "Lunes 19 de octubre": "Killachaw, 19 octubre",
+      "Solo lectura · lo que viene en la radio hoy": "Ñawinchanallapaq · kunan punchaw radiopi hamuqkuna",
+      "AHORA": "KUNAN",
+      "EN 18 MIN": "18 MIN-MANTA",
+      "Sin conductor · sonará AutoDJ": "Mana pusaqniyuq · AutoDJ uyarikunqa",
+      "para dar paso · con Lucía Ccahuana": "yaykuchinapaq · Lucía Ccahuanawan",
+      "para dar paso · con AutoDJ": "yaykuchinapaq · AutoDJ-wan",
+      "Para crear o editar programas cambia al nivel Intermedio.": "Programakunata rurnapaq utaq allichanapaq Chawpi nivelman tikray."
+    },
+    "sonido": {
+      "Siguiente:": "Qatiqnin:",
+      "LUFS · objetivo −16": "LUFS · munasqa −16",
+      "Espectro en vivo": "Kunan espectro",
+      "Espectro de la señal al aire": "Airepi señalpa espectron",
+      "80 bandas · señal post‑EQ · se mueve con la música y con tu ecualización": "80 banda · EQ qipan señal · takiwan, ecualizacionniykiwanpas kuyun",
+      "Pico": "Aswan hatun",
+      "ECUALIZADOR PARAMÉTRICO": "ECUALIZADOR (UYARISQA ALLICHAQ)",
+      "5 bandas · ±12 dB · arrastra los nodos sobre la curva o gira las perillas": "5 banda · ±12 dB · nodokunata curva hawanpi aysay utaq perillakunata muyuchiy",
+      "⚙ Procesamiento avanzado →": "⚙ Yachaq procesamiento →",
+      "Comparar ajustes A y B": "A, B allichaykunata tupachiy",
+      "EQ activo": "EQ kawsachkan",
+      "Ecualizador activo": "Ecualizador kawsachkan",
+      "Restablecer": "Ñawpaqman kutichiy",
+      "Graves": "Uku",
+      "Cuerpo": "Kurku",
+      "Medios": "Chawpi",
+      "Presencia": "Kaynin",
+      "Brillo": "Kanchay",
+      "Campana": "Campana",
+      "Solo": "Sapallan",
+      "Procesamiento · compresor y limitador": "Procesamiento · compresor, limitadorpas",
+      "Umbral del compresor": "Compresorpa umbralnin",
+      "Relación": "Ratio",
+      "Ataque": "Ataque",
+      "Techo del limitador": "Limitadorpa techon",
+      "Perfiles": "Perfilkuna",
+      "Guardar actual +": "Kunanta waqaychay +",
+      "Graves y brillo realzados": "Uku, kanchay hatun",
+      "Voz clara": "Chuya kunka",
+      "Resalta al locutor": "Locutorta uyarichin",
+      "Voz firme, música baja": "Kallpa kunka, taki pisi",
+      "Cálido, sin agudos": "Quñi, mana ñañu",
+      "Guardado por ti": "Qammi waqaycharqanki",
+      "Fuentes": "Pukyukuna",
+      "Salida al aire": "Airepi lluqsiy",
+      "En objetivo": "Tupachkan",
+      "Muy fuerte": "Nisyu kallpasapa",
+      "Riesgo de saturar": "Saturanan kanman",
+      "Muy bajo": "Nisyu pisi",
+      "Escuchar prueba en audífonos (A/B)": "Audífonopi pruebata uyariy (A/B)",
+      "■ Detener prueba en audífonos": "■ Audífonopi pruebata sayachiy",
+      "Aplicar al aire": "Airepi churay",
+      "Aplicando…": "Churachkan…",
+      "Tu ecualización": "Ecualizacionniyki",
+      "Referencia para comparar": "Tupachinapaq referencia",
+      "Ecualizador en plano": "Ecualizador pampallapi",
+      "Todas las bandas a 0 dB": "Llapan bandakuna 0 dB-pi",
+      "Disponible en el nivel avanzado": "Yachaq nivelpim kachkan",
+      "Compresor y limitador": "Compresor, limitadorpas",
+      "Cambiar de nivel": "Nivelta tikray",
+      "Queda disponible para todos los turnos": "Llapan turnokunapaq kanqa",
+      "Prueba en audífonos": "Audífonopi prueba",
+      "Prueba detenida": "Prueba sayachisqa",
+      "Solo tú escuchas los cambios; los oyentes no": "Qamllam tikraykunata uyarinki; uyariqkunaqa manam",
+      "Cambios aplicados al aire": "Tikraykuna airepi churasqa",
+      "Los oyentes ya escuchan la nueva ecualización": "Uyariqkunaqa musuq ecualizaciontañam uyarinku",
+      "Se restauró el sonido anterior": "Ñawpaq uyarisqa kutichisqa",
+      "El sonido ya está ajustado para ti": "Uyarisqaqa qampaq allichasqañam",
+      "En el nivel básico la radio usa el perfil «Música» que dejó el técnico. El ecualizador y los faders están en el nivel Intermedio.": "Qallariq nivelpiqa radioqa técnicopa saqisqan «Takikuna» perfilta llamkachin. Ecualizador, faderkunapas Chawpi nivelpim kachkan.",
+      "¿Necesitas ajustar el sonido?": "¿Uyarisqata allichayta munankichu?",
+      "No hay cambios por aplicar": "Manam kanchu churanapaq tikraykuna",
+      "Los oyentes ya escuchan esta ecualización": "Uyariqkunaqa kay ecualizacióntañam uyarichkanku"
+    },
+    "oyentes": {
+      "Oyentes ahora": "Kunan uyariqkuna",
+      "Pico del día": "Punchawpa aswan hatun",
+      "Promedio semanal": "Semanapa chawpin",
+      "Escucha media": "Chawpi uyariy",
+      "▲ 12 % vs ayer": "▲ 12 % qayna punchawmanta",
+      "▲ 4 min": "▲ 4 min",
+      "Oyentes por hora": "Horanpi uyariqkuna",
+      "Oyentes por hora del día": "Punchawpa horankunapi uyariqkuna",
+      "Promedio del rango seleccionado": "Akllasqa punchawkunapa chawpin",
+      "Oyentes de hoy, hasta esta hora": "Kunan punchawpa uyariqninkuna, kay horakama",
+      "Rango de fechas": "Punchawkuna",
+      "Hoy": "Kunan punchaw",
+      "📅 Rango…": "📅 Punchawkuna…",
+      "Por dónde escuchan": "Imawan uyarinku",
+      "Web y app": "Web, app-pas",
+      "Radio FM (estimado)": "Radio FM (yaqa)",
+      "Otros": "Hukkuna",
+      "Ciudades": "Llaqtakuna",
+      "⬇ Exportar reporte para anunciantes": "⬇ Willakuq rantiqkunapaq reporteta urquy",
+      "Preparando reporte…": "Reporteta wakichichkan…",
+      "OYENTES": "UYARIQKUNA",
+      "Elegir rango de fechas": "Punchawkunata akllay",
+      "Ver ese rango": "Chay punchawkunata qaway",
+      "Revisa las fechas": "Punchawkunata qaway",
+      "«Hasta» debe ser igual o posterior a «Desde»": "«Kaykama» «Kaymanta»-wan kaqlla utaq qipaman kanan",
+      "Reporte descargado": "Reporte uraqachisqa",
+      "reporte-oyentes-sol-andino.csv · se abre con Excel": "reporte-oyentes-sol-andino.csv · Excel-wan kichakun",
+      "Te escuchan ahora": "Kunan uyarisunki",
+      "personas": "runakuna",
+      "▲ 12 % más que ayer a esta hora": "▲ 12 % qayna punchawmanta aswan, kay horapi",
+      "El momento con más oyentes hoy fue a las 08:15 (216 personas).": "Kunan punchaw aswan achka uyariqkunaqa 08:15 horapim karqa (216 runa).",
+      "Desde dónde escuchan": "Maymanta uyarinku",
+      "Los gráficos por hora y el reporte para anunciantes están en el nivel Intermedio.": "Horakunapa graficonkuna, willakuq rantiqkunapaq reportepas Chawpi nivelpim kachkan."
+    },
+    "pedido": {
+      "Pedido de oyente": "Uyariqpa mañakuynin",
+      "Pedido de un oyente": "Huk uyariqpa mañakuynin",
+      "Registrar pedido musical": "Taki mañakuyta qillqay",
+      "Díctalo o escríbelo: las dos formas llenan el mismo formulario.": "Rimaspa utaq qillqaspa: iskayninpas kikin formulariotam huntachin.",
+      "Forma de entrada": "Yaykuchina ñan",
+      "🎙 Voz": "🎙 Kunka",
+      "⌨ Teclado y clic": "⌨ Teclado, ñitiypas",
+      "Modo teclado": "Teclado modo",
+      "Escribe y usa Tab para pasar de campo. También puedes dictar con el botón «Voz».": "Qillqay, Tab-wan huk campoman pasay. «Kunka» botonwanpas rimayta atinkim.",
+      "Escribe y usa Tab para pasar de campo.": "Qillqay, Tab-wan huk campoman pasay.",
+      "Nombre del oyente": "Uyariqpa sutin",
+      "(obligatorio)": "(churanapuni)",
+      "Elegir con un clic": "Huk ñitiywan akllay",
+      "Dedicatoria o saludo": "Haywarikuy utaq napaykuy",
+      "¿Cuándo suena?": "¿Haykapmi uyarikunqa?",
+      "A continuación": "Qatiqninpi",
+      "Suena apenas termine la canción actual": "Kunan taki tukuptinlla uyarikunqa",
+      "Al final de la cola": "Colapa tukuyninpi",
+      "Después de lo que ya está programado": "Churasqakunapa qipanpi",
+      "Solo leer el saludo": "Napaykuyllata ñawinchay",
+      "Sin canción, se lee al aire": "Mana takiyuq, airepi ñawinchakun",
+      "✓ Registrar pedido": "✓ Mañakuyta qillqay",
+      "Limpiar": "Pichay",
+      "Atajos: Alt + V dicta · Ctrl + Enter registra": "Utqay ñankuna: Alt + V rimachin · Ctrl + Enter qillqan",
+      "Pedidos registrados": "Qillqasqa mañakuykuna",
+      "Aún no hay pedidos. El primero que registres aparecerá aquí.": "Manaraqmi mañakuykuna kanchu. Ñawpaq qillqasqayki kaypim rikurinqa.",
+      "Qué puedes decir": "Ima niyta atinki (kastilla simipi)",
+      "Escribe el nombre del oyente": "Uyariqpa sutinta qillqay",
+      "Elige la canción": "Takita akllay",
+      "Escribe el saludo": "Napaykuyta qillqay",
+      "Elige cuándo suena": "Haykapmi uyarikunqa, akllay",
+      "Guarda el pedido": "Mañakuyta waqaychan",
+      "Corrige o cambia de modo": "Allichay utaq modota tikray",
+      "Probar fallos": "Pantaykunata pruebay",
+      "Simula cada situación sin necesidad de micrófono.": "Sapa imaymanata micrófononnaq pruebay.",
+      "Sin permiso de micrófono": "Micrófonopaq mana permiso",
+      "Mucho ruido (baja precisión)": "Achka chaqwa (pisi chiqan)",
+      "No se oye la voz": "Kunka mana uyarikunchu",
+      "Sin conexión para la voz": "Kunkapaq mana conexión",
+      "Conflicto voz + clic": "Chiqnikuy: kunka + ñitiy",
+      "Manos ocupadas (sin escribir)": "Makikuna llamkachkan (mana qillqaspa)",
+      "Simular una frase dictada": "Rimasqa rimayta pruebay",
+      "Decir": "Niy",
+      "Registro de la sesión": "Sesionpa qillqasqan",
+      "Eventos de entrada": "Yaykuq ruraykuna",
+      "Dos órdenes distintas": "Iskay hukniray kamachikuy",
+      "No cambié nada todavía. Elige la correcta:": "Manaraqmi imatapas tikrachinichu. Chiqaqninta akllay:",
+      "🎙 Lo que dijiste": "🎙 Nisqayki",
+      "🖱 Lo que marcaste": "🖱 Ñitisqayki",
+      "Ninguna, dejarlo como estaba": "Manam mayqinpas, imaynam karqa chayna saqiy",
+      "¿Cuándo debe sonar?": "¿Haykapmi uyarikunan?",
+      "¿Qué canción es?": "¿Mayqin takim?",
+      "Conflicto descartado: se dejó como estaba": "Chiqnikuy saqisqa: imaynam karqa chayna",
+      "Te escucho": "Uyarichkaykim",
+      "Di una orden, por ejemplo «canción Valicha». Puedes seguir escribiendo si quieres.": "Huk kamachikuyta kastilla simipi niy, ahina: «canción Valicha». Munaspaqa qillqaytapas qatiyta atinkim.",
+      "Pasar a teclado": "Tecladoman pasay",
+      "Modo voz activado": "Kunka modo kawsachisqa",
+      "Este navegador no tiene dictado": "Kay navegadorqa manam dictadoyuqchu",
+      "Sigue con el teclado; la voz funciona en Chrome o Edge.": "Tecladowan qatiy; kunkaqa Chrome utaq Edge-pim llamkan.",
+      "El micrófono no tiene permiso": "Micrófonoqa manam permisoyuqchu",
+      "Sigue con el teclado. Para dictar, permite el micrófono en el candado de la barra de direcciones.": "Tecladowan qatiy. Rimanaykipaq, direccionkunapa barranpi candadopi micrófonota permitiy.",
+      "No encuentro un micrófono": "Manam micrófonota tarinichu",
+      "Sigue con el teclado. Revisa que el micrófono esté conectado.": "Tecladowan qatiy. Micrófono conectasqa kasqanta qaway.",
+      "Sin conexión para el dictado": "Dictadopaq mana conexión",
+      "Sigue con el teclado; el dictado necesita internet.": "Tecladowan qatiy; dictadoqa internetta necesitan.",
+      "Hay mucho ruido y no te entiendo bien": "Achka chaqwam kachkan, manam allintachu hamutayki",
+      "Pasé al teclado para no escribir algo equivocado.": "Tecladoman pasarqani, mana pantasqata qillqanaypaq.",
+      "No escucho tu voz": "Manam kunkaykita uyarinichu",
+      "Pasé al teclado. Puedes volver a dictar cuando quieras.": "Tecladoman pasarqani. Munasqaykipi hukmanta rimayta atinkim.",
+      "Volver a dictar": "Hukmanta rimay",
+      "No te escuché, repite por favor…": "Manam uyarirqaykichu, hukmanta niy ama hina kaspa…",
+      "Dedicatoria anotada": "Haywarikuy qillqasqa",
+      "Llevas un rato sin escribir. Si tienes las manos en la consola, puedes dictar el pedido.": "Huk rato mana qillqaspam kachkanki. Makiykikuna consolapi kaptinqa, mañakuyta rimayta atinkim.",
+      "Estás corrigiendo mucho. Quizá sea más rápido dictarlo.": "Achkatam allichachkanki. Rimaspaqa yaqapas utqayllam kanman.",
+      "¿Prefieres dictarlo?": "¿Rimaspa qillqachiyta munankichu?",
+      "Dictar ahora": "Kunan rimay",
+      "Falta el nombre. Escríbelo o di «oyente» y el nombre.": "Suti pisin. Qillqay utaq «oyente» nispa sutinta niy.",
+      "Elige una canción, o marca «Solo leer el saludo» si no pidió ninguna.": "Huk takita akllay, utaq mana mañakuptinqa «Napaykuyllata ñawinchay» nisqata ñitiy.",
+      "Falta completar el pedido": "Mañakuyqa manaraqmi huntasqachu",
+      "Revisa los campos marcados en rojo; lo demás se conserva.": "Puka campokunata qaway; wakinqa waqaychasqam kachkan.",
+      "Sin dedicatoria": "Mana haywarikuyniyuq",
+      "Pedido registrado": "Mañakuy qillqasqa",
+      "Pedido registrado. Te sigo escuchando": "Mañakuy qillqasqa. Uyarichkaykiraqmi",
+      "Dicta el siguiente pedido o di «teclado».": "Qatiq mañakuyta niy utaq «teclado» niy.",
+      "Escribe el siguiente pedido o dicta con el botón «Voz».": "Qatiq mañakuyta qillqay utaq «Kunka» botonwan rimay.",
+      "Formulario limpio": "Formulario pichasqa",
+      "Puedes recuperar lo que tenías": "Kasqaykita kutichiyta atinkim",
+      "Formulario limpiado": "Formulario pichasqa",
+      "Voz no disponible en este navegador": "Kay navegadorpiqa kunka manam kanchu",
+      "Formulario listo · modo teclado": "Formulario wakichisqa · teclado modo",
+      "Cuándo": "Haykap",
+      "voz": "kunka",
+      "clic": "ñitiy"
+    },
+    "formatos": {
+      "· ir a la cabina": "· cabinaman riy",
+      "Idioma:": "Simi:",
+      "Nivel de interfaz:": "Interfazpa nivelnin:",
+      "Formato regional": "Suyupa formaton",
+      "Fecha": "Punchaw",
+      "Moneda": "Qullqi",
+      "Formato de hora": "Horapa formaton",
+      "Cambiar formato de hora (24 h / 12 h)": "Horapa formatonta tikray (24 h / 12 h)",
+      "Cambiar formato de hora:": "Horapa formatonta tikray:",
+      "Formato de hora cambiado": "Horapa formaton tikrasqa",
+      "Publicidad de hoy": "Kunan punchawpa publicidadnin",
+      "Ingresos del día": "Punchawpa yaykusqan qullqi",
+      "Tarifa por cuña": "Sapa cuñapa chanin",
+      "Última cuña": "Qipa cuña",
+      "Próxima tanda": "Qatiq tanda",
+      "Cuñas emitidas": "Lluqsisqa cuñakuna"
+    },
+    "senales": {
+      "Señales del sistema": "Sistemapa unanchankuna",
+      "Cada estado se ve, se oye y se siente": "Sapa estadom rikukun, uyarikun, tupakunpas",
+      "Éxito, error, cancelación y progreso tienen una firma propia de color, icono, texto, sonido y vibración. Puedes reconocerlos sin mirar la pantalla.": "Allin, panta, sayachiy, puriypas sapakamam color, icono, qillqa, uyarisqa, kuyuypas unanchayniyuq. Pantallata mana qawaspam riqsiyta atinki.",
+      "Vibración": "Kuyuy",
+      "Volumen": "Volumen",
+      "Este equipo no vibra. Prueba en el celular (Chrome en Android).": "Kay equipoqa manam kuyunchu. Celularpi pruebay (Androidpi Chrome).",
+      "Confirmar una acción · redundancia sensorial": "Rurayta chiqaqchay · achka sentidowan",
+      "Visual · sonido · tacto": "Qaway · uyariy · tupay",
+      "Enviar pauta": "Pautata kachay",
+      "Pauta enviada": "Pauta kachasqa",
+      "Enviando…": "Kachachkan…",
+      "Pauta enviada. Confirmado.": "Pauta kachasqa. Chiqaqchasqa.",
+      "Envía la tanda de las 10:45 al AutoDJ. Al confirmarse, el botón cambia a ✓, suena y vibra a la vez.": "10:45 tandata AutoDJman kachan. Chiqaqchakuptinqa botonqa ✓-man tikrakun, uyarikun, kuyunpas kuskalla.",
+      "Al pulsar:": "Ñitispa:",
+      "el botón se hunde, sale una onda desde el dedo, clic de 45 ms y toque de 12 ms.": "botonqa uraykun, rukanamantam onda lluqsin, 45 ms clic, 12 ms tupaypas.",
+      "Al confirmar:": "Chiqaqchaspa:",
+      "icono ✓ + texto nuevo + dos notas que suben (0,30 s) + pulso de 40 ms.": "✓ icono + musuq qillqa + iskay wichaq nota (0,30 s) + 40 ms kuyuy.",
+      "Lector de pantalla:": "Pantalla ñawinchaq:",
+      "«Enviar pauta, botón» → «Pauta enviada. Confirmado.»": "«Pautata kachay, botón» → «Pauta kachasqa. Chiqaqchasqa.»",
+      "Banco de estados": "Estadokunapa waqaychanan",
+      "Elige una acción": "Huk rurayta akllay",
+      "También puedes usar las teclas 1, 2, 3 y 4.": "1, 2, 3, 4 teclakunatapas llamkachiyta atinki.",
+      "Cobrar cuña": "Cuñata cobray",
+      "Registra el pago de la cuña de Ferretería El Inca (S/ 70.00)": "Ferretería El Inca cuñapa pagonta qillqan (S/ 70.00)",
+      "Guardar sin hora": "Mana horayuqta waqaychay",
+      "Fuerza un error de validación: falta la hora de emisión": "Validacionpi pantayta ruran: emisionpa horan pisin",
+      "Cancelar envío": "Kachayta sayachiy",
+      "Anula el envío de la tanda antes de que salga al aire": "Tandata manaraq airepi lluqsichkaptin kachayta chinkachin",
+      "Cargar estadísticas": "Estadisticakunata apamuy",
+      "Descarga los oyentes de la semana desde el servidor": "Semanapa uyariqninkunata servidormanta uraykachin",
+      "Éxito": "Allin",
+      "Error": "Panta",
+      "Cancelación": "Sayachiy",
+      "Progreso": "Puriy",
+      "✕ Error": "✕ Panta",
+      "↩ Cancelación": "↩ Sayachiy",
+      "⟳ Progreso": "⟳ Puriy",
+      "Cobro registrado": "Cobro qillqasqa",
+      "Error de validación": "Validacionpi panta",
+      "Operación cancelada": "Ruray sayachisqa",
+      "Cargando datos…": "Datokunata apamuchkan…",
+      "Datos cargados": "Datokuna apamusqa",
+      "128 oyentes esta semana.": "Kay semanapi 128 uyariq.",
+      "Pago de S/ 70.00 guardado. La cuña entra en la tanda de las 10:45.": "S/ 70.00 pago waqaychasqa. Cuñaqa 10:45 tandapim yaykun.",
+      "Falta la hora de emisión. Escríbela y vuelve a guardar.": "Emisionpa horan pisin. Qillqay hinaspa hukmanta waqaychay.",
+      "No se envió nada. La tanda sigue como estaba.": "Manam imapas kachakurqanchu. Tandaqa kasqanpi hinam.",
+      "Descargando los oyentes de la semana…": "Semanapa uyariqninkunata uraykachichkan…",
+      "Matriz de firmas multimodales": "Achka canalpa unanchankunapa matriznin",
+      "Visual": "Qaway",
+      "Duración": "Unaynin",
+      "Probar": "Pruebay",
+      "▶ Probar": "▶ Pruebay",
+      "Ascendente (quinta justa sol5 → re6)": "Wichaq (quinta justa sol5 → re6)",
+      "Agudo · seno limpio · 2 notas": "Ñañu · chuya seno · 2 nota",
+      "Descendente y disonante (2.ª menor 311+330 → 233+247 Hz)": "Uraq, mana tupaq (2.ª menor 311+330 → 233+247 Hz)",
+      "Grave · onda cuadrada · más intensa": "Raku · tawa kuchu onda · aswan kallpasapa",
+      "Descendente suave, consonante (3.ª mayor mi5 → do5)": "Llampu uraq, tupaq (3.ª mayor mi5 → do5)",
+      "Medio · seno · volumen 55 %": "Chawpi · seno · volumen 55 %",
+      "Plana: 4 ticks iguales cada 300 ms (sol6)": "Pampa: sapa 300 ms 4 kaqlla tick (sol6)",
+      "Muy agudo · triangular · 30 ms por tick, volumen 35 %": "Ancha ñañu · kimsa kuchu · sapa tick 30 ms, volumen 35 %",
+      "1 pulso corto de 40 ms": "1 pisi kuyuy, 40 ms",
+      "3 pulsos largos de 120 ms (pausas de 60 ms)": "3 suni kuyuy, 120 ms (60 ms samaywan)",
+      "2 toques muy breves de 25 ms (pausa de 120 ms)": "2 ancha pisi tupay, 25 ms (120 ms samaywan)",
+      "4 micro-pulsos de 10 ms al ritmo de los ticks": "4 uchuy kuyuy, 10 ms, tickkunapa ritmonpi",
+      "Prueba a ciegas": "Mana qawaspa prueba",
+      "El participante tapa la pantalla o se voltea. Escucha (y siente, en el celular) cada señal y dice qué estado fue. Tú marcas su respuesta.": "Participanteqa pantallata pakan utaq wasanchakun. Sapa unanchata uyarin (celularpi tupanpas) hinaspa ima estado kasqanta nin. Qamtaq kutichisqanta marcanki.",
+      "Participante": "Participante",
+      "▶ Iniciar prueba (12 señales)": "▶ Pruebata qallariy (12 unancha)",
+      "🔊 Reproducir señal": "🔊 Unanchata uyarichiy",
+      "¿Qué estado escuchó?": "¿Ima estadotam uyarirqa?",
+      "Terminar antes": "Ñawpaqta tukuy",
+      "Matriz de confusión": "Pantaykunapa matriznin",
+      "Filas: estado emitido. Columnas: lo que respondió el participante.": "Siqikuna: lluqsisqa estado. Columnakuna: participantepa kutichisqan.",
+      "Emitido ↓ / Oído →": "Lluqsisqa ↓ / Uyarisqa →",
+      "Aún no hay respuestas.": "Manaraqmi kutichiykuna kanchu.",
+      "Copiar resultados": "Resultadokunata copiay",
+      "Borrar resultados": "Resultadokunata pichay",
+      "Controles de las señales": "Unanchakunapa controlninkuna",
+      "Sonido de las señales": "Unanchakunapa uyarisqan",
+      "Vibración de las señales": "Unanchakunapa kuyuynin",
+      "Progreso de la carga": "Apamuypa puriynin",
+      "Ej.: Participante 1": "Ejemplo: Participante 1",
+      "Respuesta del participante": "Participantepa kutichisqan",
+      "Prueba terminada": "Prueba tukusqa",
+      "Resultados borrados": "Resultadokuna pichasqa",
+      "Resultados copiados": "Resultadokuna copiasqa",
+      "Pégalos en Excel o en el informe": "Excelpi utaq informepi churay",
+      "No se pudo copiar": "Manam copiayta atikurqanchu",
+      "Selecciona la tabla y cópiala a mano": "Tablata akllay hinaspa makiykiwan copiay",
+      "🔔 Señales del sistema y prueba a ciegas →": "🔔 Sistemapa unanchankuna, mana qawaspa pruebapas →"
+    },
+    "inclusivo": {
+      "Saltar al contenido": "Contenidoman pawariy",
+      "Alto contraste": "Hatun contraste",
+      "Alto contraste (Alt + C)": "Hatun contraste (Alt + C)",
+      "Alto contraste activado": "Hatun contraste kichasqa",
+      "Alto contraste desactivado": "Hatun contraste wichqasqa",
+      "Atajo: Alt + C": "Usqay tecla: Alt + C",
+      "Atajos de teclado": "Teclapa usqay ñankuna",
+      "Cerrar atajos": "Usqay ñankunata wichqay",
+      "Esc ✕": "Esc ✕",
+      "Pensados para una sola mano. No funcionan mientras escribes en un campo.": "Huk makillapaq ruwasqa. Campopi qillqachkaptiykiqa manam llamkanchu.",
+      "Tecla": "Tecla",
+      "Acción": "Ruray",
+      "Dónde": "Maypi",
+      "Todas": "Llapan",
+      "Música · Parrilla": "Música · Parrilla",
+      "Hablar al aire / cerrar micrófono": "Airepi rimay / micrófonota wichqay",
+      "Siguiente canción": "Qatiq takiy",
+      "Volver al AutoDJ": "AutoDJman kutiy",
+      "Lanzar identificación de emisora": "Emisorapa riqsichikuyninta lluqsichiy",
+      "Lanzar el cartucho de la pauta": "Pautapa cartuchonta lluqsichiy",
+      "Ir al buscador": "Maskanaman riy",
+      "Ir a Cabina, Música, Parrilla, Sonido u Oyentes": "Cabina, Música, Parrilla, Sonido utaq Oyentesman riy",
+      "Activar o quitar el alto contraste": "Hatun contrasteta kichay utaq wichqay",
+      "Ver esta lista de atajos": "Kay usqay ñankunata qaway",
+      "Cerrar ventanas y avisos": "Ventanakunata, willakuykunata wichqay",
+      "Atajo no disponible aquí": "Kaypiqa manam kay usqay ñan kanchu",
+      "Atajos de una tecla (M, N, A, I, 1–6, /)": "Huk teclalla usqay ñankuna (M, N, A, I, 1–6, /)"
+    },
+    "avanzado": {
+      "Además parrilla completa, mensajes, ecualizador de 5 bandas y estadísticas.": "Hinallataq llapan parrilla, willakuykuna, 5 bandayuq ecualizador, estadisticakunapas.",
+      "Además cola del AutoDJ, servidor, compresor y limitador, reglas de rotación, datos técnicos de cada canción y puntos de montaje.": "Hinallataq AutoDJpa colan, servidor, compresor, limitador, muyuchiy kamachikuykuna, sapa takiypa técnico datonkuna, montaje puntokunapas.",
+      "Encendido sin cortes": "Mana kuchusqa kawsachkan",
+      "Uso del procesador": "Procesadorpa llamkayninta",
+      "Disco de la biblioteca": "Bibliotecapa discon",
+      "Procesamiento de archivos": "Archivokunata allichay",
+      "Normalizar volumen a −14 LUFS": "Volumenta −14 LUFSman kaqllachiy",
+      "Recortar silencios al inicio y al final": "Qallariypi tukukuypi upallakunata kuchuy",
+      "Fundido cruzado entre canciones": "Takiykuna chawpipi chaqrusqa fundido",
+      "Avance de la canción que suena": "Uyarikuchkaq takiypa puriynin",
+      "BPM · sonoridad integrada · intro hablable": "BPM · llapan uyarisqa · rimanapaq intro",
+      "Reglas de rotación del AutoDJ": "AutoDJpa muyuchiy kamachikuyninkuna",
+      "No repetir artista antes de": "Artistata ama kutipaychu manaraq",
+      "No repetir canción antes de": "Takiyta ama kutipaychu manaraq",
+      "Mezcla de géneros": "Generokunapa chaqrunakuynin",
+      "La mezcla debe sumar 100 %.": "Chaqrunakuyqa 100 % kananmi.",
+      "⬇ Exportar CSV": "⬇ CSV-man lluqsichiy",
+      "⬇ Exportar iCal": "⬇ iCal-man lluqsichiy",
+      "Puntos de montaje · Icecast": "Montaje puntokuna · Icecast",
+      "Montaje": "Montaje",
+      "Formato": "Formato",
+      "Dispositivos": "Equipokuna",
+      "Celular": "Celular",
+      "Computadora": "Computadora",
+      "Radio por internet / TV": "Internetpi radio / TV",
+      "Parlante inteligente": "Yachaysapa parlante",
+      "Estable": "Takyasqa",
+      "Normalización de volumen activado": "Volumen kaqllachiy kichasqa",
+      "Normalización de volumen desactivado": "Volumen kaqllachiy wichqasqa",
+      "Recorte de silencios activado": "Upallakuna kuchuy kichasqa",
+      "Recorte de silencios desactivado": "Upallakuna kuchuy wichqasqa",
+      "Se aplica a las próximas canciones": "Qatiq takiykunapim churakunqa"
+    },
+    "avanzado2": {
+      "Registro de emisión": "Airepi lluqsisqakunapa qillqan",
+      "Constancia de todo lo que salió al aire, con la hora exacta. Se llena solo mientras operas.": "Airepi llapan lluqsisqanmanta willakuy, horanwan. Llamkachkaptiyki kikillanmi huntakun.",
+      "Filtrar el registro": "Qillqata akllay",
+      "Eventos del registro": "Qillqapa ruraykunan",
+      "Micrófono abierto": "Micrófono kichasqa",
+      "Tanda comercial (3 cuñas · 1:20)": "Comercial tanda (3 cuña · 1:20)",
+      "El AutoDJ toma el control": "AutoDJmi controlta hapin",
+      "Paso al «Noticiero regional»": "«Noticiero regional»man pasay",
+      "Fin de «Mañanas andinas»": "«Mañanas andinas» tukukuy",
+      "AutoDJ reanudado tras silencio": "Upallaykuptin AutoDJ hukmanta qallarisqa",
+      "Registro exportado": "Qillqa lluqsichisqa",
+      "Nada de este tipo todavía.": "Manaraqmi kay hinaqa kanchu.",
+      "Control": "Control",
+      "Puntos de la pista": "Pistapa puntonkuna",
+      "Entrada (cue)": "Yaykuy (cue)",
+      "Fin de la intro: hasta aquí puedes hablar": "Intropa tukukuynin: kaykama rimayta atinki",
+      "Empieza el final (outro)": "Tukukuy qallarin (outro)",
+      "Arrastra para mover · Alt + flechas": "Aysay kuyuchinapaq · Alt + flechakuna",
+      "Calendario semanal de programas": "Programakunapa semanal calendarion",
+      "⚠ Sin conductor": "⚠ Mana conductoryuq",
+      "Día": "Punchaw",
+      "Quitar de la parrilla": "Parrillamanta hurquy",
+      "Día que se muestra": "Rikuchikuq punchaw",
+      " · hoy": " · kunan",
+      "· hoy": "· kunan",
+      "Programa movido": "Programa kuyuchisqa",
+      "Duración cambiada": "Unaynin tikrasqa",
+      "No se movió": "Manam kuyurqanchu",
+      "Programa quitado": "Programa hurqusqa",
+      "Reducción de ganancia": "Ganancia pisiyachiy",
+      "Entrada → salida": "Yaykuy → lluqsiy",
+      "Correlación de fase": "Fasepa tupanakuynin",
+      "Estéreo sano: suena bien también en radios mono.": "Allin estéreo: mono radiokunapipas allinmi uyarikun.",
+      "Medidores de dinámica": "Dinámica tupuqkuna",
+      "En reposo": "Samachkan",
+      "Activo": "Llamkachkan",
+      "Limitador": "Limitador"
+    },
+    "retro": {
+      "Órdenes por voz": "Kunkawan kamachiykuna",
+      "Órdenes por voz (Alt + V)": "Kunkawan kamachiykuna (Alt + V)",
+      "Sonido y voz": "Uyarisqa, kunkapas",
+      "Sonido y voz · sonidos activados": "Uyarisqa, kunkapas · uyarisqakuna kawsachkan",
+      "Sonido y voz · sonidos silenciados": "Uyarisqa, kunkapas · uyarisqakuna upallachisqa",
+      "Éxito, error, cancelación y carga": "Allin, panta, sayachiy, apamuypas",
+      "Lectura por voz": "Kunkawan ñawinchay",
+      "Lee los avisos en voz alta (se calla con el micrófono abierto)": "Willakuykunata hatun kunkawan ñawinchan (micrófono kichasqa kaptinqa upallan)",
+      "Solo en celulares y tablets": "Celularkunapi, tabletkunapillam",
+      "Volumen de las señales": "Unanchakunapa volumennin",
+      "▶ Probar señales": "▶ Unanchakunata pruebay",
+      "🎙 Órdenes por voz": "🎙 Kunkawan kamachiykuna",
+      "Este navegador no puede leer en voz alta": "Kay navegadorqa manam hatun kunkawan ñawinchayta atinchu",
+      "Este equipo no vibra (funciona en celulares y tablets)": "Kay equipoqa manam kuyunchu (celularkunapi, tabletkunapim llamkan)",
+      "Dila en voz alta o escríbela: las dos formas hacen lo mismo. Atajo: Alt + V.": "Hatun kunkawan niy utaq qillqay: iskayninpas kaqllatam ruran. Usqay ñan: Alt + V.",
+      "Pulsa el micrófono o escribe la orden.": "Micrófonota ñitiy utaq kamachiyta qillqay.",
+      "¿Quisiste decir «": "¿Kaytachu niyta munarqanki «",
+      "»?": "»?",
+      "Sí, hazlo": "Arí, ruray",
+      "No, corregir": "Manam, allichay",
+      "Escribe la orden": "Kamachiyta qillqay",
+      "Ej.: ir a música": "Ej.: música-man riy",
+      "Hacer": "Ruray",
+      "Puedes decir": "Niyta atinki",
+      "Escuchar orden": "Kamachiyta uyariy",
+      "Cerrar órdenes por voz": "Kunkawan kamachiykunata wichqay",
+      "«ir a música» · «abrir parrilla»": "«ir a música» · «abrir parrilla»",
+      "Cambia de módulo": "Módulota tikran",
+      "«siguiente canción»": "«siguiente canción»",
+      "Pasa a la siguiente (cabina)": "Qatiqman pasan (cabina)",
+      "«abrir micrófono» · «cerrar micrófono»": "«abrir micrófono» · «cerrar micrófono»",
+      "Hablar al aire": "Airepi rimay",
+      "«nivel básico / intermedio / avanzado»": "«nivel básico / intermedio / avanzado»",
+      "Cambia el nivel": "Nivelta tikran",
+      "«alto contraste» · «modo claro / oscuro»": "«alto contraste» · «modo claro / oscuro»",
+      "Cambia la vista": "Qawayta tikran",
+      "«silenciar» · «activar sonido»": "«silenciar» · «activar sonido»",
+      "«leer en voz» · «dejar de leer»": "«leer en voz» · «dejar de leer»",
+      "Lectura de los avisos": "Willakuykunata ñawinchay",
+      "«quechua» · «español»": "«quechua» · «español»",
+      "Idioma de la interfaz": "Interfazpa siminin",
+      "Te escucho… di la orden.": "Uyarichkaykim… kamachiyta niy.",
+      "Escucha detenida. Puedes escribir la orden.": "Uyariy sayachisqa. Kamachiyta qillqayta atinki.",
+      "No te escuché. Pulsa el micrófono y habla, o escribe la orden.": "Manam uyarirqaykichu. Micrófonota ñitispa rimay, utaq kamachiyta qillqay.",
+      "No estoy seguro de haber oído bien.": "Manam allintachu uyarirqani.",
+      "Corrige la orden y pulsa Enter, o vuelve a hablar.": "Kamachiyta allichay hinaspa Enter-ta ñitiy, utaq hukmanta rimay.",
+      "Estas son las órdenes que entiendo (abajo).": "Kaykunam entiendesqay kamachiykuna (uraypi).",
+      "Te llevo a la cabina": "Cabinaman pusayki",
+      "Ahí está «Siguiente canción»": "Chaypim «Siguiente canción» kachkan",
+      "El micrófono ya estaba cerrado": "Micrófonoqa wichqasqañam karqa",
+      "El micrófono ya está abierto": "Micrófonoqa kichasqañam",
+      "Los sonidos ya estaban silenciados": "Uyarisqakunaqa upallachisqañam karqa",
+      "Los sonidos ya estaban activados": "Uyarisqakunaqa kawsachkañam karqa",
+      "La lectura por voz ya estaba apagada": "Kunkawan ñawinchayqa wañuchisqañam karqa",
+      "La lectura por voz ya estaba activada": "Kunkawan ñawinchayqa kawsachkañam karqa",
+      "Éxito, error, cancelación y carga suenan distinto": "Allin, panta, sayachiy, apamuypas hukniraqmi uyarikun",
+      "Lectura por voz activada": "Kunkawan ñawinchay kichasqa",
+      "Lectura por voz desactivada": "Kunkawan ñawinchay wichqasqa",
+      "Los avisos se leerán en voz alta": "Willakuykunam hatun kunkawan ñawinchakunqa",
+      "Vibración activada": "Kuyuy kichasqa",
+      "Vibración desactivada": "Kuyuy wichqasqa",
+      "Listo": "Listoña",
+      "Exportando…": "Lluqsichichkan…",
+      "Exportado": "Lluqsichisqa",
+      "Dando paso…": "Yaykuchichkan…",
+      "Terminando…": "Tukuchichkan…",
+      "Pasando al AutoDJ…": "AutoDJman pasachkan…",
+      "Guardando…": "Waqaychachkan…",
+      "Guardado": "Waqaychasqa",
+      "Creando…": "Rurachkan…",
+      "Creada": "Rurasqa",
+      "Consultando…": "Tapuchkan…",
+      "Falta el nombre de la lista": "Listapa sutin pisin",
+      "Dar una orden por voz (o escribirla)": "Kunkawan kamachiy (utaq qillqay)",
+      "Atajos:": "Usqay ñankuna:",
+      "siguiente": "qatiq",
+      "Buen programa, Ana": "Allin programa, Ana",
+      "TURNO CERRADO": "TURNO WICHQASQA",
+      "«Mañanas andinas» terminó y la radio sigue sonando con el AutoDJ. Esto es lo que salió al aire en tu turno:": "«Mañanas andinas» tukurqanña, radiotaq AutoDJwan uyarikuchkanraq. Kaykunam turnoykipi airepi lluqsirqa:",
+      "Tiempo al aire": "Airepi pacha",
+      "Canciones": "Takikuna",
+      "Pautas y cuñas": "Pautakuna, cuñakunapas",
+      "Mensajes leídos": "Ñawinchasqa willakuykuna",
+      "Todo quedó guardado en el registro de emisión, con la hora exacta.": "Llapanmi emisión registropi waqaychasqa kachkan, chiqap horanwan.",
+      "⬇ Descargar registro": "⬇ Registrota uraykachiy",
+      "siguiente ·": "qatiq ·",
+      "Falta el nombre del programa: así aparecerá en la cabina y en la parrilla. Escríbelo para guardar.": "Programapa sutin pisin: chaynam cabinapi, parrillapipas rikurinqa. Qillqay waqaychanapaq.",
+      "Ponle un nombre a la lista para encontrarla luego en la parrilla. Por ejemplo: «Huaynos de la tarde».": "Listaman suti churay, qepaman parrillapi tarinaykipaq. Kayhina: «Huaynos de la tarde».",
+      "Falta el título de la canción. Sin él, el registro de emisión no sabrá qué sonó. Escríbelo para guardar.": "Takipa sutin pisin. Mana kaptinqa, emisión registroqa manam yachanqachu ima uyarikusqanta. Qillqay waqaychanapaq.",
+      "Falta el artista. Se usa para no repetir al mismo intérprete seguido. Escríbelo para guardar.": "Takiq pisin. Kaqlla takiqta qatiqllapi mana kutichinapaqmi. Qillqay waqaychanapaq.",
+      "La fecha «Hasta» es anterior a «Desde», así que no hay días que mostrar. Elige una fecha igual o posterior.": "«Hasta» fechaqa «Desde» ñawpaqninpim, chaymi mana punchaw rikuchinapaq kanchu. Kaqllata utaq qepa fechata akllay.",
+      "No encontramos canciones con esa búsqueda.": "Manam chay maskaywan takikunata tarinchikchu.",
+      "Revisa cómo se escribe, busca por el nombre del artista o": "Imayna qillqakusqanta qaway, takiqpa sutinwan maskay utaq",
+      "Lo dejé donde estaba": "Kasqallanpim saqirqani",
+      "Ve a la Cabina con Alt + 1 y vuelve a pulsar la tecla.": "Alt + 1-wan Cabinaman riy hinaspa teclata hukmanta ñitiy.",
+      "Página no encontrada": "Mana tarisqa panka",
+      "Algo falló": "Imapas pantarqa",
+      "Sin conexión": "Mana tinkiyniyuq",
+      "Esta página no existe en Radio Sol Andino": "Kay pankaqa manam Radio Sol Andinopi kanchu",
+      "Puede que el enlace esté mal escrito o que la página se haya movido. No perdiste nada: elige a dónde quieres ir.": "Enlaceqa mana allinta qillqasqa kanman utaq pankaqa kuyurqunmanmi. Manam imatapas chinkachirqankichu: maymanchus riyta munanki, akllay.",
+      "Buscaste:": "Maskarqanki:",
+      "Ir a la Cabina": "Cabinaman riy",
+      "← Volver a la página anterior": "← Ñawpaq pankaman kutiy",
+      "La transmisión no se detuvo: el AutoDJ sigue sonando mientras vuelves.": "Transmisionqa manam sayarqanchu: kutimunaykikama AutoDJ uyarikuchkanraq.",
+      "Ir directo a": "Chiqanta riy",
+      "Lo que suena ahora": "Kunan uyarikuq",
+      "Biblioteca y listas": "Biblioteca, listakunapas",
+      "Programación semanal": "Semanapa programacionnin",
+      "Ecualizador y perfiles": "Ecualizador, perfilkunapas",
+      "Audiencia y horarios": "Uyariqkuna, horakunapas",
+      "Saludos y dedicatorias": "Napaykuykuna, dedicatoriakunapas",
+      "Algo falló de nuestro lado, no del tuyo": "Ñuqaykumanta imapas pantarqa, manam qammantachu",
+      "El servidor no pudo completar lo que pediste. Tus datos no se borraron. Puedes reintentar en unos segundos o seguir trabajando en otra sección.": "Servidorqa manam mañakusqaykita tukuyta atirqanchu. Datosniykiqa manam pichakurqanchu. Pisi segundokunapi hukmanta pruebayta atinki utaq huk seccionpi llamkayta.",
+      "↻ Reintentar": "↻ Hukmanta pruebay",
+      "Volver a la Cabina": "Cabinaman kutiy",
+      "Si se repite, avisa a soporte con este código:": "Kutipakuptinqa, kay codigowan soporteman willay:",
+      "Reintentando…": "Hukmanta pruebachkan…",
+      "Esta página no está guardada en este equipo": "Kay pankaqa manam kay equipopi waqaychasqachu",
+      "Perdiste la conexión y esta sección todavía no se había abierto antes. Las secciones que ya visitaste sí funcionan sin internet, y lo que guardes ahí se enviará solo cuando vuelva la red.": "Tinkiyta chinkachirqanki, kay seccionqa manaraqmi kicharqasqachu. Ñas watukusqayki seccionkunaqa internetnintinmi llamkan, chaypi waqaychasqaykitaq red kutimuptin kikillanmanta apachikunqa.",
+      "↻ Reintentar ahora": "↻ Kunanpacha hukmanta pruebay",
+      "Reintentaremos solos en cuanto vuelva la conexión.": "Tinkiy kutimuptinqa kikillaykum hukmanta pruebasaqku.",
+      "Todavía no hay conexión. Revisa el wifi o los datos móviles.": "Manaraqmi tinkiy kanchu. Wifita utaq datos móvilkunata qaway.",
+      "Sin conexión a internet.": "Mana internetwan tinkisqa.",
+      "Lo que hagas se guarda en este equipo y se enviará al volver.": "Rurasqaykiqa kay equipopim waqaychakun, kutimuptintaq apachikunqa.",
+      "La transmisión sigue con el AutoDJ.": "Transmisionqa AutoDJwan qatichkan.",
+      "Algo falló en esta pantalla": "Kay pantallapi imapas pantarqa",
+      "No pudimos mostrar esta sección completa": "Manam kay seccionta hunt'asqata rikuchiyta atirqaykuchu",
+      "El error fue de la aplicación, no tuyo. La transmisión no se detuvo y lo que guardaste sigue guardado. Reintentar suele resolverlo.": "Pantayqa aplicacionpam karqa, manam qampachu. Transmisionqa manam sayarqanchu, waqaychasqaykipas waqaychasqallam kachkan. Hukmanta pruebaspaqa yaqa llapanpi allichakun.",
+      "Datos para soporte": "Soportepaq datokuna",
+      "Seguir en esta pantalla": "Kay pantallapi qatiy",
+      "Conexión recuperada": "Tinkiy kutimurqa",
+      "Todo está al día": "Llapanmi punchawninpi kachkan",
+      "Guardado en este equipo": "Kay equipopi waqaychasqa",
+      "Todavía sin conexión": "Manaraq tinkiyniyuq",
+      "Revisa el wifi o los datos móviles. Seguimos guardando lo que hagas.": "Wifita utaq datos móvilkunata qaway. Rurasqaykitaqa waqaychachkallaykum."
+    },
+    "final": {
+      "Administrador": "Kamachiq",
+      "Operador": "Llamkaq",
+      "🎧 Escuchar como oyente": "🎧 Uyariq hina uyariy",
+      "⎋ Cerrar sesión": "⎋ Lluqsiy",
+      "oyentes en vivo": "uyariqkuna kunan",
+      "🎧 Escuchar": "🎧 Uyariy",
+      "■ Silenciar monitor": "■ Monitorta upallachiy",
+      "Al aire con el AutoDJ": "AutoDJ-wan airepi",
+      "sin locutor al aire": "mana locutorniyuq airepi",
+      "Sin programa en la parrilla: suena el AutoDJ": "Parrillapi mana programa kanchu: AutoDJ-mi takichkan",
+      "Tarifa media": "Chawpi chanin",
+      "Última pauta": "Qhipa pauta",
+      "Ninguna aún": "Manaraq kanchu",
+      "Servidor · Node + MySQL": "Servidor · Node + MySQL",
+      "Base de datos": "Willakuy waqaychana",
+      "Biblioteca": "Takikuna waqaychana",
+      "Memoria": "Yuyay (memoria)",
+      "Tu micrófono se cierra y el AutoDJ sigue con la música. La radio no se queda en silencio.": "Micrófono-yki wichqakunqa, AutoDJ-taq takikunawan qatinqa. Radioqa manam upallanqachu.",
+      "Pautas emitidas": "Lluqsiq pautakuna",
+      "Nada más programado hoy": "Kunan punchawqa manaña imapas kanchu",
+      "AutoDJ hasta mañana": "Paqarinkama AutoDJ",
+      "No queda nada más en la parrilla de hoy: el AutoDJ sigue hasta mañana.": "Kunan punchaw parrillapi manaña imapas kanchu: AutoDJ-mi paqarinkama qatinqa.",
+      "No hay mensajes nuevos. Los saludos que lleguen por la web aparecerán aquí.": "Manam musuq willakuykuna kanchu. Webmanta chayamuq napaykuykunaqa kaypim rikhurinqa.",
+      "Insertada": "Yapasqa",
+      "Pedido": "Mañakusqa",
+      "Paso de programa": "Programa pasay",
+      "Registro del día exportado": "Punchawpa qillqan lluqsichisqa",
+      "Archivo CSV con hora, tipo, título, programa y operador": "CSV archivo: hora, rikchaq, suti, programa, llamkaq",
+      "Entra al terminar la canción actual": "Kunan taki tukuptin yaykunqa",
+      "Elige las canciones de la lista del programa al aire": "Airepi kaq programapa listanmanta takikunata akllan",
+      "La canción que pidió entra primera en la cola del AutoDJ": "Mañakusqan takiqa AutoDJ-pa colanpi ñawpaqta yaykun",
+      "Según la parrilla": "Parrilla nisqanman hina",
+      "✓ Paso dado": "✓ Pasachisqa",
+      "con el AutoDJ": "AutoDJ-wan",
+      "¿Dar paso al siguiente programa?": "¿Qatiq programaman pasachinkichu?",
+      "Termina lo que está al aire y entra el siguiente programa de la parrilla. La canción actual se desvanece en 3 segundos.": "Airepi kaqmi tukukun, parrillapa qatiq programantaq yaykun. Kunan takiqa 3 segundopi chinkanqa.",
+      "Canciones de la biblioteca": "Waqaychanapi takikuna",
+      "Ordenar por": "Kayhinata churay",
+      "Más recientes": "Aswan musuqkuna",
+      "Cargando la biblioteca…": "Takikunata apamuchkan…",
+      "Sin resultados": "Manam imapas tarikunchu",
+      "▶ Que suene después": "▶ Qatiqpi takichun",
+      "✓ Sonará después": "✓ Qatiqpi takinqa",
+      "Añadiendo…": "Yapachkan…",
+      "← Anterior": "← Ñawpaq",
+      "Siguiente →": "Qatiq →",
+      "canciones": "takikuna",
+      "Orden ·": "Ordennin ·",
+      "Toca una lista para ver su orden. El interruptor la activa en el AutoDJ.": "Listata llapiy ordenninta rikunaykipaq. Interruptor-wan AutoDJ-pi kawsachinki.",
+      "Arrastra ⋮⋮ (o usa ↑ ↓) para reordenar. Se guarda al soltar.": "⋮⋮ aysay (utaq ↑ ↓) ordenaykunapaq. Kacharispa waqaychakun.",
+      "Agregadas hace poco": "Kunallan yapasqakuna",
+      "Páginas de la biblioteca": "Waqaychanapa raphinkuna",
+      "Primero elige una lista": "Ñawpaqta huk listata akllay",
+      "Tócala en «Listas de reproducción»": "«Listas de reproducción» nisqapi llapiy",
+      "Canción restaurada": "Taki kutichisqa",
+      "Crear listas es solo para administradores": "Listakuna ruwayqa kamachiqkunapaqllam",
+      "Pídele a un administrador que la cree": "Huk kamachiqta mañakuy ruwananpaq",
+      "Esta lista está vacía. Usa «＋ Añadir a lista» en la biblioteca.": "Kay listaqa chusaqmi. Waqaychanapi «＋ Añadir a lista» nisqata llapiy.",
+      "Andina": "Andina",
+      "Jingles": "Jingles",
+      "Horas sin programa": "Mana programayuq horakuna",
+      "Cambiar la parrilla es solo para administradores": "Parrilla tikrayqa kamachiqkunapaqllam",
+      "Pídele a un administrador que lo haga": "Huk kamachiqta mañakuy ruwananpaq",
+      "Tu cuenta es de operador: puedes ver la parrilla; crear, mover o quitar programas lo hace un administrador.": "Cuentaykiqa llamkaqpam: parrillata rikuyta atinki; programakunata ruwayta, kuyuchiyta, qichuyta kamachiqmi ruwan.",
+      "Lunes": "Killachaw",
+      "Martes": "Atipachaw",
+      "Miércoles": "Quyllurchaw",
+      "Jueves": "Illapachaw",
+      "Viernes": "Chaskachaw",
+      "Sábado": "Kuychichaw",
+      "Domingo": "Intichaw",
+      "Low shelf": "Low shelf",
+      "High shelf": "High shelf",
+      "LUFS‑I": "LUFS‑I",
+      "Oyentes en vivo": "Kunan uyariqkuna",
+      "nadie en la web en este momento": "kunanqa manam pipas webpi kanchu",
+      "escuchando en /escuchar": "/escuchar-pi uyarichkanku",
+      "Pico del rango": "Rangopa aswan hatunnin",
+      "Promedio por hora": "Sapa horapa chawpin",
+      "por cada sesión de escucha": "sapa uyariypi",
+      "Facebook Live": "Facebook Live",
+      "/escuchar": "/escuchar",
+      "«Oyentes en vivo» cuenta a quienes escuchan ahora en": "«Kunan uyariqkuna» nisqaqa kunan uyarichkaqkunata yupan, kaypi:",
+      "(se actualiza cada 30 s). El histórico por hora viene de la tabla de audiencia.": "(sapa 30 segundopi musuqyachikun). Sapa horapa willakuyninqa audiencia tablamanta hamun.",
+      "Te escuchan ahora en la web": "Kunan webpi uyarisunki",
+      "🎧 Página para los oyentes: /escuchar": "🎧 Uyariqkunapaq raphi: /escuchar",
+      "Todavía no hay datos de audiencia de hoy.": "Kunan punchawpa audiencianmanta manaraq willakuy kanchu.",
+      "No hay mensajes nuevos.": "Manam musuq willakuykuna kanchu.",
+      "Se guardó en el historial de pedidos": "Mañakuykunapa historialninpi waqaychakun",
+      "No hay pedidos de canciones por ahora.": "Kunanqa manam taki mañakuykuna kanchu.",
+      "Saltar al reproductor": "Reproductor-man phinkiy",
+      "⬇ Instalar app": "⬇ App-ta churay",
+      "escuchando en la web": "webpi uyarichkanku",
+      "Suena ahora": "Kunan takichkan",
+      "EN VIVO": "KUNAN",
+      "Toca ▶ para escuchar. Todos los oyentes escuchan lo mismo al mismo tiempo.": "▶ llapiy uyarinaykipaq. Llapa uyariqkuna kaqllata uyarinku, kaq pachapi.",
+      "Programa al aire": "Airepi programa",
+      "Música continua con el AutoDJ": "AutoDJ-wan mana sayaspa takikuna",
+      "Después suena": "Qatiqpi takinqa",
+      "Envía tu saludo o pide una canción": "Napaykuyniykita apachiy utaq takita mañakuy",
+      "Tu nombre": "Sutiyki",
+      "Ciudad": "Llaqta",
+      "Tu saludo": "Napaykuyniyki",
+      "Canción que pides (opcional)": "Mañakusqayki taki (munaspa)",
+      "Enviar a la cabina": "Cabina-man apachiy",
+      "Escuchar la radio en vivo": "Radiota kunan uyariy",
+      "Pausar la radio": "Radiota sayachiy",
+      "Avance de la canción": "Takipa purisqan",
+      "En pausa. Al volver a tocar ▶ entras al punto en que va la radio.": "Sayachisqa. ▶ llapispa radiopa purichkasqanman yaykunki.",
+      "Ej.: Tamburco": "Ahinataq: Tamburco",
+      "Ej.: Valicha": "Ahinataq: Valicha",
+      "Saludos a mi familia en Curahuasi…": "Curahuasi-pi ayllullayta napaykuni…",
+      "Escribe tu nombre para que el locutor sepa a quién saludar.": "Sutiykita qillqay, locutor pitam napaykunqa yachananpaq.",
+      "Escribe tu saludo, por ejemplo: «Saludos a mi familia en Curahuasi».": "Napaykuyniykita qillqay, ahinataq: «Curahuasi-pi ayllullayta napaykuni».",
+      "Estás sin conexión: tu saludo quedó guardado y se enviará solo cuando vuelva la red.": "Mana conexión-niyuqmi kachkanki: napaykuyniyki waqaychasqa, red kutimuptin kikillanmanta apachikunqa.",
+      "Volvió la conexión: tu saludo ya se envió a la cabina.": "Conexión kutimun: napaykuyniyki cabina-manña chayan.",
+      "Radio Sol Andino · La voz de Apurímac · Abancay, Perú": "Radio Sol Andino · Apurímac-pa kunkan · Abancay, Perú",
+      "Ingresa con tu cuenta para operar la cabina, la música y la parrilla.": "Cuentaykiwan yaykuy cabinata, takikunata, parrillatapas llamkachinaykipaq.",
+      "Correo": "Correo",
+      "Contraseña": "Pakasqa simi",
+      "Mostrar": "Rikuchiy",
+      "Ocultar": "Pakay",
+      "Ingresar": "Yaykuy",
+      "Ingresando…": "Yaykuchkan…",
+      "¿Eres oyente?": "¿Uyariqchu kanki?",
+      "Escucha la radio en vivo y envía tu saludo": "Radiota kunan uyariy, napaykuyniykitapas apachiy",
+      "Escribe el correo con el que te registraron, por ejemplo operador@solandino.pe.": "Qillqakusqayki correota qillqay, ahinataq operador@solandino.pe.",
+      "Escribe tu contraseña.": "Pakasqa simiykita qillqay.",
+      "El correo o la contraseña no coinciden": "Correo utaq pakasqa simi mana tupanchu",
+      "Revisa que estén bien escritos (la contraseña distingue mayúsculas).": "Allin qillqasqa kasqanta qhaway (pakasqa simiqa hatun qillqakunata riqsin).",
+      "Sin conexión con el servidor. Revisa tu internet e inténtalo de nuevo.": "Servidor-wan mana conexión kanchu. Internet-ykita qhaway, hukmanta ruway.",
+      "No hay conexión con el servidor": "Servidor-wan mana conexión kanchu",
+      "Revisa el wifi o los datos móviles. Lo que ya cargaste sigue disponible.": "Wifi-ta utaq datos móviles-ta qhaway. Apamusqaykiqa kachkanraqmi.",
+      "Tu sesión terminó": "Sesión-niyki tukurqan",
+      "Vuelve a ingresar para continuar.": "Hukmanta yaykuy qatinaykipaq.",
+      "Conexión recuperada, pero algo no se pudo guardar": "Conexión kutimun, ichaqa wakinqa mana waqaychakurqanchu",
+      "Hay una versión nueva de la aplicación": "Aplicación-pa musuq versión-nin kachkan",
+      "Se aplica al recargar; no perderás lo que guardaste.": "Hukmanta apamuptiyki churakun; waqaychasqaykiqa manam chinkanqachu.",
+      "Actualizar": "Musuqyachiy",
+      "La base de datos no responde": "Willakuy waqaychana mana kutichinchu",
+      "Revisa que MySQL esté encendido y que la configuración (.env) sea correcta.": "MySQL kawsachisqa kasqanta, configuración (.env) allin kasqantapas qhaway.",
+      "Algo falló en el servidor": "Servidor-pi imapas pantarqan",
+      "El error quedó registrado. Intenta de nuevo en unos segundos.": "Pantayqa qillqasqam. Huk iskay segundomanta hukmanta ruway.",
+      "Esta acción es solo para administradores": "Kay ruwayqa kamachiqkunapaqllam",
+      "Pídele a un administrador que la haga o que te cambie de rol.": "Huk kamachiqta mañakuy ruwananpaq utaq rolniykita tikrananpaq.",
+      "Pedidos": "Mañakuykuna",
+      "Volver a una sección": "Huk sección-man kutiy",
+      "Cambiar idioma: español o quechua": "Simita tikray: castellano utaq runasimi",
+      "en objetivo": "objetivopi",
+      "muy bajo": "ancha uchuy",
+      "muy fuerte": "ancha kallpasapa",
+      "riesgo de saturar": "saturanapaq peligro"
+    }
+  },
+  "patrones": [
+    [
+      "^(\\d+) cambios? por enviar\\.$",
+      "$1 tikray apachinapaq."
+    ],
+    [
+      "^Pauta · (\\d+) emitidas hoy$",
+      "Pauta · kunan punchaw $1 lluqsirqan"
+    ],
+    [
+      "^▶ Dar paso a (.+)$",
+      "▶ $1-man pasachiy"
+    ],
+    [
+      "^(\\d+) de (\\d+) pautas$",
+      "$1 / $2 pauta"
+    ],
+    [
+      "^([\\d,.]+) canciones$",
+      "$1 taki"
+    ],
+    [
+      "^([\\d,.]+) eventos$",
+      "$1 ruwaykuna"
+    ],
+    [
+      "^(\\d+) d (\\d+) h (\\d+) min$",
+      "$1 punchaw $2 h $3 min"
+    ],
+    [
+      "^Toca ahora: (.+)$",
+      "Kunan churay: $1"
+    ],
+    [
+      "^Próxima tanda a las (.+)$",
+      "Hamuq tanda: $1"
+    ],
+    [
+      "^¿Dar paso a (.+)\\?$",
+      "¿$1-man pasachinkichu?"
+    ],
+    [
+      "^¿Terminar «(.+)»\\?$",
+      "¿«$1» tukuchinkichu?"
+    ],
+    [
+      "^Buen programa, (.+)$",
+      "Allin programa, $1"
+    ],
+    [
+      "^«(.+)» termina y entra «(.+)»(.*)\\. La canción actual se desvanece en 3 segundos\\.$",
+      "«$1» tukukun, «$2» yaykun$3. Kunan takiqa 3 segundopi chinkanqa."
+    ],
+    [
+      "^«(.+)» terminó y la radio sigue sonando con el AutoDJ\\. Esto es lo que salió al aire en tu turno:$",
+      "«$1» tukurqan, radiotaq AutoDJ-wan takichkan. Kaykunam turnoykipi airepi lluqsirqan:"
+    ],
+    [
+      "^Le diste paso a (.+) y tu turno quedó cerrado\\. Esto es lo que salió al aire en tu turno:$",
+      "$1-man pasachirqanki, turnoykitaq wichqasqa. Kaykunam turnoykipi airepi lluqsirqan:"
+    ],
+    [
+      "^canciones · (\\d+) h · (\\d+) jingles de la emisora$",
+      "taki · $1 h · radiopa $2 jingle-nin"
+    ],
+    [
+      "^([\\d,.]+) canciones · mostrando (\\d+)–(\\d+)(.*)$",
+      "$1 taki · $2–$3 rikuchichkan$4"
+    ],
+    [
+      "^([\\d,.]+) canciones de (\\S+) · mostrando (\\d+)–(\\d+)(.*)$",
+      "$2: $1 taki · $3–$4 rikuchichkan$5"
+    ],
+    [
+      "^([\\d,.]+) canciones(?: de (\\S+))? con «(.+)» · mostrando (\\d+)–(\\d+)(.*)$",
+      "«$3» nisqawan $1 taki · $4–$5 rikuchichkan$6"
+    ],
+    [
+      "^ · copia guardada \\(sin red\\)$",
+      " · waqaychasqa copia (mana red)"
+    ],
+    [
+      "^Página (\\d+) de (\\d+)$",
+      "$1 / $2 raphi"
+    ],
+    [
+      "^(\\d+)\\. (.+)\\. Usa flecha arriba o abajo para moverla$",
+      "$1. $2. Hanaq utaq uray flechawan kuyuchiy"
+    ],
+    [
+      "^Semana del (\\d+) al (\\d+) de (\\S+)$",
+      "$1 – $2 $3 semana"
+    ],
+    [
+      "^Semana del (\\d+) de (\\S+) al (\\d+) de (\\S+)$",
+      "$1 $2 – $3 $4 semana"
+    ],
+    [
+      "^(Lunes|Martes|Miércoles|Jueves|Viernes|Sábado|Domingo) (\\d+) de (\\S+)$",
+      "$1 $2 $3"
+    ],
+    [
+      "^el (\\S+) a las (\\S+)$",
+      "$1, $2 horapi"
+    ],
+    [
+      "^a las (\\S+)$",
+      "$1 horapi"
+    ],
+    [
+      "^Promedio por hora · (.+) – (.+)$",
+      "Sapa horapa chawpin · $1 – $2"
+    ],
+    [
+      "^hoy (\\S+)$",
+      "kunan $1"
+    ],
+    [
+      "^Hora con más oyentes: (\\d+) · (\\S+)$",
+      "Aswan uyariqniyuq hora: $1 · $2"
+    ],
+    [
+      "^El momento con más oyentes hoy fue a las (\\S+) \\((\\d+) personas\\)\\.$",
+      "Kunan punchaw aswan uyariqniyuq pacha: $1 ($2 runa)."
+    ],
+    [
+      "^Desde dónde escuchan · 7 días$",
+      "Maymanta uyarinku · 7 punchaw"
+    ],
+    [
+      "^Escuchando en vivo · «(.+)»$",
+      "Kunan uyarichkanki · «$1»"
+    ],
+    [
+      "^¡Gracias, (.+)! Tu saludo ya está en la cabina\\.(.*)$",
+      "¡Añay, $1! Napaykuyniyki cabina-piñam kachkan.$2"
+    ],
+    [
+      "^Cuenta de (.+)$",
+      "$1-pa cuentan"
+    ],
+    [
+      "^Pauta: (.+)$",
+      "Pauta: $1"
+    ],
+    [
+      "^Silencio al aire \\((\\d+) s\\)$",
+      "Airepi upallay ($1 s)"
+    ],
+    [
+      "^«(.+)» insertada$",
+      "«$1» yapasqa"
+    ],
+    [
+      "^«(.+)» volvió a la biblioteca$",
+      "«$1» waqaychanaman kutimun"
+    ],
+    [
+      "^Programa «(.+)» · (\\S+) – (\\S+)$",
+      "«$1» programa · $2 – $3"
+    ],
+    [
+      "^¿Querías ir a (.+)\\?$",
+      "¿$1-manchu riyta munarqanki?"
+    ],
+    [
+      "^(\\d+) cambios? guardados? en este equipo, se enviarán al volver\\.$",
+      "$1 tikray kay equipopi waqaychasqa, kutimuptin apachikunqa."
+    ],
+    [
+      "^(\\d+) cambios? enviados?: (.+)$",
+      "$1 tikray apachisqa: $2"
+    ],
+    [
+      "^«(.+)» se enviará solo cuando vuelva la red\\.$",
+      "«$1» red kutimuptin kikillanmanta apachikunqa."
+    ],
+    [
+      "^El programa terminaría antes de empezar \\((.+)\\)\\. Elige una hora de fin posterior al inicio\\.$",
+      "Programaqa manaraq qallarispa tukunman ($1). Qallariymanta qepa tukuy horata akllay."
+    ],
+    [
+      "^No encontramos «(.+)» en (.+) en la biblioteca\\.$",
+      "Manam «$1»-ta $2-pi bibliotecapi tarinchikchu."
+    ],
+    [
+      "^No encontramos «(.+)» en la biblioteca\\.$",
+      "Manam «$1»-ta bibliotecapi tarinchikchu."
+    ],
+    [
+      "^Todavía no hay canciones de (.+) en la biblioteca\\.$",
+      "Bibliotecapiqa manaraqmi $1 takikuna kanchu."
+    ],
+    [
+      "^Habría pisado «(.+)» \\((.+)\\)\\. Suéltalo en un horario libre o acorta ese programa primero\\.$",
+      "«$1» ($2) hawanmanmi churakunman karqa. Ch'usaq horapi saqiy utaq ñawpaqta chay programata pisiyachiy."
+    ],
+    [
+      "^Habría pisado «(.+)»\\. Prueba con otra hora libre o acorta ese programa primero\\.$",
+      "«$1» hawanmanmi churakunman karqa. Huk ch'usaq horawan pruebay utaq ñawpaqta chay programata pisiyachiy."
+    ],
+    [
+      "^«(.+)» funciona en otra pantalla$",
+      "«$1» huk pantallapim llamkan"
+    ],
+    [
+      "^(.+) Escribe la orden y pulsa Enter\\.$",
+      "$1 Kamachiyta qillqay hinaspa Enter-ta ñitiy."
+    ],
+    [
+      "^Este navegador no reconoce la voz\\.$",
+      "Kay navegadorqa manam kunkata riqsinchu."
+    ],
+    [
+      "^No hay permiso para usar el micrófono\\.$",
+      "Manam micrófonota llamkachinapaq permiso kanchu."
+    ],
+    [
+      "^No se encontró un micrófono\\.$",
+      "Manam micrófono tarikunchu."
+    ],
+    [
+      "^El reconocimiento de voz necesita internet\\.$",
+      "Kunka riqsiyqa internetta necesitan."
+    ],
+    [
+      "^No entendí «(.+)»\\. Prueba con una de las órdenes de abajo o corrígela aquí\\.$",
+      "Manam entienderqanichu «$1». Uraypi kaq kamachiykunawan pruebay utaq kaypi allichay."
+    ],
+    [
+      "^Orden: «(.+)»$",
+      "Kamachiy: «$1»"
+    ],
+    [
+      "^Ya estás en modo (claro|oscuro)$",
+      "Modo $1-pim kachkankiña"
+    ],
+    [
+      "^Ya estás en (.+)$",
+      "$1-pim kachkankiña"
+    ],
+    [
+      "^(.+), (\\S+ \\d+) de (\\d\\d:\\d\\d) a (\\d\\d:\\d\\d), sin conductor$",
+      "$1, $2, $3 – $4, mana conductoryuq"
+    ],
+    [
+      "^(.+), (\\S+ \\d+) de (\\d\\d:\\d\\d) a (\\d\\d:\\d\\d), (.+)$",
+      "$1, $2, $3 – $4, $5"
+    ],
+    [
+      "^Programas del (.+)$",
+      "$1 programakuna"
+    ],
+    [
+      "^(\\d\\d:\\d\\d) – (\\d\\d:\\d\\d) · (.+)$",
+      "$1 – $2 · $3"
+    ],
+    [
+      "^(.+): si nadie lo toma, sonará el AutoDJ de (\\S+) a (\\S+)\\.$",
+      "$1: mana pipas hapiptinqa, AutoDJmi takinqa $2 – $3."
+    ],
+    [
+      "^Micrófono cerrado · (.+) al aire$",
+      "Micrófono wichqasqa · $1 airepi"
+    ],
+    [
+      "^Cartucho: (.+)$",
+      "Cartucho: $1"
+    ],
+    [
+      "^(\\d+) eventos$",
+      "$1 ruraykuna"
+    ],
+    [
+      "^Se cruzaría con «(.+)» \\((.+)\\)$",
+      "«$1» ($2) wan tupanman"
+    ],
+    [
+      "^Se cruzaría con «(.+)»$",
+      "«$1» wan tupanman"
+    ],
+    [
+      "^Porcentaje de (.+)$",
+      "$1pa porcentajen"
+    ],
+    [
+      "^(\\d+) bpm$",
+      "$1 bpm"
+    ],
+    [
+      "^intro (.+)$",
+      "intro $1"
+    ],
+    [
+      "^Parrilla exportada \\((.+)\\)$",
+      "Parrilla lluqsichisqa ($1)"
+    ],
+    [
+      "^(\\d+) programas$",
+      "$1 programa"
+    ],
+    [
+      "^Probar (.+)$",
+      "$1: pruebay"
+    ],
+    [
+      "^(\\d+) de (\\d+) cuñas$",
+      "$2 cuñamanta $1"
+    ],
+    [
+      "^(\\d+) de (\\d+)$",
+      "$2-manta $1"
+    ],
+    [
+      "^Participante (\\d+)$",
+      "Participante $1"
+    ],
+    [
+      "^(\\d{1,2}:\\d\\d:\\d\\d [ap]\\. m\\.)\\s+(.+)$",
+      "$1  $2"
+    ],
+    [
+      "^Cargando datos… (\\d+) %$",
+      "Datokunata apamuchkan… $1 %"
+    ],
+    [
+      "^(\\d+) aciertos de (\\d+) señales · (\\d+) participante\\(s\\) · meta: 90 % → cumple$",
+      "$2 unanchamanta $1 allin · $3 participante · meta: 90 % → chayan"
+    ],
+    [
+      "^(\\d+) aciertos de (\\d+) señales · (\\d+) participante\\(s\\) · meta: 90 % → no cumple, reajustar firmas$",
+      "$2 unanchamanta $1 allin · $3 participante · meta: 90 % → manam chayanchu, unanchakunata allichay"
+    ],
+    [
+      "^(.+): (\\d+) de (\\d+) aciertos$",
+      "$1: $3-manta $2 allin"
+    ],
+    [
+      "^(\\d\\d:\\d\\d:\\d\\d)\\s+(.+)$",
+      "$1  $2"
+    ],
+    [
+      "^(\\d\\d:\\d\\d) · (\\d+) oyentes$",
+      "$1 · $2 uyariq"
+    ],
+    [
+      "^(.+) · (\\d+) canciones$",
+      "$1 · $2 taki"
+    ],
+    [
+      "^(\\d+) programas · (\\d+) sin conductor$",
+      "$1 programa · $2 mana pusaqniyuq"
+    ],
+    [
+      "^(\\d+) programas · todos con conductor$",
+      "$1 programa · llapanmi pusaqniyuq"
+    ],
+    [
+      "^(\\d+) nuevos?$",
+      "$1 musuq"
+    ],
+    [
+      "^(\\d+) hoy$",
+      "Kunan: $1"
+    ],
+    [
+      "^(\\d+) días$",
+      "$1 punchaw"
+    ],
+    [
+      "^(\\d+) resultados?$",
+      "$1 tarisqa"
+    ],
+    [
+      "^oyentes (.+)$",
+      "uyariq $1"
+    ],
+    [
+      "^Activar la lista (.+)$",
+      "«$1» listata kawsachiy"
+    ],
+    [
+      "^Ganancia de (.+)$",
+      "$1: kallpan"
+    ],
+    [
+      "^Nivel de (.+)$",
+      "$1: nivelnin"
+    ],
+    [
+      "^(\\d+) · Nodo de la banda (.+)$",
+      "$1 · $2 bandapa nodon"
+    ],
+    [
+      "^(\\d) · (.+)$",
+      "$1 · $2"
+    ],
+    [
+      "^Programa «(.+)» · (.+)$",
+      "«$1» programa · $2"
+    ],
+    [
+      "^Siguiente: «(.+)» · (.+)$",
+      "Qatiqnin: «$1» · $2"
+    ],
+    [
+      "^luego: «(.+)»$",
+      "chaymanta: «$1»"
+    ],
+    [
+      "^(.+) · (.+) · Lista «(.+)»$",
+      "$1 · $2 · «$3» lista"
+    ],
+    [
+      "^Pico (\\d+) · (.+)$",
+      "Aswan hatun: $1 · $2"
+    ],
+    [
+      "^Sonando: (.+)$",
+      "Takichkan: $1"
+    ],
+    [
+      "^Al aire: (.+)$",
+      "Airepi: $1"
+    ],
+    [
+      "^Dura (.+) · vuelve la música al terminar$",
+      "$1 unanqa · tukuptinqa takiqa kutimunqa"
+    ],
+    [
+      "^El silencio duró (\\d+) s$",
+      "Upallay $1 s unarqa"
+    ],
+    [
+      "^Conduce (.+)$",
+      "Pusaq: $1"
+    ],
+    [
+      "^Nivel (.+) activado$",
+      "$1 nivel kawsachisqa"
+    ],
+    [
+      "^Idioma: (.+)$",
+      "Simi: $1"
+    ],
+    [
+      "^Lista «(.+)» activada$",
+      "«$1» lista kawsachisqa"
+    ],
+    [
+      "^Lista «(.+)» en pausa$",
+      "«$1» lista sayachisqa"
+    ],
+    [
+      "^Lista «(.+)» creada$",
+      "«$1» lista rurasqa"
+    ],
+    [
+      "^«(.+)» añadida$",
+      "«$1» yapasqa"
+    ],
+    [
+      "^Quedó al final de «(.+)»$",
+      "«$1» listapa tukuyninpim kachkan"
+    ],
+    [
+      "^(\\d+) canciones subidas$",
+      "$1 taki wichachisqa"
+    ],
+    [
+      "^«(.+)» insertado$",
+      "«$1» churasqa"
+    ],
+    [
+      "^«(.+)» eliminada$",
+      "«$1» qichusqa"
+    ],
+    [
+      "^«(.+)» sonará después$",
+      "«$1» qipaman uyarikunqa"
+    ],
+    [
+      "^🔍 Busca dentro de «(.+)» \\(2–3 letras\\)$",
+      "🔍 «$1» ukupi maskay (2–3 qillqa)"
+    ],
+    [
+      "^Parrilla del (.+)$",
+      "$1 punchawpa programankuna"
+    ],
+    [
+      "^Se cruza con «(.+)» \\((.+)\\)$",
+      "«$1» ($2) programawan tupan"
+    ],
+    [
+      "^Mover a (.+)$",
+      "$1 pachaman astay"
+    ],
+    [
+      "^Promedio de (\\d+) días? · (.+)$",
+      "$1 punchawpa chawpin · $2"
+    ],
+    [
+      "^Ajuste (A|B)$",
+      "Allichay $1"
+    ],
+    [
+      "^Mi perfil (\\d+)$",
+      "Perfilniy $1"
+    ],
+    [
+      "^Perfil «(.+)» guardado$",
+      "«$1» perfil waqaychasqa"
+    ],
+    [
+      "^(.+) · pedido$",
+      "$1 · mañakusqa"
+    ],
+    [
+      "^(.+) Lo que ya ingresaste sigue aquí \\((\\d) de 3 campos\\)\\.$",
+      "$1 Qillqasqaykiqa kaypim kachkan ($2 / 3)."
+    ],
+    [
+      "^✓ (.+)$",
+      "✓ $1"
+    ],
+    [
+      "^✗ (.+)$",
+      "✗ $1"
+    ],
+    [
+      "^→ Teclado \\((.+)\\)$",
+      "→ Teclado ($1)"
+    ],
+    [
+      "^⚠ Conflicto en (.+): voz «(.+)» / clic «(.+)»$",
+      "⚠ Chiqnikuy ($1): kunka «$2» / ñitiy «$3»"
+    ],
+    [
+      "^(Cuándo|Canción): (.+) \\((voz|clic)\\)$",
+      "$1: $2 ($3)"
+    ],
+    [
+      "^Aclarado · (.+)$",
+      "Allichasqa · $1"
+    ],
+    [
+      "^Escuchando: (.+)$",
+      "Uyarichkani: $1"
+    ],
+    [
+      "^No estoy seguro de «(.+)»\\. Repítelo, por favor\\.$",
+      "Manam allintachu uyarirqani «$1». Hukmanta niy, ama hina kaspa."
+    ],
+    [
+      "^No entendí «(.+)»\\. Mira «Qué puedes decir»\\.$",
+      "Manam hamutarqanichu «$1». «Ima niyta atinki» qaway."
+    ],
+    [
+      "^Borrado: (.+)$",
+      "Pichasqa: $1"
+    ],
+    [
+      "^Oyente: (.+)$",
+      "Uyariq: $1"
+    ],
+    [
+      "^No tengo «(.+)» en la biblioteca\\. Elígela de la lista\\.$",
+      "«$1» manam waqaychanapi kanchu. Listamanta akllay."
+    ],
+    [
+      "^\\? Canción no encontrada: (.+)$",
+      "? Mana tarisqa taki: $1"
+    ],
+    [
+      "^Dictado en (.+)$",
+      "$1-pi rimasqa"
+    ],
+    [
+      "^Sugerencia de voz omitida \\((.+)\\): voz no disponible$",
+      "Kunka mana kanchu ($1)"
+    ],
+    [
+      "^Sugerencia: pasar a voz \\((.+)\\)$",
+      "Yuyaychay: kunkaman pasay ($1)"
+    ],
+    [
+      "^«(.+)» no está en la biblioteca\\. Elige una de la lista\\.$",
+      "«$1» manam waqaychanapi kanchu. Listamanta hukta akllay."
+    ],
+    [
+      "^Saludo de (.+)$",
+      "$1-pa napaykuynin"
+    ],
+    [
+      "^Pedido registrado: (.+)$",
+      "Mañakuy qillqasqa: $1"
+    ],
+    [
+      "^— Simulación: (.+)$",
+      "— Pruebay: $1"
+    ],
+    [
+      "^Entra cuando termine la pauta \\((.+)\\)\\. Así la pauta no se corta\\.$",
+      "Pauta tukuptin yaykunqa ($1). Chhaynapi pauta mana kuchukunchu."
+    ],
+    [
+      "^Conduce Lucía Ccahuana · 11:00 – 12:00 · tu micrófono quedó cerrado$",
+      "Lucía Ccahuana pusan · 11:00 – 12:00 · micrófonoyki wichqasqa qhiparqan"
+    ],
+    [
+      "^El transmisor volvió a enviar señal · el silencio duró (\\d+) s$",
+      "Transmisor kaqmanta señalta apachin · upallay $1 s karqan"
+    ],
+    [
+      "^Tienes cambios sin aplicar: con ellos la salida sería (.+) LUFS \\((.+)\\)\\. Los oyentes aún escuchan lo de arriba\\.$",
+      "Mana churasqa tikraykunayki kan: chaykunawanqa lluqsiyqa $1 LUFS kanman ($2). Uyariqkunaqa hanaq kaqllatam uyarichkanku."
+    ],
+    [
+      "^(.+) al aire$",
+      "$1 airepi"
+    ]
+  ]
+}

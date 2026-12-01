@@ -1,0 +1,344 @@
+---
+// Actividades Prácticas 13 y 14 · Señales multimodales del sistema.
+//  · AP13: componente BotonConfirmar (visual + earcon + vibración, WCAG 4.1.2 y 1.4.2).
+//  · AP14: banco de firmas para Éxito, Error, Cancelación y Progreso + prueba de discriminación a ciegas
+//          que arma sola la matriz de confusión con las respuestas de cada participante.
+import App from '../layouts/App.astro';
+import BotonConfirmar from '../components/BotonConfirmar.astro';
+import { FIRMAS, duracionFirma } from '../scripts/firmas';
+
+const acciones = [
+  { id: 'exito', t: 'Cobrar cuña', d: 'Registra el pago de la cuña de Ferretería El Inca (S/ 70.00)' },
+  { id: 'error', t: 'Guardar sin hora', d: 'Fuerza un error de validación: falta la hora de emisión' },
+  { id: 'cancelacion', t: 'Cancelar envío', d: 'Anula el envío de la tanda antes de que salga al aire' },
+  { id: 'progreso', t: 'Cargar estadísticas', d: 'Descarga los oyentes de la semana desde el servidor' },
+];
+const seg = (s: number) => `${s.toFixed(2).replace('.', ',')} s`;
+---
+<App title="Señales del sistema" active="Señales" transporte={false}>
+  <div class="flex min-w-0 flex-col gap-4">
+    <!-- Encabezado y controles de percepción -->
+    <section class="card flex flex-wrap items-start justify-between gap-4">
+      <div class="min-w-0 max-w-[60ch]">
+        <p class="label">Señales del sistema</p>
+        <h1 class="mt-1 font-display text-[22px] leading-7 font-semibold text-hi">Cada estado se ve, se oye y se siente</h1>
+        <p class="mt-1 text-[12.5px] leading-[18px] text-muted">Éxito, error, cancelación y progreso tienen una firma propia de color, icono, texto, sonido y vibración. Puedes reconocerlos sin mirar la pantalla.</p>
+      </div>
+      <div class="flex flex-col gap-2.5 rounded-xl border border-white/[.12] bg-white/[.04] px-4 py-3 text-xs" role="group" aria-label="Controles de las señales">
+        <label class="flex items-center justify-between gap-4"><span class="font-semibold text-soft">Sonido</span>
+          <button id="c-sonido" type="button" role="switch" class="toggle" aria-checked="true" aria-label="Sonido de las señales"></button></label>
+        <label class="flex items-center justify-between gap-4"><span class="font-semibold text-soft">Vibración</span>
+          <button id="c-vibra" type="button" role="switch" class="toggle" aria-checked="true" aria-label="Vibración de las señales"></button></label>
+        <label for="c-volumen" class="flex items-center justify-between gap-4"><span class="font-semibold text-soft">Volumen</span>
+          <input id="c-volumen" type="range" min="5" max="100" step="5" value="50" class="w-28 accent-[var(--color-mint)]" /></label>
+        <p id="c-aviso" class="max-w-[30ch] text-[12px] leading-4 text-muted" hidden>Este equipo no vibra. Prueba en el celular (Chrome en Android).</p>
+      </div>
+    </section>
+
+    <!-- AP13 · Componente multimodal -->
+    <section class="card flex flex-col gap-3.5" aria-labelledby="t-ap13">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="t-ap13" class="label">Confirmar una acción · redundancia sensorial</h2>
+        <span class="pill c-aqua">Visual · sonido · tacto</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-8 gap-y-4">
+        <BotonConfirmar id="enviar-pauta" texto="Enviar pauta" textoOk="Pauta enviada" ayuda="Envía la tanda de las 10:45 al AutoDJ. Al confirmarse, el botón cambia a ✓, suena y vibra a la vez." />
+        <ul class="grid gap-1.5 text-xs leading-[17px] text-muted">
+          <li><b class="text-hi">Al pulsar:</b> el botón se hunde, sale una onda desde el dedo, clic de 45 ms y toque de 12 ms.</li>
+          <li><b class="text-hi">Al confirmar:</b> icono ✓ + texto nuevo + dos notas que suben (0,30 s) + pulso de 40 ms.</li>
+          <li><b class="text-hi">Lector de pantalla:</b> «Enviar pauta, botón» → «Pauta enviada. Confirmado.»</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- AP14 · Banco de estados -->
+    <section class="card flex flex-col gap-3.5" aria-labelledby="t-banco">
+      <h2 id="t-banco" class="label">Banco de estados</h2>
+      <div class="grid gap-3 sm:grid-cols-2 2xl:grid-cols-4">
+        {acciones.map((a, i) => {
+          const f = FIRMAS.find((x) => x.id === a.id)!;
+          return (
+            <button type="button" data-accion={a.id} class={`c-${f.color} flex min-w-0 flex-col items-start gap-1.5 rounded-xl border border-white/[.12] bg-white/[.04] px-4 py-3.5 text-left hover:bg-white/[.08] focus-visible:outline-2 focus-visible:outline-(--c)`}>
+              <span class="flex w-full items-center justify-between gap-2">
+                <b class="text-[13.5px] leading-5 font-bold text-hi">{a.t}</b>
+                <kbd class="rounded-md border border-white/[.14] px-1.5 font-mono text-[12px] text-muted" aria-hidden="true">{i + 1}</kbd>
+              </span>
+              <span class="text-xs leading-[17px] text-muted">{a.d}</span>
+              <span class={`pill c-${f.color} mt-1`}>{f.icono} {f.nombre}</span>
+            </button>
+          );
+        })}
+      </div>
+      <!-- Resultado: color + icono + texto + barra (el color nunca es el único canal) -->
+      <div id="resultado" role="status" aria-live="polite" class="flex min-h-[64px] items-center gap-3.5 rounded-xl border border-white/[.12] bg-white/[.03] px-4 py-3" data-estado="">
+        <span id="r-ico" class="grid h-10 w-10 flex-none place-items-center rounded-full border border-white/[.14] font-display text-lg font-bold text-muted" aria-hidden="true">·</span>
+        <div class="min-w-0 flex-1">
+          <b id="r-titulo" class="block text-[14px] leading-5 font-bold text-hi">Elige una acción</b>
+          <span id="r-detalle" class="block text-xs leading-[17px] text-muted">También puedes usar las teclas 1, 2, 3 y 4.</span>
+          <div id="r-barra" class="bar mt-2" hidden role="progressbar" aria-label="Progreso de la carga" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i style="width:0%"></i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AP14 · Matriz de firmas multimodales -->
+    <section class="card flex flex-col gap-3" aria-labelledby="t-matriz">
+      <h2 id="t-matriz" class="label">Matriz de firmas multimodales</h2>
+      <div class="relative overflow-x-auto">
+        <table class="tabla-region w-full min-w-[760px] text-left text-xs leading-[17px]">
+          <thead class="text-muted">
+            <tr>
+              <th scope="col" class="py-2 pr-3 font-semibold">Estado</th>
+              <th scope="col" class="py-2 pr-3 font-semibold">Visual</th>
+              <th scope="col" class="py-2 pr-3 font-semibold">Sonido</th>
+              <th scope="col" class="py-2 pr-3 font-semibold">Duración</th>
+              <th scope="col" class="py-2 pr-3 font-semibold">Vibración</th>
+              <th scope="col" class="py-2 font-semibold"><span class="sr-only">Probar</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {FIRMAS.map((f) => (
+              <tr class={`c-${f.color} align-top`}>
+                <th scope="row" class="py-2.5 pr-3"><span class={`pill c-${f.color} whitespace-nowrap`}>{f.icono} {f.nombre}</span></th>
+                <td class="py-2.5 pr-3 text-soft">{f.texto}</td>
+                <td class="py-2.5 pr-3 text-soft"><b class="block text-hi">{f.melodia}</b>{f.tono}</td>
+                <td class="py-2.5 pr-3 font-mono text-hi">{seg(duracionFirma(f.id))}</td>
+                <td class="py-2.5 pr-3 text-soft"><b class="block font-mono text-hi">[{f.vibracion.join(', ')}] ms</b>{f.haptico}</td>
+                <td class="py-2.5"><button type="button" class="btn-ghost !px-3 !py-1.5 text-xs" data-probar={f.id} aria-label={`Probar ${f.nombre}`}>▶ Probar</button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- AP14 · Prueba de discriminación a ciegas -->
+  <aside class="flex min-w-0 flex-col gap-4">
+    <section class="card flex flex-col gap-3" aria-labelledby="t-ciegas">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="t-ciegas" class="label">Prueba a ciegas</h2>
+        <span id="pc-version" class="pill c-violet font-mono">Firmas v1</span>
+      </div>
+      <div id="pc-inicio" class="flex flex-col gap-3">
+        <p class="text-xs leading-[17px] text-muted">El participante tapa la pantalla o se voltea. Escucha (y siente, en el celular) cada señal y dice qué estado fue. Tú marcas su respuesta.</p>
+        <label for="pc-nombre" class="text-xs font-semibold text-muted">Participante</label>
+        <input id="pc-nombre" class="field" autocomplete="off" placeholder="Ej.: Participante 1" />
+        <button id="pc-iniciar" type="button" class="btn-primary">▶&nbsp; Iniciar prueba (12 señales)</button>
+      </div>
+      <div id="pc-ronda" class="flex flex-col gap-3" hidden>
+        <p class="flex items-center justify-between text-xs text-muted"><span id="pc-quien">Participante 1</span><b id="pc-cuenta" class="font-mono text-hi">1 de 12</b></p>
+        <div class="bar" aria-hidden="true"><i id="pc-avance" style="width:0%"></i></div>
+        <button id="pc-reproducir" type="button" class="btn-ghost h-14 text-[15px]">🔊&nbsp; Reproducir señal</button>
+        <p class="text-xs font-semibold text-muted">¿Qué estado escuchó?</p>
+        <div class="grid grid-cols-2 gap-2" role="group" aria-label="Respuesta del participante">
+          {FIRMAS.map((f, i) => <button type="button" class="btn-ghost justify-start" data-respuesta={f.id} disabled><kbd class="font-mono text-[12px] text-muted" aria-hidden="true">{i + 1}</kbd> {f.nombre}</button>)}
+        </div>
+        <button id="pc-terminar" type="button" class="link self-start text-xs">Terminar antes</button>
+      </div>
+    </section>
+
+    <section class="card flex flex-col gap-3" aria-labelledby="t-confusion">
+      <div class="flex items-center justify-between gap-2">
+        <h2 id="t-confusion" class="label">Matriz de confusión</h2>
+        <b id="mc-acierto" class="pill c-faint font-mono">— %</b>
+      </div>
+      <div class="relative overflow-x-auto">
+        <table id="mc-tabla" class="w-full text-center font-mono text-xs">
+          <caption class="sr-only">Filas: estado emitido. Columnas: lo que respondió el participante.</caption>
+          <thead class="text-muted"><tr><th scope="col" class="py-1.5 text-left font-sans text-[12px] font-semibold">Emitido ↓ / Oído →</th>{FIRMAS.map((f) => <th scope="col" class="px-1 py-1.5" title={f.nombre}>{f.icono}</th>)}<th scope="col" class="py-1.5">%</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="mc-resumen" class="text-xs leading-[17px] text-muted">Aún no hay respuestas.</p>
+      <ul id="mc-participantes" class="grid gap-1 text-xs text-soft"></ul>
+      <div class="flex flex-wrap gap-2">
+        <button id="mc-copiar" type="button" class="btn-ghost !px-3 !py-2 text-xs">Copiar resultados</button>
+        <button id="mc-borrar" type="button" class="btn-ghost !px-3 !py-2 text-xs">Borrar resultados</button>
+      </div>
+    </section>
+  </aside>
+</App>
+
+<script>
+  import { $, $$, toast, conSonido } from '../scripts/comun';
+  import { sonidoActivo, ponerSonido, volumenActual, ponerVolumen } from '../scripts/sonidos';
+  import { FIRMAS, firma, emitir, vibracionActiva, vibracionDisponible, ponerVibracion, type Estado } from '../scripts/firmas';
+
+  const VERSION = 'v1';
+  const nombre = (id: Estado) => firma(id).nombre;
+
+  // ---------- Controles (sonido sincronizado con el 🔊 de la barra · WCAG 1.4.2)
+  const cSon = $('#c-sonido')!, cVib = $('#c-vibra')!, cVol = $<HTMLInputElement>('#c-volumen')!;
+  const pintarControles = () => {
+    cSon.setAttribute('aria-checked', String(sonidoActivo()));
+    cVib.setAttribute('aria-checked', String(vibracionActiva()));
+    const b = $('#btn-sonido');
+    if (b) { b.setAttribute('aria-pressed', String(sonidoActivo())); b.textContent = sonidoActivo() ? '🔊' : '🔇'; }
+  };
+  cSon.addEventListener('click', () => { ponerSonido(!sonidoActivo()); pintarControles(); });
+  $('#btn-sonido')?.addEventListener('click', () => setTimeout(pintarControles));
+  cVib.addEventListener('click', () => { ponerVibracion(!vibracionActiva()); pintarControles(); });
+  cVol.value = String(Math.round(volumenActual() * 100));
+  cVol.addEventListener('change', () => { ponerVolumen(Number(cVol.value) / 100); emitir('exito'); });
+  $('#c-aviso')!.hidden = vibracionDisponible();
+  pintarControles();
+
+  // ---------- Banco de estados
+  const res = $('#resultado')!, ico = $('#r-ico')!, tit = $('#r-titulo')!, det = $('#r-detalle')!;
+  const barra = $('#r-barra')!, relleno = barra.querySelector('i')!;
+  const DETALLE: Record<Estado, string> = {
+    exito: 'Pago de S/ 70.00 guardado. La cuña entra en la tanda de las 10:45.',
+    error: 'Falta la hora de emisión. Escríbela y vuelve a guardar.',
+    cancelacion: 'No se envió nada. La tanda sigue como estaba.',
+    progreso: 'Descargando los oyentes de la semana…',
+  };
+  let carga = 0;
+  const mostrar = (id: Estado) => {
+    const f = firma(id);
+    clearInterval(carga);
+    emitir(id, () => {
+      res.className = res.className.replace(/\bc-\w+/g, '').trim() + ` c-${f.color}`;
+      res.dataset.estado = id;
+      ico.textContent = f.icono;
+      ico.style.color = 'var(--c)'; ico.style.borderColor = 'var(--c)';
+      tit.textContent = f.texto;
+      det.textContent = DETALLE[id];
+      barra.hidden = id !== 'progreso';
+      if (id === 'progreso') {
+        let p = 0;
+        relleno.style.width = '0%';
+        carga = window.setInterval(() => {
+          p = Math.min(100, p + 25);
+          relleno.style.width = `${p}%`;
+          barra.setAttribute('aria-valuenow', String(p));
+          tit.textContent = p < 100 ? `Cargando datos… ${p} %` : 'Datos cargados';
+          if (p >= 100) { clearInterval(carga); det.textContent = '128 oyentes esta semana.'; }
+        }, 300);
+      }
+    });
+  };
+  $$('[data-accion]').forEach((b) => b.addEventListener('click', () => mostrar(b.dataset.accion as Estado)));
+  $$('[data-probar]').forEach((b) => b.addEventListener('click', () => mostrar(b.dataset.probar as Estado)));
+
+  // ---------- Prueba a ciegas
+  type Resp = { real: Estado; oido: Estado };
+  type Sesion = { participante: string; fecha: string; version: string; respuestas: Resp[] };
+  const leer = (): Sesion[] => { try { return JSON.parse(localStorage.getItem('pruebaCiegas') ?? '[]'); } catch { return []; } };
+  const guardar = (s: Sesion[]) => { try { localStorage.setItem('pruebaCiegas', JSON.stringify(s)); } catch {} };
+
+  let sesion: Sesion | null = null, orden: Estado[] = [], paso = 0;
+  const ESTADOS = FIRMAS.map((f) => f.id);
+  const barajar = () => {
+    // 3 de cada estado, sin dos iguales seguidos
+    let o: Estado[];
+    do { o = ESTADOS.flatMap((e) => [e, e, e]).sort(() => Math.random() - 0.5); } while (o.some((e, i) => i && e === o[i - 1]));
+    return o;
+  };
+  const resp = $$<HTMLButtonElement>('[data-respuesta]');
+  const pintarRonda = () => {
+    $('#pc-cuenta')!.textContent = `${Math.min(paso + 1, orden.length)} de ${orden.length}`;
+    $('#pc-avance')!.style.width = `${(paso / orden.length) * 100}%`;
+    resp.forEach((b) => (b.disabled = true));
+  };
+  const reproducir = () => {
+    if (!sesion) return;
+    // Sin cambio visual: solo oído y tacto
+    emitir(orden[paso]);
+    resp.forEach((b) => (b.disabled = false));
+  };
+  const responder = (oido: Estado) => {
+    if (!sesion || resp[0].disabled) return;
+    sesion.respuestas.push({ real: orden[paso], oido });
+    paso++;
+    if (paso >= orden.length) return terminar();
+    pintarRonda();
+  };
+  const terminar = () => {
+    if (sesion && sesion.respuestas.length) { const t = leer(); t.push(sesion); guardar(t); }
+    const n = sesion?.respuestas.length ?? 0;
+    const ok = sesion?.respuestas.filter((r) => r.real === r.oido).length ?? 0;
+    if (n) { conSonido(null); toast('Prueba terminada', `${sesion!.participante}: ${ok} de ${n} aciertos`); }
+    sesion = null;
+    $('#pc-ronda')!.hidden = true; $('#pc-inicio')!.hidden = false;
+    pintarMatriz();
+  };
+  $('#pc-iniciar')!.addEventListener('click', () => {
+    const n = $<HTMLInputElement>('#pc-nombre')!;
+    const quien = n.value.trim() || `Participante ${leer().length + 1}`;
+    sesion = { participante: quien, fecha: new Date().toISOString(), version: VERSION, respuestas: [] };
+    orden = barajar(); paso = 0;
+    $('#pc-quien')!.textContent = quien;
+    $('#pc-inicio')!.hidden = true; $('#pc-ronda')!.hidden = false;
+    pintarRonda();
+    $('#pc-reproducir')!.focus();
+  });
+  $('#pc-reproducir')!.addEventListener('click', reproducir);
+  resp.forEach((b) => b.addEventListener('click', () => responder(b.dataset.respuesta as Estado)));
+  $('#pc-terminar')!.addEventListener('click', terminar);
+
+  // Teclas 1-4: en la prueba responden; fuera de ella disparan el banco de estados
+  document.addEventListener('keydown', (e) => {
+    const i = Number(e.key) - 1;
+    if (!(i >= 0 && i < 4) || (e.target as HTMLElement).closest('input, textarea')) return;
+    if (sesion) responder(ESTADOS[i]); else mostrar(ESTADOS[i]);
+  });
+
+  // ---------- Matriz de confusión (todas las sesiones guardadas en este equipo)
+  const pintarMatriz = () => {
+    const todas = leer();
+    const rs = todas.flatMap((s) => s.respuestas);
+    const cuerpo = $('#mc-tabla tbody')!;
+    cuerpo.innerHTML = '';
+    for (const real of ESTADOS) {
+      const fila = rs.filter((r) => r.real === real);
+      const tr = document.createElement('tr');
+      tr.className = '';
+      const th = document.createElement('th');
+      th.scope = 'row'; th.className = 'py-1.5 text-left font-sans text-[12.5px] font-semibold text-soft';
+      th.textContent = `${firma(real).icono} ${nombre(real)}`;
+      tr.append(th);
+      for (const oido of ESTADOS) {
+        const n = fila.filter((r) => r.oido === oido).length;
+        const td = document.createElement('td');
+        td.className = 'py-1.5 ' + (n === 0 ? 'text-faint' : real === oido ? 'font-bold text-mint' : 'font-bold text-coral');
+        td.textContent = String(n);
+        tr.append(td);
+      }
+      const pct = document.createElement('td');
+      pct.className = 'py-1.5 text-hi';
+      pct.textContent = fila.length ? `${Math.round((fila.filter((r) => r.oido === real).length / fila.length) * 100)}` : '—';
+      tr.append(pct);
+      cuerpo.append(tr);
+    }
+    const ok = rs.filter((r) => r.real === r.oido).length;
+    const pct = rs.length ? Math.round((ok / rs.length) * 1000) / 10 : 0;
+    const a = $('#mc-acierto')!;
+    a.textContent = rs.length ? `${String(pct).replace('.', ',')} %` : '— %';
+    a.className = `pill font-mono ${!rs.length ? 'c-faint' : pct >= 90 ? 'c-mint' : 'c-coral'}`;
+    $('#mc-resumen')!.textContent = rs.length
+      ? `${ok} aciertos de ${rs.length} señales · ${todas.length} participante(s) · meta: 90 % → ${pct >= 90 ? 'cumple' : 'no cumple, reajustar firmas'}`
+      : 'Aún no hay respuestas.';
+    const lista = $('#mc-participantes')!;
+    lista.innerHTML = '';
+    todas.forEach((s) => {
+      const k = s.respuestas.filter((r) => r.real === r.oido).length;
+      const li = document.createElement('li');
+      li.className = 'flex justify-between gap-2';
+      li.innerHTML = `<span></span><b class="font-mono text-hi"></b>`;
+      li.firstElementChild!.textContent = `${s.participante} · ${s.version}`;
+      li.lastElementChild!.textContent = `${k}/${s.respuestas.length}`;
+      lista.append(li);
+    });
+  };
+  $('#mc-borrar')!.addEventListener('click', () => {
+    const copia = leer();
+    guardar([]); pintarMatriz();
+    toast('Resultados borrados', '', 'amber', { texto: 'Deshacer', fn: () => { guardar(copia); pintarMatriz(); } });
+  });
+  $('#mc-copiar')!.addEventListener('click', async () => {
+    const filas = ['participante,version,fecha,emitido,oido,acierto', ...leer().flatMap((s) => s.respuestas.map((r) => [s.participante, s.version, s.fecha, nombre(r.real), nombre(r.oido), r.real === r.oido ? 1 : 0].join(',')))];
+    try { await navigator.clipboard.writeText(filas.join('\n')); toast('Resultados copiados', 'Pégalos en Excel o en el informe'); }
+    catch { toast('No se pudo copiar', 'Selecciona la tabla y cópiala a mano', 'coral'); }
+  });
+  pintarMatriz();
+</script>

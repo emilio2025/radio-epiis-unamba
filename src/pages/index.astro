@@ -1,0 +1,278 @@
+---
+import App from '../layouts/App.astro';
+import Modal from '../components/Modal.astro';
+import CabinaBasica from '../components/niveles/CabinaBasica.astro';
+import { datosCabina } from '../lib/cabina';
+const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const hms = (s: number) => [Math.floor(s / 3600), Math.floor(s / 60) % 60, Math.floor(s % 60)].map((n) => String(n).padStart(2, '0')).join(':');
+const D = await datosCabina();
+const u = Astro.locals.usuario!;
+const TONO_PAUTA: Record<string, string> = { 'CUÑA': 'amber', JINGLE: 'mint', AVISO: 'aqua', AUTO: 'violet' };
+const CANAL: Record<string, string> = { whatsapp: 'WhatsApp', facebook: 'Facebook', web: 'Web', llamada: 'Llamada' };
+const prog = D.programa, sig = D.siguiente;
+const enVivo = !!prog?.conductor;
+const nombreProg = prog?.nombre ?? 'AutoDJ';
+---
+<App title="Cabina" active="Cabina" transporte={false}>
+  <script is:inline define:vars={{ cab: { alAire: D.alAire, paraSiguiente: D.paraSiguiente, proxTanda: D.publicidad.proxTanda, enVivo, siguiente: sig?.programa ?? null, siguienteConductor: sig?.conductor ?? null, siguienteIni: sig?.ini ?? null, siguienteFin: sig?.fin ?? null, programa: nombreProg, usuario: u.nombre } }}>window.CABINA = cab;</script>
+
+  <!-- Alerta de silencio al aire (aparece al silenciar la emisora) -->
+  <section id="alerta-silencio" hidden class="glass col-span-full flex flex-wrap items-center gap-4 border-onair/60 bg-onair/[.12] px-5 py-4" role="alert">
+    <i class="pulso h-3 w-3 rounded-full bg-onair"></i>
+    <div class="min-w-60 flex-1">
+      <p class="font-display text-lg font-semibold text-hi">La emisora está en silencio</p>
+      <p class="text-[12.5px] text-rose">Sin señal hace <b id="silencio-t" class="font-mono">0 s</b>. A los 15 s se avisa al director por celular.</p>
+    </div>
+    <button id="btn-reanudar" type="button" class="btn-primary" data-cargando="Reconectando con el transmisor…">▶&nbsp; Reanudar AutoDJ</button>
+  </section>
+
+  <div class="flex min-w-0 flex-col gap-4" data-niveles="intermedio avanzado">
+    <div class="flex items-start gap-5 max-md:flex-col">
+      <!-- AL AIRE -->
+      <section class="card flex w-[300px] flex-none flex-col items-center gap-3.5 max-md:w-full">
+        <p class="aire-label label !text-coral">{enVivo ? 'Estás al aire' : 'Al aire con el AutoDJ'}</p>
+        <button type="button" class="btn-fin grid h-[190px] w-[190px] place-content-center justify-items-center gap-1 rounded-full border-[6px] border-coral/70 bg-coral/[.14] aire-circulo transition-transform hover:scale-[1.02] active:scale-[.98]">
+          <b class="aire-titulo font-display text-[26px] leading-[33px] font-bold text-hi">{enVivo ? 'AL AIRE' : 'AUTODJ'}</b>
+          <span class="aire-tiempo font-mono text-[15px] leading-5 text-hi tabular-nums">{hms(D.alAire)}</span>
+          <span class="aire-nota text-[12px] leading-[15px] text-hi">{enVivo ? 'toca para terminar' : 'sin locutor al aire'}</span>
+        </button>
+        <p class="text-center text-xs leading-[18px] text-muted">{prog ? `Programa «${prog.nombre}» · ${prog.hora_ini.slice(0, 5)} – ${prog.hora_fin.slice(0, 5)}${prog.conductor ? ` · ${prog.conductor}` : ''}` : 'Sin programa en la parrilla: suena el AutoDJ'}</p>
+      </section>
+
+      <!-- SONANDO AHORA -->
+      <section class="card flex min-w-0 flex-1 flex-col gap-3.5 max-md:w-full">
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="min-w-40 flex-1">
+            <p class="label">Sonando ahora</p>
+            <h1 class="mt-1 truncate font-display text-2xl leading-[30px] font-semibold text-hi" data-np="titulo"><span class="esqueleto-t">Cargando…</span></h1>
+            <p class="mt-1 truncate text-[12.5px] leading-[17px] text-muted" data-np="meta">&nbsp;</p>
+          </div>
+          <div class="flex-none text-right max-sm:w-full">
+            <p class="label !text-muted">Restan</p>
+            <p class="font-mono text-[44px] leading-[58px] font-bold text-hi tabular-nums" data-np="restan">--:--</p>
+            <p class="text-[12.5px] leading-4 text-muted" data-np="luego">&nbsp;</p>
+          </div>
+        </div>
+        <div>
+          <div class="bar"><i data-np="barra" style="width:0"></i></div>
+          <div class="mt-1.5 flex justify-between font-mono text-[12px] leading-[15px] text-muted tabular-nums"><span data-np="trans">0:00</span><span data-np="dur">0:00</span></div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" class="b-siguiente btn-ghost" data-cargando="Cambiando…">⏭&nbsp; Siguiente canción</button>
+          <button type="button" class="b-autodj btn-ghost" data-cargando="Pasando al AutoDJ…">↺&nbsp; Volver al AutoDJ</button>
+          <button type="button" data-escuchar class="btn-ghost" aria-pressed="false">🎧&nbsp; Escuchar</button>
+          <span class="text-[12.5px] leading-4 text-muted">Atajos: <kbd class="tecla">N</kbd> siguiente · <kbd class="tecla">A</kbd> AutoDJ</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- CARTUCHERA DE PAUTA -->
+    <section class="card flex flex-col gap-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="label">Pauta · {D.publicidad.emitidas} emitidas hoy</p>
+          <p class="mt-1 text-xs leading-[18px] text-muted">Un toque lanza la pieza al aire. Cada cartucho dice qué suena y cuánto dura.</p>
+        </div>
+        <span class="pill c-amber">Próxima tanda en <span class="tanda-t">--:--</span></span>
+      </div>
+      <div class="grid grid-cols-2 items-start gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+        {D.pautas.map((c, i) => (
+          <button type="button" class={`cart inner c-${TONO_PAUTA[c.tipo] ?? 'amber'} relative flex flex-col gap-2 overflow-hidden px-3.5 py-3 text-left transition-colors hover:border-(--c)/60 disabled:cursor-progress`} data-nombre={c.nombre} data-dur={c.dur} data-pauta={c.id} id={`cart-${i}`}>
+            <b class="text-[12.5px] leading-[17px] font-bold text-hi">{c.nombre}</b>
+            <span class="flex items-center justify-between gap-2">
+              <span class="label !text-(--c)">{c.tipo}</span>
+              <span class="dur font-mono text-xs leading-4 font-bold text-hi tabular-nums">▶ {fmt(c.dur)}</span>
+            </span>
+            <i class="avance absolute bottom-0 left-0 h-[3px] bg-(--c)" style="width:0"></i>
+          </button>
+        ))}
+      </div>
+    </section>
+
+    <div class="flex items-start gap-5 max-md:flex-col">
+      <!-- HOY EN LA PARRILLA -->
+      <section class="card flex min-w-0 flex-1 flex-col gap-2.5 max-md:w-full">
+        <div class="flex items-center justify-between gap-3">
+          <p class="label">Hoy en la parrilla</p>
+          <a href="/parrilla" class="link text-xs leading-4">Ver parrilla completa →</a>
+        </div>
+        {D.agenda.length ? D.agenda.map((p) => (
+          <div class="flex items-center gap-3.5">
+            <b class="w-[39px] flex-none font-mono text-[13px] leading-[17px] font-bold text-hi">{p.ini}</b>
+            <span class="min-w-0 flex-1 truncate text-[13px] leading-[18px] font-semibold text-hi">{p.programa} · {p.quien}</span>
+            <span class={`pill c-${p.tono}`}>{p.estado}</span>
+          </div>
+        )) : <p class="text-[13px] leading-[18px] text-muted">No queda nada más en la parrilla de hoy: el AutoDJ sigue hasta mañana.</p>}
+      </section>
+
+      <!-- MENSAJES DE OYENTES -->
+      <section class="card flex min-w-0 flex-1 flex-col gap-2.5 max-md:w-full">
+        <div class="flex items-center justify-between gap-3">
+          <p class="label">Mensajes de oyentes</p>
+          <span id="msj-nuevos" class={`pill ${D.nuevos ? 'c-aqua' : 'c-faint'}`}>{D.nuevos ? `${D.nuevos} nuevo${D.nuevos > 1 ? 's' : ''}` : 'Al día'}</span>
+        </div>
+        {D.mensajes.length ? D.mensajes.map((m) => (
+          <article class="msj inner flex flex-col gap-1.5 px-3.5 py-3" data-pedido={m.id} data-cancion={m.cancion_id ?? ''}>
+            <div class="flex items-center justify-between gap-3 text-[12.5px] leading-4 font-bold">
+              <span class="min-w-0 truncate text-aqua" data-no-traducir>{m.oyente} · {CANAL[m.canal]}{m.ciudad ? ` (${m.ciudad})` : ''}</span>
+              <button type="button" class="leer flex-none text-mint hover:underline" data-cargando="Un momento…">Leer al aire →</button>
+            </div>
+            <p class="text-[12.5px] leading-[17px] text-hi" data-no-traducir>{m.mensaje}</p>
+          </article>
+        )) : <p class="text-[13px] leading-[18px] text-muted">No hay mensajes nuevos. Los saludos que lleguen por la web aparecerán aquí.</p>}
+      </section>
+    </div>
+
+    <!-- COLA DEL AUTODJ (solo nivel avanzado) -->
+    <section class="card flex flex-col gap-2" data-niveles="avanzado">
+      <div class="flex items-center justify-between gap-3">
+        <p class="label">Cola del AutoDJ <span class="pill c-violet ml-2 align-middle">Avanzado</span></p>
+        <button id="btn-insertar" type="button" class="link text-xs leading-4">＋ Insertar</button>
+      </div>
+      <ul id="cola" class="lista-region" aria-live="polite">
+        {[0, 1, 2].map(() => <li class="flex items-center gap-3 py-2"><span class="esqueleto-t w-16"></span><span class="esqueleto-t flex-1"></span></li>)}
+      </ul>
+    </section>
+
+    <!-- REGISTRO DE EMISIÓN (solo nivel avanzado) -->
+    <section class="card flex flex-col gap-2" data-niveles="avanzado" aria-labelledby="reg-t">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p id="reg-t" class="label">Registro de emisión <span class="pill c-violet ml-2 align-middle">Avanzado</span></p>
+        <span class="flex items-center gap-3">
+          <select id="reg-filtro" class="field !w-auto !py-1.5 text-xs" aria-label="Filtrar el registro">
+            <option value="">Todo</option><option>Canción</option><option>Micrófono</option><option>Pauta</option><option>Control</option>
+          </select>
+          <button id="reg-exportar" type="button" class="link text-xs leading-4" data-cargando="Exportando…" data-listo="Exportado">⬇ Exportar CSV</button>
+        </span>
+      </div>
+      <p class="text-xs leading-[17px] text-muted">Constancia de todo lo que salió al aire, con la hora exacta. Se llena solo mientras operas.</p>
+      <ol id="registro" tabindex="0" aria-label="Eventos del registro" class="lista-region max-h-[230px] overflow-y-auto pr-1" aria-live="polite"></ol>
+    </section>
+  </div>
+
+  <aside class="flex min-w-0 flex-col gap-4" data-niveles="intermedio avanzado">
+    <!-- MICRÓFONO -->
+    <section class="card flex flex-col gap-3.5">
+      <div class="flex items-center justify-between"><p class="label">Micrófono</p><span class="mic-pill pill c-faint">Cerrado</span></div>
+      <button type="button" data-mic="grande" class="btn-danger h-[54px] rounded-[14px] text-sm" aria-pressed="false">🎙&nbsp; Hablar al aire</button>
+      <p class="label !text-muted">Nivel de voz (L / R)</p>
+      <div class="flex flex-col gap-3.5" aria-hidden="true"><span class="vu" data-n="36"></span><span class="vu" data-n="36"></span></div>
+      <div class="flex items-center justify-between">
+        <b class="font-mono text-[13px] leading-[17px] font-bold text-hi">−12 dB</b>
+        <span class="pill c-mint">Nivel correcto</span>
+      </div>
+    </section>
+
+    <!-- AVISOS -->
+    <section class="card flex flex-col gap-3">
+      <p class="label">Avisos</p>
+      <div class="aviso-id flex flex-col items-start gap-2 rounded-xl border border-amber/45 bg-amber/10 px-3.5 py-3">
+        <b class="text-[13px] leading-5 font-bold text-amber">Identificación de emisora en 6 min</b>
+        <p class="text-xs leading-[18px] text-muted">Lánzala al terminar la canción.</p>
+        <button type="button" class="b-id btn-tone">Lanzar ID ahora</button>
+      </div>
+    </section>
+
+    <!-- LO QUE VIENE -->
+    <section class="glass flex flex-col gap-2 border-amber/50 px-5 py-4">
+      <p class="label !text-amber">Lo que viene</p>
+      <div class="flex items-center justify-between gap-2.5">
+        <b id="viene-nombre" class="font-display text-[15px] leading-[19px] font-semibold text-hi">{sig ? sig.programa : 'AutoDJ hasta mañana'}</b>
+        <b id="viene-t" class="font-mono text-xl leading-[26px] font-bold text-hi tabular-nums">{sig ? fmt(D.paraSiguiente).padStart(5, '0') : '—'}</b>
+      </div>
+      <button id="btn-paso" type="button" class="btn-tone c-amber h-[39px] py-0 text-[13.5px]" disabled={!sig}>▶&nbsp; {sig ? `Dar paso a ${sig.programa}` : 'Nada más programado hoy'}</button>
+    </section>
+
+    <!-- PUBLICIDAD DE HOY · formatos regionales (fecha DD/MM/AAAA, hora 24 h / 12 h, soles) -->
+    <section id="publicidad" class="card flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-3">
+        <p class="label">Publicidad de hoy</p>
+        <span class="pill c-aqua font-mono" data-fecha>{new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10).split('-').reverse().join('/')}</span>
+      </div>
+      <div class="flex items-end justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-xs leading-4 text-muted">Ingresos del día</p>
+          <b class="block font-mono text-[22px] leading-7 font-bold whitespace-nowrap text-hi tabular-nums" data-moneda={D.publicidad.soles}>S/ {D.publicidad.soles.toFixed(2)}</b>
+        </div>
+        <span class="pill c-mint whitespace-nowrap">{D.publicidad.emitidas} de {D.publicidad.meta} pautas</span>
+      </div>
+      <div class="bar" role="progressbar" aria-label="Pautas emitidas" aria-valuemin="0" aria-valuemax={D.publicidad.meta} aria-valuenow={D.publicidad.emitidas}><i style={`width:${Math.min(100, (D.publicidad.emitidas / D.publicidad.meta) * 100)}%`}></i></div>
+      <dl class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1.5 text-xs leading-4">
+        <dt class="text-muted">Tarifa media</dt><dd class="text-right font-mono text-hi" data-moneda={D.publicidad.emitidas ? D.publicidad.soles / D.publicidad.emitidas : 0}>S/ {(D.publicidad.emitidas ? D.publicidad.soles / D.publicidad.emitidas : 0).toFixed(2)}</dd>
+        <dt class="text-muted">Última pauta</dt><dd class="text-right font-mono whitespace-nowrap text-hi" data-hora={D.publicidad.ultima !== '—' ? D.publicidad.ultima : undefined}>{D.publicidad.ultima !== '—' ? D.publicidad.ultima : 'Ninguna aún'}</dd>
+        <dt class="text-muted">Próxima tanda</dt><dd class="text-right font-mono whitespace-nowrap text-hi" data-hora={new Date(D.publicidad.proxTanda - 5 * 3600e3).toISOString().slice(11, 16)}>{new Date(D.publicidad.proxTanda - 5 * 3600e3).toISOString().slice(11, 16)}</dd>
+      </dl>
+    </section>
+
+    <!-- SERVIDOR (solo nivel avanzado) -->
+    <section class="card flex flex-col gap-2" data-niveles="avanzado">
+      <div class="flex items-center justify-between gap-3"><p class="label">Servidor · Node + MySQL</p><span class="pill c-violet">Avanzado</span></div>
+      <p class="flex justify-between text-xs text-muted"><span>Base de datos</span><b class="font-mono text-hi" data-no-traducir>MySQL {D.servidor.mysql.split('-')[0]}</b></p>
+      <p class="flex justify-between text-xs text-muted"><span>Biblioteca</span><b class="font-mono text-hi">{D.servidor.canciones} canciones</b></p>
+      <p class="flex justify-between text-xs text-muted"><span>Registro de emisión</span><b class="font-mono text-hi">{D.servidor.emisiones.toLocaleString('es-PE')} eventos</b></p>
+      <p class="flex justify-between text-xs text-muted"><span>Encendido sin cortes</span><b class="font-mono text-hi">{Math.floor(D.servidor.encendido / 86400)} d {Math.floor(D.servidor.encendido / 3600) % 24} h {Math.floor(D.servidor.encendido / 60) % 60} min</b></p>
+      <p class="flex justify-between text-xs text-muted"><span>Uso del procesador</span><b class="font-mono text-hi">{D.servidor.carga} %</b></p>
+      <div class="bar h-1.5" aria-hidden="true"><i style={`width:${D.servidor.carga}%`}></i></div>
+      <p class="flex justify-between text-xs text-muted"><span>Memoria</span><b class="font-mono text-hi">{D.servidor.memoria} %</b></p>
+      <div class="bar h-1.5" aria-hidden="true"><i style={`width:${D.servidor.memoria}%`}></i></div>
+    </section>
+
+    <!-- SEGURIDAD -->
+    <section class="glass flex items-center justify-between gap-3 px-5 py-3.5">
+      <span class="text-[12.5px] leading-[17px] font-semibold text-muted">Silenciar toda la emisora</span>
+      <button id="btn-silenciar" type="button" class="btn-tone c-onair !text-rose">⏻&nbsp; Silenciar</button>
+    </section>
+  </aside>
+
+  <CabinaBasica />
+
+  <Fragment slot="modales">
+    <Modal id="m-insertar" etiqueta="COLA DEL AUTODJ" tono="mint" titulo="¿Qué quieres insertar?" ancho="560px">
+      <div id="ins-cats" class="seg mt-4 flex" role="group" aria-label="Categoría">
+        {['Canción', 'Cuña y pauta', 'Jingle e ID'].map((c) => <button type="button" class="flex-1 text-center" data-cat={c} aria-pressed="false">{c}</button>)}
+      </div>
+      <div class="mt-3 flex items-center gap-3 rounded-xl border border-amber/45 bg-amber/10 px-3.5 py-3">
+        <div class="min-w-0 flex-1"><b class="block text-[13px] leading-5 font-bold text-hi">Toca ahora: {D.pautas[0]?.nombre}</b><span class="text-xs text-amber">Próxima tanda a las {new Date(D.publicidad.proxTanda - 5 * 3600e3).toISOString().slice(11, 16)}</span></div>
+        <button id="ins-sugerida" type="button" class="btn-primary h-9 py-0 text-[13px]">Insertar</button>
+      </div>
+      <input id="ins-buscar" type="search" class="field mt-3" autocomplete="off" aria-label="Buscar en la categoría" />
+      <div id="ins-lista" class="mt-2 max-h-52 overflow-y-auto rounded-xl border border-white/[.08] p-1"></div>
+      <button type="button" data-cerrar="m-insertar" class="btn-ghost mt-4 h-[46px] w-full">Cerrar</button>
+    </Modal>
+
+    <Modal id="m-silenciar" etiqueta="ACCIÓN PROTEGIDA" tono="coral" titulo="¿Silenciar toda la emisora?">
+      <p class="mt-4 text-sm leading-[18px] text-muted">Los oyentes escucharán silencio. Mantén presionado el botón 2 segundos para confirmar.</p>
+      <button id="btn-mantener" type="button" class="btn-danger mt-4 h-[54px] w-full rounded-[14px] text-sm select-none">⏻&nbsp; Mantener 2 s para silenciar</button>
+      <div class="bar mt-4"><i id="mantener-barra" class="!bg-none !bg-onair" style="width:0"></i></div>
+      <button type="button" data-cerrar="m-silenciar" class="btn-ghost mt-4 h-[46px] w-full">Cancelar</button>
+    </Modal>
+
+    <Modal id="m-paso" etiqueta="CAMBIO DE PROGRAMA" tono="amber" titulo={sig ? `¿Dar paso a ${sig.programa}?` : '¿Dar paso?'}>
+      <p class="mt-4 text-sm leading-[18px] text-muted">«{nombreProg}» termina y entra «{sig?.programa ?? 'AutoDJ'}»{sig?.conductor ? ` con ${sig.conductor}` : ''}. La canción actual se desvanece en 3 segundos.</p>
+      <button id="btn-paso-ok" type="button" data-cargando="Dando paso…" class="btn-primary mt-4 h-[54px] w-full rounded-[14px]">▶&nbsp; Sí, dar paso ahora</button>
+      <button type="button" data-cerrar="m-paso" class="btn-ghost mt-3 h-[46px] w-full">Seguir con mi programa</button>
+    </Modal>
+
+    <Modal id="m-terminar" etiqueta="FIN DEL PROGRAMA" tono="coral" titulo={`¿Terminar «${nombreProg}»?`}>
+      <p class="mt-4 text-sm leading-[18px] text-muted">Tu micrófono se cierra y el AutoDJ sigue con la música. La radio no se queda en silencio.</p>
+      <button id="btn-terminar-ok" type="button" data-cargando="Terminando…" class="btn-danger mt-4 h-[54px] w-full rounded-[14px] text-sm">Terminar mi programa</button>
+      <button type="button" data-cerrar="m-terminar" class="btn-ghost mt-3 h-[46px] w-full">Seguir al aire</button>
+    </Modal>
+    <Modal id="m-resumen" etiqueta="TURNO CERRADO" tono="mint" titulo={`Buen programa, ${u.nombre.split(' ')[0]}`} ancho="520px">
+      <p id="rs-intro" class="mt-2 text-sm leading-5 text-muted">«{nombreProg}» terminó y la radio sigue sonando con el AutoDJ. Esto es lo que salió al aire en tu turno:</p>
+      <dl class="mt-4 grid grid-cols-2 gap-2">
+        <div class="region px-4 py-3"><dt class="text-xs text-muted">Tiempo al aire</dt><dd id="rs-tiempo" class="font-mono text-xl font-bold text-hi tabular-nums">00:00:00</dd></div>
+        <div class="region px-4 py-3"><dt class="text-xs text-muted">Canciones</dt><dd id="rs-canciones" class="font-mono text-xl font-bold text-hi tabular-nums">0</dd></div>
+        <div class="region px-4 py-3"><dt class="text-xs text-muted">Pautas y cuñas</dt><dd id="rs-pautas" class="font-mono text-xl font-bold text-hi tabular-nums">0</dd></div>
+        <div class="region px-4 py-3"><dt class="text-xs text-muted">Mensajes leídos</dt><dd id="rs-mensajes" class="font-mono text-xl font-bold text-hi tabular-nums">0</dd></div>
+      </dl>
+      <p class="mt-3 flex items-center gap-2 text-[13px] leading-[18px] text-soft"><span class="text-mint" aria-hidden="true">✓</span>Todo quedó guardado en el registro de emisión, con la hora exacta.</p>
+      <div class="mt-4 grid grid-cols-2 gap-2.5">
+        <button id="rs-exportar" type="button" class="btn-ghost h-[46px]">⬇&nbsp; Descargar registro</button>
+        <button type="button" data-cerrar="m-resumen" class="btn-primary h-[46px]">Listo</button>
+      </div>
+    </Modal>
+  </Fragment>
+</App>
+
+<script>import '../scripts/cabina.ts'; import '../scripts/basico.ts'; import '../scripts/avanzado.ts'; import '../scripts/registro.ts';</script>

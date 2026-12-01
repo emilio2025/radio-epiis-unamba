@@ -1,0 +1,289 @@
+[
+ {
+  "archivo": "huayno_01.mp3",
+  "genero": "Huayno",
+  "duracion_s": 99,
+  "bpm": 124,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "huayno_02.mp3",
+  "genero": "Huayno",
+  "duracion_s": 112,
+  "bpm": 118,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "huayno_03.mp3",
+  "genero": "Huayno",
+  "duracion_s": 129,
+  "bpm": 113,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "huayno_04.mp3",
+  "genero": "Huayno",
+  "duracion_s": 145,
+  "bpm": 121,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "huayno_05.mp3",
+  "genero": "Huayno",
+  "duracion_s": 98,
+  "bpm": 115,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "huayno_06.mp3",
+  "genero": "Huayno",
+  "duracion_s": 113,
+  "bpm": 117,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "huayno_07.mp3",
+  "genero": "Huayno",
+  "duracion_s": 126,
+  "bpm": 108,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "huayno_08.mp3",
+  "genero": "Huayno",
+  "duracion_s": 141,
+  "bpm": 114,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "huayno_09.mp3",
+  "genero": "Huayno",
+  "duracion_s": 97,
+  "bpm": 121,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "huayno_10.mp3",
+  "genero": "Huayno",
+  "duracion_s": 114,
+  "bpm": 120,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "huayno_11.mp3",
+  "genero": "Huayno",
+  "duracion_s": 129,
+  "bpm": 113,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "huayno_12.mp3",
+  "genero": "Huayno",
+  "duracion_s": 145,
+  "bpm": 121,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "huayno_13.mp3",
+  "genero": "Huayno",
+  "duracion_s": 98,
+  "bpm": 110,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "huayno_14.mp3",
+  "genero": "Huayno",
+  "duracion_s": 112,
+  "bpm": 118,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "criolla_01.mp3",
+  "genero": "Criolla",
+  "duracion_s": 93,
+  "bpm": 142,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "criolla_02.mp3",
+  "genero": "Criolla",
+  "duracion_s": 113,
+  "bpm": 143,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "criolla_03.mp3",
+  "genero": "Criolla",
+  "duracion_s": 128,
+  "bpm": 149,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "criolla_04.mp3",
+  "genero": "Criolla",
+  "duracion_s": 138,
+  "bpm": 148,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "criolla_05.mp3",
+  "genero": "Criolla",
+  "duracion_s": 96,
+  "bpm": 138,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "criolla_06.mp3",
+  "genero": "Criolla",
+  "duracion_s": 110,
+  "bpm": 147,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "criolla_07.mp3",
+  "genero": "Criolla",
+  "duracion_s": 130,
+  "bpm": 135,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "criolla_08.mp3",
+  "genero": "Criolla",
+  "duracion_s": 139,
+  "bpm": 147,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "criolla_09.mp3",
+  "genero": "Criolla",
+  "duracion_s": 97,
+  "bpm": 136,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "cumbia_01.mp3",
+  "genero": "Cumbia",
+  "duracion_s": 101,
+  "bpm": 97,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "cumbia_02.mp3",
+  "genero": "Cumbia",
+  "duracion_s": 109,
+  "bpm": 99,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "cumbia_03.mp3",
+  "genero": "Cumbia",
+  "duracion_s": 129,
+  "bpm": 98,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "cumbia_04.mp3",
+  "genero": "Cumbia",
+  "duracion_s": 139,
+  "bpm": 98,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "cumbia_05.mp3",
+  "genero": "Cumbia",
+  "duracion_s": 101,
+  "bpm": 97,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "cumbia_06.mp3",
+  "genero": "Cumbia",
+  "duracion_s": 111,
+  "bpm": 97,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "cumbia_07.mp3",
+  "genero": "Cumbia",
+  "duracion_s": 123,
+  "bpm": 95,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "cumbia_08.mp3",
+  "genero": "Cumbia",
+  "duracion_s": 146,
+  "bpm": 100,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "cumbia_09.mp3",
+  "genero": "Cumbia",
+  "duracion_s": 102,
+  "bpm": 96,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "andina_01.mp3",
+  "genero": "Andina",
+  "duracion_s": 99,
+  "bpm": 89,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "andina_02.mp3",
+  "genero": "Andina",
+  "duracion_s": 115,
+  "bpm": 89,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "andina_03.mp3",
+  "genero": "Andina",
+  "duracion_s": 129,
+  "bpm": 83,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "andina_04.mp3",
+  "genero": "Andina",
+  "duracion_s": 142,
+  "bpm": 86,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "andina_05.mp3",
+  "genero": "Andina",
+  "duracion_s": 97,
+  "bpm": 86,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "andina_06.mp3",
+  "genero": "Andina",
+  "duracion_s": 112,
+  "bpm": 87,
+  "lufs": -15.7
+ },
+ {
+  "archivo": "jingle_01.mp3",
+  "genero": "Jingles",
+  "duracion_s": 10,
+  "bpm": 0,
+  "lufs": -17.6
+ },
+ {
+  "archivo": "jingle_02.mp3",
+  "genero": "Jingles",
+  "duracion_s": 10,
+  "bpm": 0,
+  "lufs": -17.0
+ },
+ {
+  "archivo": "jingle_03.mp3",
+  "genero": "Jingles",
+  "duracion_s": 10,
+  "bpm": 0,
+  "lufs": -17.3
+ }
+]

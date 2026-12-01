@@ -1,0 +1,49 @@
+// Instala la base de datos de Radio Sol Andino en el MySQL configurado (.env, o DATABASE_URL / MYSQL_URL en Railway).
+//   node database/importar.mjs              → regenera los datos con la fecha de hoy y los carga (borra lo que hubiera)
+//   node database/importar.mjs --si-vacia   → solo si la base aún no tiene tablas (lo usa el arranque en Railway)
+// Equivale a importar database/radio_sol_andino.sql en phpMyAdmin o MySQL Workbench.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
+import mysql from 'mysql2/promise';
+
+const DIR = path.dirname(fileURLToPath(import.meta.url));
+const env = process.env, url = env.DATABASE_URL ?? env.MYSQL_URL;
+const soloSiVacia = process.argv.includes('--si-vacia');
+
+const base = url ? new URL(url).pathname.slice(1) : env.DB_NAME ?? 'radio_sol_andino';
+const conexion = url
+  ? { uri: url.replace(/\/[^/]*$/, '/'), multipleStatements: true, charset: 'utf8mb4', allowPublicKeyRetrieval: true }
+  : { host: env.DB_HOST ?? '127.0.0.1', port: Number(env.DB_PORT ?? 3306), user: env.DB_USER ?? 'root', password: env.DB_PASSWORD ?? '', multipleStatements: true, charset: 'utf8mb4', allowPublicKeyRetrieval: true };
+
+let c;
+try { c = await mysql.createConnection(conexion); }
+catch (e) {
+  console.error(`\n✗ No pude conectarme a MySQL (${e.code ?? e.message}).`);
+  console.error('  Revisa que MySQL esté encendido y que usuario y contraseña del archivo .env sean correctos.\n');
+  process.exit(1);
+}
+await c.query("SET time_zone = '+00:00'");
+await c.query(`CREATE DATABASE IF NOT EXISTS \`${base}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
+await c.query(`USE \`${base}\``);
+
+if (soloSiVacia) {
+  const [t] = await c.query("SELECT COUNT(*) AS n FROM information_schema.tables WHERE table_schema = ? AND table_name = 'canciones'", [base]);
+  if (t[0].n) { console.log(`✓ La base «${base}» ya tiene datos: no se toca.`); await c.end(); process.exit(0); }
+}
+
+// Datos frescos: el historial (emisiones, audiencia, pedidos) termina en la hora actual
+console.log('· Generando los datos (1000 canciones, 30 días de emisiones y audiencia)…');
+execFileSync(process.execPath, [path.join(DIR, 'generar_seed.mjs')], { stdio: 'inherit' });
+
+const t0 = Date.now();
+console.log(`· Creando las tablas en «${base}»…`);
+await c.query(fs.readFileSync(path.join(DIR, 'schema.sql'), 'utf8'));
+console.log('· Cargando los datos…');
+await c.query(fs.readFileSync(path.join(DIR, 'seed.sql'), 'utf8'));
+const [r] = await c.query(`SELECT (SELECT COUNT(*) FROM canciones) AS canciones, (SELECT COUNT(*) FROM emisiones) AS emisiones,
+  (SELECT COUNT(*) FROM pedidos) AS pedidos, (SELECT COUNT(*) FROM escuchas) AS escuchas, (SELECT COUNT(*) FROM usuarios) AS usuarios`);
+console.log(`\n✓ Base «${base}» lista en ${((Date.now() - t0) / 1000).toFixed(1)} s:`, r[0]);
+console.log('  Usuarios de prueba: admin@solandino.pe / Admin2026!  ·  operador@solandino.pe / Operador2026!\n');
+await c.end();

@@ -1,0 +1,172 @@
+---
+// Página pública de los oyentes: escuchar en vivo (sincronizado con el AutoDJ del servidor) y enviar saludos.
+// Se instala como app (PWA) en el celular o la PC.
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+import { programaEn } from '../lib/radio';
+const prog = await programaEn(Date.now()).catch(() => null);
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#05080a" />
+    <meta name="description" content="Escucha Radio Sol Andino 98.7 FM en vivo desde Abancay, Apurímac, y envía tu saludo o pedido de canción." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/iconos/icono-192.png" />
+    <title>Escuchar en vivo · Radio Sol Andino 98.7 FM</title>
+    <script is:inline>
+      try { let t = localStorage.getItem('tema'); if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'oscuro'; document.documentElement.dataset.tema = t; } catch {}
+    </script>
+  </head>
+  <body class="min-h-dvh px-4 pt-6 pb-10">
+    <a href="#principal" class="sr-only focus:not-sr-only">Saltar al reproductor</a>
+    <header class="mx-auto flex max-w-[980px] items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <Logo size={40} />
+        <div>
+          <p class="font-display text-[19px] leading-6 font-bold tracking-[.04em] text-hi">SOL ANDINO</p>
+          <p class="font-mono text-[10.5px] tracking-[.16em] text-muted">98.7 FM · ABANCAY, APURÍMAC</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="instalar" type="button" class="btn-ghost h-10 !px-3.5 py-0 text-[13px]" hidden>⬇&nbsp; Instalar app</button>
+        <button type="button" data-cambiar-idioma class="btn-ghost h-10 !px-3.5 py-0 text-[13px]" aria-label="Cambiar idioma: español o quechua">🌐 <span data-idioma-corto data-no-traducir>ES</span></button>
+        <a href="/login" class="btn-ghost h-10 !px-3.5 py-0 text-[13px]">Cabina</a>
+      </div>
+    </header>
+
+    <main id="principal" class="mx-auto mt-6 grid max-w-[980px] gap-4 lg:grid-cols-[1.35fr_1fr]">
+      <!-- REPRODUCTOR -->
+      <section class="card flex flex-col gap-5 p-7 max-sm:p-5" aria-labelledby="np-t">
+        <div class="flex items-center justify-between gap-3">
+          <span class="pill c-coral">EN VIVO</span>
+          <span class="text-xs text-muted"><b class="font-mono text-hi" data-np="oyentes">—</b> escuchando en la web</span>
+        </div>
+        <div class="flex items-center gap-5 max-sm:flex-col max-sm:items-start">
+          <button id="play" type="button" class="grid h-[88px] w-[88px] flex-none place-items-center rounded-full bg-mint text-[34px] text-ink shadow-[0_10px_30px_-8px] shadow-mint/60 transition hover:scale-[1.04] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-mint"
+            aria-pressed="false" aria-label="Escuchar la radio en vivo"><span aria-hidden="true" id="play-ico">▶</span></button>
+          <div class="min-w-0 flex-1">
+            <p class="label">Suena ahora</p>
+            <h1 id="np-t" class="mt-1 font-display text-[26px] leading-[32px] font-semibold text-balance text-hi" data-np="titulo"><span class="esqueleto-t w-56">Cargando…</span></h1>
+            <p class="mt-1 text-[14px] leading-5 text-soft" data-np="meta-corta">&nbsp;</p>
+          </div>
+        </div>
+        <div>
+          <div class="bar" role="progressbar" aria-label="Avance de la canción"><i data-np="barra" style="width:0"></i></div>
+          <div class="mt-1.5 flex justify-between font-mono text-[12px] text-muted tabular-nums"><span data-np="trans">0:00</span><span data-np="dur">0:00</span></div>
+        </div>
+        <label class="flex items-center gap-3 text-xs font-semibold text-muted">Volumen
+          <input id="vol" type="range" min="0" max="100" value="85" class="proc flex-1" style="--p:85%" aria-label="Volumen" />
+        </label>
+        <p id="estado" class="text-[13px] leading-5 text-muted" role="status" aria-live="polite">Toca ▶ para escuchar. Todos los oyentes escuchan lo mismo al mismo tiempo.</p>
+        <div class="region px-4 py-3">
+          <p class="label !text-muted">Programa al aire</p>
+          <p class="mt-1 text-[15px] leading-5 font-semibold text-hi" data-no-traducir>{prog ? `${prog.nombre}${prog.conductor ? ` · con ${prog.conductor}` : ' · AutoDJ'}` : 'Música continua con el AutoDJ'}</p>
+          {prog && <p class="text-xs text-muted">{prog.hora_ini.slice(0, 5)} – {prog.hora_fin.slice(0, 5)}</p>}
+        </div>
+      </section>
+
+      <div class="flex flex-col gap-4">
+        <!-- LO QUE VIENE -->
+        <section class="card flex flex-col gap-2.5" aria-labelledby="sig-t">
+          <p id="sig-t" class="label">Después suena</p>
+          <ol id="siguientes" class="flex flex-col gap-2" aria-live="polite">
+            {[0, 1, 2].map(() => <li class="esqueleto-fila" aria-hidden="true"><span class="esqueleto-t w-5"></span><span class="esqueleto-t flex-1"></span></li>)}
+          </ol>
+        </section>
+
+        <!-- SALUDOS Y PEDIDOS -->
+        <section id="saludo" class="card flex flex-col gap-3" aria-labelledby="sal-t">
+          <p id="sal-t" class="label">Envía tu saludo o pide una canción</p>
+          <form id="f-saludo" class="flex flex-col gap-3" novalidate>
+            <div class="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
+              <label class="text-xs font-semibold text-muted">Tu nombre<input name="oyente" class="field mt-1.5" autocomplete="given-name" maxlength="60" required data-error="Escribe tu nombre para que el locutor sepa a quién saludar." /></label>
+              <label class="text-xs font-semibold text-muted">Ciudad<input name="ciudad" class="field mt-1.5" autocomplete="address-level2" maxlength="40" placeholder="Ej.: Tamburco" /></label>
+            </div>
+            <label class="text-xs font-semibold text-muted">Tu saludo<textarea name="mensaje" rows="3" class="field mt-1.5 resize-none" maxlength="280" required placeholder="Saludos a mi familia en Curahuasi…" data-error="Escribe tu saludo, por ejemplo: «Saludos a mi familia en Curahuasi»."></textarea></label>
+            <label class="text-xs font-semibold text-muted">Canción que pides (opcional)<input name="cancion" class="field mt-1.5" maxlength="80" placeholder="Ej.: Valicha" /></label>
+            <button class="btn-primary h-12" data-cargando="Enviando…" data-listo="Enviado">Enviar a la cabina</button>
+            <p id="sal-msg" class="text-[13px] leading-5" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+      </div>
+    </main>
+    <footer class="mx-auto mt-8 max-w-[980px] text-center text-xs leading-5 text-muted">Radio Sol Andino · La voz de Apurímac · Abancay, Perú</footer>
+
+    <script>
+      import { alCambiar, iniciarEmisora, escuchar, escuchando, volumen, actual, segundo } from '../scripts/emisora';
+      import { api } from '../scripts/api';
+      const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+      const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s) % 60).padStart(2, '0')}`;
+      const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+      const set = (k: string, v: string) => document.querySelectorAll(`[data-np="${k}"]`).forEach((e) => { if (e.textContent !== v) e.textContent = v; });
+
+      alCambiar((a) => {
+        const p = a.actual, s = Math.min(p.duracion, segundo());
+        set('titulo', p.titulo); set('meta-corta', `${p.artista} · ${p.genero}`);
+        set('trans', fmt(s)); set('dur', fmt(p.duracion)); set('oyentes', String(a.oyentes));
+        (document.querySelector('[data-np="barra"]') as HTMLElement).style.width = `${(s / p.duracion) * 100}%`;
+        const html = a.siguientes.map((c, i) => `<li class="flex items-center gap-3 py-1"><b class="w-5 font-mono text-[13px] text-mint">${i + 1}</b><span class="min-w-0 flex-1"><b class="block truncate text-[13.5px] text-hi">${esc(c.titulo)}</b><span class="block truncate text-xs text-muted">${esc(c.artista)}${c.origen === 'pedido' ? ' · pedido de un oyente' : ''}</span></span></li>`).join('');
+        const ol = $('#siguientes'); if (ol.dataset.firma !== html) { ol.dataset.firma = html; ol.innerHTML = html; }
+        if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: p.titulo, artist: p.artista, album: 'Radio Sol Andino 98.7 FM', artwork: [{ src: '/iconos/icono-512.png', sizes: '512x512', type: 'image/png' }] });
+      });
+      iniciarEmisora();
+
+      // Reproducir y avisar al servidor que hay un oyente (latido cada 30 s)
+      const play = $<HTMLButtonElement>('#play');
+      let latido = 0, idEscucha: number | undefined;
+      const latir = async () => { try { const r = await api<{ id: number }>('/api/escucha', { metodo: 'POST', datos: { id: idEscucha, movil: matchMedia('(pointer: coarse)').matches } }); idEscucha = r.id; } catch {} };
+      play.onclick = () => {
+        const on = !escuchando();
+        escuchar(on);
+        play.setAttribute('aria-pressed', String(on));
+        play.setAttribute('aria-label', on ? 'Pausar la radio' : 'Escuchar la radio en vivo');
+        $('#play-ico').textContent = on ? '❚❚' : '▶';
+        $('#estado').textContent = on ? `Escuchando en vivo${actual() ? ` · «${actual()!.actual.titulo}»` : ''}` : 'En pausa. Al volver a tocar ▶ entras al punto en que va la radio.';
+        clearInterval(latido);
+        if (on) { latir(); latido = window.setInterval(latir, 30000); }
+      };
+      const vol = $<HTMLInputElement>('#vol');
+      vol.oninput = () => { volumen(+vol.value / 100); vol.style.setProperty('--p', `${vol.value}%`); };
+      volumen(0.85);
+
+      // Saludo: llega a «Mensajes de oyentes» en la cabina (si no hay red, se envía al volver)
+      const f = $<HTMLFormElement>('#f-saludo'), msg = $('#sal-msg');
+      f.onsubmit = async (e) => {
+        e.preventDefault();
+        const d = Object.fromEntries(new FormData(f)) as Record<string, string>;
+        msg.className = 'text-[13px] leading-5 text-coral';
+        if (!d.oyente.trim()) { msg.textContent = (f.oyente as HTMLInputElement).dataset.error!; return (f.oyente as HTMLInputElement).focus(); }
+        if (d.mensaje.trim().length < 3) { msg.textContent = (f.mensaje as HTMLTextAreaElement).dataset.error!; return (f.mensaje as HTMLTextAreaElement).focus(); }
+        const b = f.querySelector('button')!; b.disabled = true; b.textContent = 'Enviando…';
+        try {
+          const r = await api('/api/pedidos', { metodo: 'POST', datos: { ...d, canal: 'web' }, pendiente: `Saludo de ${d.oyente}` });
+          msg.className = 'text-[13px] leading-5 text-mint';
+          msg.textContent = r._pendiente ? 'Estás sin conexión: tu saludo quedó guardado y se enviará solo cuando vuelva la red.'
+            : `¡Gracias, ${d.oyente.trim()}! Tu saludo ya está en la cabina.${d.cancion && !r.cancion_encontrada ? ' No encontramos esa canción en la biblioteca, pero el locutor verá tu pedido.' : ''}`;
+          (f.mensaje as HTMLTextAreaElement).value = ''; (f.cancion as HTMLInputElement).value = '';
+        } catch (err: any) { msg.textContent = `${err.message}. ${err.detalle ?? ''}`; }
+        b.disabled = false; b.textContent = 'Enviar a la cabina';
+      };
+      addEventListener('online', async () => { const { enviarPendientes } = await import('../scripts/api'); const r = await enviarPendientes(); if (r.enviados.length) { msg.className = 'text-[13px] leading-5 text-mint'; msg.textContent = 'Volvió la conexión: tu saludo ya se envió a la cabina.'; } });
+
+      // Instalar como app (PWA)
+      let aviso: any = null;
+      addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); aviso = e; $('#instalar').hidden = false; });
+      $('#instalar').onclick = async () => { if (!aviso) return; aviso.prompt(); await aviso.userChoice; aviso = null; $('#instalar').hidden = true; };
+      if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('/sw.js').catch(() => {});
+    </script>
+
+    <script>
+      // Idioma (español / quechua) también en las páginas públicas
+      import { iniciarIdioma, ponerIdioma, idiomaActual } from '../i18n/idioma';
+      iniciarIdioma();
+      const pintarIdioma = () => document.querySelectorAll('[data-idioma-corto]').forEach((e) => (e.textContent = idiomaActual() === 'qu' ? 'QU' : 'ES'));
+      pintarIdioma();
+      document.querySelectorAll('[data-cambiar-idioma]').forEach((b) => b.addEventListener('click', () => { ponerIdioma(idiomaActual() === 'qu' ? 'es' : 'qu'); pintarIdioma(); }));
+    </script>
+  </body>
+</html>

@@ -1,0 +1,42 @@
+---
+// Oyentes del nivel básico: cuánta gente escucha ahora, el pico de hoy y los mensajes para leer al aire (MySQL).
+import Nota from './Nota.astro';
+import { sql, uno } from '../../lib/db';
+const CANAL: Record<string, string> = { whatsapp: 'WhatsApp', facebook: 'Facebook', web: 'Web', llamada: 'Llamada' };
+const mensajes = await sql<{ id: number; oyente: string; canal: string; ciudad: string | null; mensaje: string }>(
+  "SELECT id, oyente, canal, ciudad, mensaje FROM pedidos WHERE estado = 'nuevo' ORDER BY creado DESC LIMIT 3");
+const hoy0 = new Date(Date.now() - 5 * 3600e3).toISOString().slice(0, 10);
+const pico = await uno<{ pico: number; hora: string }>(
+  "SELECT pico, DATE_FORMAT(momento - INTERVAL 5 HOUR, '%H:%i') AS hora FROM audiencia_hora WHERE momento >= ? + INTERVAL 5 HOUR ORDER BY pico DESC LIMIT 1", [hoy0]);
+const ciudades = await sql<{ ciudad: string; pct: number }>(
+  "SELECT ciudad, ROUND(COUNT(*) * 100 / (SELECT COUNT(*) FROM escuchas WHERE inicio > UTC_TIMESTAMP() - INTERVAL 7 DAY)) AS pct FROM escuchas WHERE inicio > UTC_TIMESTAMP() - INTERVAL 7 DAY GROUP BY ciudad ORDER BY pct DESC LIMIT 3");
+---
+<div class="flex min-w-0 flex-col gap-4" data-niveles="basico">
+  <section class="card flex flex-wrap items-center gap-x-8 gap-y-2 pb-5">
+    <div>
+      <p class="label">Te escuchan ahora en la web</p>
+      <p class="mt-1 flex items-baseline gap-3"><b class="font-mono text-[72px] leading-[84px] font-bold text-hi tabular-nums" data-np="oyentes">—</b><span class="font-display text-xl font-semibold text-soft">personas</span></p>
+    </div>
+    <div class="flex flex-col gap-1.5">
+      <a href="/escuchar" class="pill c-mint self-start">🎧 Página para los oyentes: /escuchar</a>
+      <p class="text-[12.5px] leading-[17px] text-muted">{pico ? `El momento con más oyentes hoy fue a las ${pico.hora} (${pico.pico} personas).` : 'Todavía no hay datos de audiencia de hoy.'}</p>
+    </div>
+  </section>
+  <section class="card flex flex-col gap-3">
+    <div class="flex items-center justify-between"><p class="label">Mensajes de oyentes</p><span id="b-nuevos" class={`pill ${mensajes.length ? 'c-aqua' : 'c-faint'}`}>{mensajes.length ? `${mensajes.length} nuevo${mensajes.length > 1 ? 's' : ''}` : 'Al día'}</span></div>
+    {mensajes.length ? mensajes.map((m) => (
+      <article class="b-msj inner flex items-center gap-4 px-4 py-3" data-pedido={m.id}>
+        <div class="min-w-0 flex-1" data-no-traducir><p class="text-xs leading-4 font-bold text-aqua">{m.oyente} · {CANAL[m.canal]}{m.ciudad ? ` (${m.ciudad})` : ''}</p><p class="mt-1 text-[15px] leading-[21px] text-hi">{m.mensaje}</p></div>
+        <button type="button" class="b-leer btn-ghost h-10 flex-none py-0" data-cargando="Un momento…">Leer al aire</button>
+      </article>
+    )) : <p class="text-sm text-muted">No hay mensajes nuevos.</p>}
+  </section>
+</div>
+
+<aside class="flex min-w-0 flex-col gap-4" data-niveles="basico">
+  <section class="card flex flex-col gap-2.5">
+    <p class="label">Desde dónde escuchan · 7 días</p>
+    {ciudades.map((c) => <p class="flex items-center justify-between text-[15px] leading-5 text-hi">{c.ciudad}<span class="font-mono text-sm text-muted">{c.pct} %</span></p>)}
+  </section>
+  <Nota>Los gráficos por hora y el reporte para anunciantes están en el nivel Intermedio.</Nota>
+</aside>

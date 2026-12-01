@@ -1,0 +1,86 @@
+---
+// Cabina del nivel básico: solo lo esencial para estar al aire, con controles grandes.
+const carts = [
+  { et: 'Cuña siguiente', nombre: 'Ferretería El Sol', dur: 30, tono: 'amber' },
+  { et: 'Identificación', nombre: 'ID «La voz de Apurímac»', dur: 10, tono: 'mint' },
+  { et: 'Automático', nombre: 'Hora exacta', dur: 10, tono: 'violet' },
+  { et: 'Aviso', nombre: 'Aviso municipal', dur: 45, tono: 'aqua' },
+];
+const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+---
+<div class="flex min-w-0 flex-col gap-4" data-niveles="basico">
+  <div class="flex items-start gap-5 max-md:flex-col">
+    <section class="card flex w-[325px] flex-none flex-col items-center gap-4 pb-5 max-md:w-full">
+      <p class="aire-label label !text-coral">Estás al aire</p>
+      <button type="button" class="btn-fin grid h-[220px] w-[220px] place-content-center justify-items-center gap-1 rounded-full border-[6px] border-coral/70 bg-coral/[.14] aire-circulo transition-transform hover:scale-[1.02] active:scale-[.98]">
+        <b class="aire-titulo font-display text-[30px] leading-[38px] font-bold text-hi">AL AIRE</b>
+        <span class="aire-tiempo font-mono text-[17px] leading-6 text-hi tabular-nums">00:24:13</span>
+        <span class="aire-nota text-xs leading-4 text-hi">toca para terminar</span>
+      </button>
+    </section>
+
+    <section class="card flex min-w-0 flex-1 flex-col gap-4 max-md:w-full">
+      <div class="flex items-center gap-4">
+        <div class="min-w-0">
+          <p class="label">Sonando ahora</p>
+          <h1 class="mt-1 truncate font-display text-[32px] leading-10 font-semibold text-hi" data-np="titulo"><span class="esqueleto-t">Cargando…</span></h1>
+          <p class="mt-1 truncate text-[15px] leading-5 text-muted" data-np="artista">&nbsp;</p>
+        </div>
+      </div>
+      <div class="rounded-[14px] border border-mint/40 bg-mint/[.07] px-5 py-3 text-center">
+        <p class="label !text-muted">Termina en</p>
+        <p class="font-mono text-[64px] leading-[76px] font-bold text-hi tabular-nums" data-np="restan">--:--</p>
+        <p class="text-[13px] leading-[18px] font-semibold text-mint">Prepárate para hablar cuando llegue a 0:10</p>
+      </div>
+      <div class="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
+        <button type="button" class="b-siguiente btn-ghost h-[52px] py-0 text-[15px]" data-cargando="Cambiando…">⏭&nbsp; Siguiente canción</button>
+        <button type="button" data-cargando="Pasando al AutoDJ…" class="b-autodj btn-ghost h-[52px] py-0 text-[15px]">↺&nbsp; Volver al AutoDJ</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="card flex flex-col gap-4 pb-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <p class="label">Toca para lanzar · tanda de las 10:45</p>
+      <span class="pill c-amber">Próxima tanda en <span class="tanda-t">02:41</span></span>
+    </div>
+    <div class="grid grid-cols-2 items-start gap-3.5 lg:grid-cols-4">
+      {carts.map((c) => (
+        <button type="button" class={`cart c-${c.tono} relative flex flex-col gap-1.5 overflow-hidden rounded-[14px] border border-(--c)/55 bg-(--c)/[.07] px-4 py-3.5 text-left transition-colors hover:bg-(--c)/[.14] disabled:cursor-progress`} data-nombre={c.nombre} data-dur={c.dur} data-id-emisora={c.et === 'Identificación' ? '' : undefined}>
+          <span class="label !text-(--c)">{c.et}</span>
+          <b class="font-display text-[17px] leading-[22px] font-semibold text-hi">{c.nombre}</b>
+          <span class="dur font-mono text-lg leading-6 font-bold text-hi tabular-nums">▶ {fmt(c.dur)}</span>
+          <i class="avance absolute bottom-0 left-0 h-1 bg-(--c)" style="width:0"></i>
+        </button>
+      ))}
+    </div>
+  </section>
+
+  <div class="rounded-xl border border-aqua/45 bg-aqua/[.06] px-3.5 py-3">
+    <p class="text-[13px] leading-[18px] font-bold text-aqua">💡 Nivel básico: solo lo esencial para estar al aire.</p>
+    <p class="mt-1 text-[12.5px] leading-[17px] text-muted">¿Necesitas la parrilla completa o el ecualizador? Cambia a Intermedio con el botón «Básico» de arriba a la derecha.</p>
+  </div>
+</div>
+
+<aside class="flex min-w-0 flex-col gap-4" data-niveles="basico">
+  <section class="card flex flex-col gap-3.5">
+    <p class="label">Micrófono</p>
+    <button type="button" data-mic="grande" class="btn-danger h-[72px] rounded-2xl text-lg" aria-pressed="false">🎙&nbsp; Hablar al aire</button>
+    <p class="label !text-muted">Tu voz</p>
+    <span class="vu" data-n="36" aria-hidden="true"></span>
+    <span class="mic-pill pill c-mint self-start">Nivel correcto · te escuchan bien</span>
+  </section>
+
+  <section class="card flex flex-col gap-3">
+    <p class="label">Aviso</p>
+    <div class="aviso-id flex flex-col items-start gap-2.5 rounded-xl border border-amber/45 bg-amber/10 px-3.5 py-3">
+      <b class="text-sm leading-5 font-bold text-amber">Identificación de emisora en 6 min</b>
+      <button type="button" class="b-id btn-tone">Lanzar ID ahora</button>
+    </div>
+  </section>
+
+  <section class="glass flex flex-col gap-1.5 bg-white/[.03] px-5 py-3.5">
+    <p class="text-xs leading-[18px] text-faint">Silenciar la emisora no está disponible en el nivel básico.</p>
+    <button type="button" class="demo-silencio self-start text-left text-xs leading-[18px] font-semibold text-aqua hover:underline">▶ Demo: ¿qué pasa si la radio queda en silencio?</button>
+  </section>
+</aside>

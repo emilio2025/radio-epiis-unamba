@@ -1,0 +1,28 @@
+---
+// Act. 24 · 500: fallo del servidor o de la aplicación. Sin mensajes técnicos crudos; con reintento y regreso seguro.
+import App from '../layouts/App.astro';
+import Recuperacion from '../components/Recuperacion.astro';
+---
+<App title="Algo falló" active="">
+  <Recuperacion codigo="ERROR 500 · FALLA DEL SISTEMA" tono="coral" icono="🛠"
+    titulo="Algo falló de nuestro lado, no del tuyo"
+    texto="El servidor no pudo completar lo que pediste. Tus datos no se borraron. Puedes reintentar en unos segundos o seguir trabajando en otra sección.">
+    <div class="mt-4 flex flex-wrap gap-2.5">
+      <button type="button" id="reintentar-500" class="btn-primary" data-cargando="Reintentando…">↻ Reintentar</button>
+      <a href="/" class="btn-ghost">Volver a la Cabina</a>
+    </div>
+    <p class="mt-3 text-xs leading-4 text-muted">Si se repite, avisa a soporte con este código: <code id="codigo-500" class="font-mono text-hi" data-no-traducir></code></p>
+  </Recuperacion>
+</App>
+<script>
+  import { conCarga } from '../scripts/comun';
+  const cod = `RSA-${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')}`;
+  document.getElementById('codigo-500')!.textContent = cod;
+  // Reintenta la página donde ocurrió el fallo (se guarda al fallar) o, si no hay, recarga esta
+  const b = document.getElementById('reintentar-500') as HTMLButtonElement;
+  b.addEventListener('click', () => conCarga(b, 900, () => {
+    let destino = '/';
+    try { destino = sessionStorage.getItem('ruta-fallida') ?? '/'; } catch {}
+    location.href = destino;
+  }));
+</script>

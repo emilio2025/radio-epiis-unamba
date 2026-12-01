@@ -1,0 +1,85 @@
+// La emisora en el navegador: sincroniza «lo que suena» con el servidor (AutoDJ) y reproduce el audio real.
+//  · El servidor dice qué canción suena y cuándo empezó; cada pantalla calcula el segundo exacto con el reloj del servidor.
+//  · Se vuelve a consultar al terminar cada canción y cada 20 s (por si el operador saltó desde otro equipo).
+//  · Sin red, se sigue avanzando con «lo que viene» que ya se conocía, así la interfaz no se congela.
+import { api } from './api';
+
+export type Pista = { id: number; titulo: string; artista: string; genero: string; tono: string; audio: string; duracion: number; lista?: string | null; inicio?: number };
+export type Ahora = {
+  servidor: number; actual: Pista & { inicio: number; transcurrido: number }; siguientes: (Pista & { origen?: string })[];
+  programa: { nombre: string; conductor: string | null; hora_ini: string; hora_fin: string; tipo: string } | null;
+  proximo: { nombre: string; conductor: string | null; hora_ini: string; hora_fin: string } | null;
+  oyentes: number; en_silencio: boolean;
+};
+
+let estado: Ahora | null = null;
+let desfase = 0; // reloj del servidor − reloj local
+const oyentes: ((a: Ahora, cambio: boolean) => void)[] = [];
+export const alCambiar = (fn: (a: Ahora, cambio: boolean) => void) => { oyentes.push(fn); if (estado) fn(estado, false); };
+export const actual = () => estado;
+export const segundo = () => (estado ? Math.max(0, (Date.now() + desfase - estado.actual.inicio) / 1000) : 0);
+
+function aplicar(a: Ahora) {
+  const cambio = !!estado && estado.actual.id !== a.actual.id;
+  desfase = a.servidor - Date.now();
+  estado = a;
+  oyentes.forEach((fn) => fn(a, cambio));
+  if (reproduciendo) cargarAudio();
+}
+
+export async function sincronizar() {
+  try { aplicar(await api<Ahora>('/api/ahora')); }
+  catch {
+    // Sin servidor: se avanza localmente con la cola conocida
+    if (estado && segundo() >= estado.actual.duracion && estado.siguientes.length) {
+      const [sig, ...resto] = estado.siguientes;
+      aplicar({ ...estado, servidor: Date.now() + desfase, actual: { ...sig, inicio: estado.actual.inicio + estado.actual.duracion * 1000, transcurrido: 0 }, siguientes: resto });
+    }
+  }
+}
+
+/** El operador pasa a la siguiente canción (el servidor la registra en el registro de emisión). */
+export async function saltar() {
+  const a = await api<Ahora>('/api/autodj/saltar', { metodo: 'POST' });
+  aplicar(a);
+  return a.actual;
+}
+export async function adelantar(cancionId: number) {
+  aplicar(await api<Ahora>('/api/autodj/cola', { metodo: 'POST', datos: { cancion_id: cancionId } }));
+}
+
+/* ---------- Audio real (monitor de la cabina y reproductor de oyentes) ---------- */
+let audio: HTMLAudioElement | null = null, reproduciendo = false, cargado = 0;
+function cargarAudio() {
+  if (!estado) return;
+  audio ??= Object.assign(new Audio(), { preload: 'auto' });
+  if (cargado !== estado.actual.id || audio.src.indexOf(estado.actual.audio) < 0) {
+    cargado = estado.actual.id;
+    audio.src = `/audio/${estado.actual.audio}`;
+  }
+  const ir = () => { if (!audio) return; const s = segundo(); if (Math.abs(audio.currentTime - s) > 1.5) audio.currentTime = Math.min(s, Math.max(0, (audio.duration || 999) - 0.3)); };
+  if (audio.readyState >= 1) ir(); else audio.addEventListener('loadedmetadata', ir, { once: true });
+  audio.play().catch(() => {});
+}
+export function escuchar(on: boolean) {
+  reproduciendo = on;
+  if (on) cargarAudio();
+  else audio?.pause();
+  document.dispatchEvent(new CustomEvent('escuchando', { detail: on }));
+}
+export const escuchando = () => reproduciendo;
+export const volumen = (v: number) => { audio ??= new Audio(); audio.volume = Math.min(1, Math.max(0, v)); };
+
+/* ---------- Reloj ---------- */
+let iniciado = false;
+export function iniciarEmisora() {
+  if (iniciado) return; iniciado = true;
+  sincronizar();
+  setInterval(() => {
+    if (!estado) return;
+    if (segundo() >= estado.actual.duracion) sincronizar();
+    else oyentes.forEach((fn) => fn(estado!, false));
+  }, 1000);
+  setInterval(() => { if (!document.hidden) sincronizar(); }, 20000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizar(); });
+}

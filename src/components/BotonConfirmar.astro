@@ -1,0 +1,117 @@
+---
+// Actividad Práctica 13 · Componente multimodal con redundancia sensorial.
+// Botón de confirmación que avisa del éxito por tres canales a la vez:
+//   visual   → hundimiento al pulsar, onda desde el dedo, icono que se convierte en ✓, color y texto nuevos
+//   auditivo → earcon de éxito (dos notas que suben, 0,30 s), respeta el botón 🔊 de la barra (WCAG 1.4.2)
+//   táctil   → toque de 12 ms al pulsar y pulso de 40 ms al confirmar (navigator.vibrate)
+// Accesibilidad (WCAG 4.1.2): es un <button> nativo; su nombre es el texto visible, el estado
+// "ocupado" se expone con aria-busy y el resultado se anuncia en una región role="status".
+interface Props {
+  id: string;
+  texto: string;        // acción, ej. "Enviar pauta"
+  textoOk: string;      // resultado, ej. "Pauta enviada"
+  ayuda: string;        // descripción accesible (aria-describedby)
+  demora?: number;      // ms que tarda la acción simulada
+}
+const { id, texto, textoOk, ayuda, demora = 700 } = Astro.props;
+---
+<div class="bc" data-boton-confirmar data-texto={texto} data-ok={textoOk} data-demora={demora}>
+  <button id={id} type="button" class="bc-boton" aria-describedby={`${id}-ayuda`} data-estado="listo">
+    <span class="bc-onda" aria-hidden="true"></span>
+    <svg class="bc-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path class="bc-enviar" d="M4 12 20 4l-6 16-3-7-7-1Z" />
+      <path class="bc-check" d="m5 12.5 4.5 4.5L19 7.5" />
+    </svg>
+    <span class="bc-texto">{texto}</span>
+  </button>
+  <p id={`${id}-ayuda`} class="bc-ayuda">{ayuda}</p>
+  <p class="sr-only" role="status" aria-live="polite" data-anuncio></p>
+</div>
+
+<style>
+  .bc { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .bc-boton {
+    position: relative; overflow: hidden; isolation: isolate;
+    display: inline-flex; align-items: center; gap: 10px; min-height: 48px; min-width: 200px; padding: 12px 22px;
+    border-radius: 14px; font-family: var(--font-display); font-size: 15px; font-weight: 700; line-height: 20px; white-space: nowrap;
+    color: var(--color-ink); background: var(--color-mint);
+    box-shadow: 0 4px 0 rgb(4 20 14 / .55);
+    transition: transform .08s ease, box-shadow .08s ease, background .25s ease, color .25s ease;
+  }
+  /* Sensación física: el botón baja 3 px y pierde la sombra, como una tecla de consola */
+  .bc-boton:active:not([aria-busy="true"]), .bc-boton.presionado { transform: translateY(3px) scale(.985); box-shadow: 0 1px 0 rgb(4 20 14 / .55), inset 0 2px 6px rgb(0 0 0 / .25); }
+  .bc-boton:focus-visible { outline: 3px solid var(--color-hi); outline-offset: 3px; }
+  .bc-boton[data-estado="enviando"] { cursor: progress; filter: saturate(.7); }
+  .bc-boton[data-estado="ok"] { background: var(--color-mint); box-shadow: 0 4px 0 rgb(4 20 14 / .55); }
+
+  /* Onda que sale desde el punto de contacto */
+  .bc-onda { position: absolute; z-index: -1; left: var(--x, 50%); top: var(--y, 50%); width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: rgb(255 255 255 / .55); opacity: 0; pointer-events: none; }
+  .bc-boton.onda .bc-onda { animation: bc-onda .55s ease-out; }
+  @keyframes bc-onda { from { opacity: .7; transform: scale(1); } to { opacity: 0; transform: scale(28); } }
+
+  /* El icono de enviar se transforma en ✓ (el trazo se dibuja) */
+  .bc-ico { flex: none; }
+  .bc-check { stroke-dasharray: 22; stroke-dashoffset: 22; }
+  .bc-boton[data-estado="enviando"] .bc-enviar { animation: bc-latido .7s ease-in-out infinite; }
+  .bc-boton[data-estado="ok"] .bc-enviar { opacity: 0; }
+  .bc-boton[data-estado="ok"] .bc-check { animation: bc-trazo .3s ease-out forwards; }
+  @keyframes bc-latido { 50% { transform: translateX(2px); opacity: .6; } }
+  @keyframes bc-trazo { to { stroke-dashoffset: 0; } }
+
+  .bc-ayuda { max-width: 46ch; font-size: 12px; line-height: 17px; color: var(--color-muted); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bc-boton, .bc-boton:active, .bc-boton.presionado { transition: none; transform: none; }
+    .bc-boton.onda .bc-onda, .bc-boton[data-estado="enviando"] .bc-enviar { animation: none; }
+    .bc-boton[data-estado="ok"] .bc-check { animation: none; stroke-dashoffset: 0; }
+  }
+</style>
+
+<script>
+  import { emitir, vibrar } from '../scripts/firmas';
+  import { sonar } from '../scripts/sonidos';
+
+  document.querySelectorAll<HTMLElement>('[data-boton-confirmar]').forEach((caja) => {
+    const b = caja.querySelector<HTMLButtonElement>('.bc-boton')!;
+    const txt = caja.querySelector<HTMLElement>('.bc-texto')!;
+    const anuncio = caja.querySelector<HTMLElement>('[data-anuncio]')!;
+    const { texto = '', ok = '', demora = '700' } = caja.dataset;
+    let timer = 0;
+
+    // Contacto: hundimiento + onda + clic sonoro y táctil muy breve (respuesta física inmediata)
+    const tocar = (x?: number, y?: number) => {
+      if (b.getAttribute('aria-busy') === 'true') return;
+      const r = b.getBoundingClientRect(), k = r.width && b.offsetWidth ? r.width / b.offsetWidth : 1; // zoom en monitores anchos
+      b.style.setProperty('--x', `${x === undefined ? b.offsetWidth / 2 : (x - r.left) / k}px`);
+      b.style.setProperty('--y', `${y === undefined ? b.offsetHeight / 2 : (y - r.top) / k}px`);
+      b.classList.remove('onda'); void b.offsetWidth; b.classList.add('onda');
+      sonar('toque');
+      vibrar(12);
+    };
+    b.addEventListener('pointerdown', (e) => tocar(e.clientX, e.clientY));
+    b.addEventListener('keydown', (e) => {
+      if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { b.classList.add('presionado'); tocar(); }
+    });
+    b.addEventListener('keyup', () => b.classList.remove('presionado'));
+
+    b.addEventListener('click', () => {
+      if (b.getAttribute('aria-busy') === 'true') return;
+      clearTimeout(timer);
+      b.dataset.estado = 'enviando';
+      b.setAttribute('aria-busy', 'true');
+      txt.textContent = 'Enviando…';
+      anuncio.textContent = '';
+      // La acción termina: los tres canales cambian en el mismo cuadro
+      timer = window.setTimeout(() => {
+        emitir('exito', () => {
+          b.dataset.estado = 'ok';
+          b.removeAttribute('aria-busy');
+          txt.textContent = ok;
+          anuncio.textContent = `${ok}. Confirmado.`;
+          b.dispatchEvent(new CustomEvent('confirmado', { bubbles: true }));
+        });
+        timer = window.setTimeout(() => { b.dataset.estado = 'listo'; txt.textContent = texto; }, 2600);
+      }, Number(demora));
+    });
+  });
+</script>

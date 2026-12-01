@@ -1,0 +1,8 @@
+---
+// Nota que explica qué queda fuera del nivel actual y cómo llegar a ello.
+interface Props { nivel?: string }
+const { nivel = 'intermedio' } = Astro.props;
+---
+<p class="rounded-xl border border-aqua/45 bg-aqua/[.06] px-3.5 py-3 text-xs leading-[18px] text-aqua">
+  <slot /> <button type="button" data-ir-nivel={nivel} class="font-bold underline underline-offset-2 hover:text-hi">Cambiar ahora</button>
+</p>

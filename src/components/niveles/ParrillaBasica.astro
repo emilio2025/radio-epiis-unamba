@@ -1,0 +1,48 @@
+---
+// Parrilla del nivel básico: programación de hoy (MySQL) en solo lectura y el paso al siguiente programa.
+import Nota from './Nota.astro';
+import { sql } from '../../lib/db';
+import { semana } from '../../lib/semana';
+const S = semana();
+const m = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+const filas = await sql<{ ini: string; fin: string; programa: string; conductor: string | null; lista: string | null }>(
+  `SELECT TIME_FORMAT(h.hora_ini, '%H:%i') AS ini, TIME_FORMAT(h.hora_fin, '%H:%i') AS fin, p.nombre AS programa, c.nombre AS conductor, l.nombre AS lista
+     FROM horarios h JOIN programas p ON p.id = h.programa_id LEFT JOIN conductores c ON c.id = h.conductor_id LEFT JOIN listas l ON l.id = p.lista_id
+    WHERE h.dia = ? ORDER BY h.hora_ini`, [S.hoy]);
+const hoy = filas.map((f) => {
+  const ahora = m(f.ini) <= S.minutoHoy && S.minutoHoy < m(f.fin), pasado = m(f.fin) <= S.minutoHoy, falta = m(f.ini) - S.minutoHoy;
+  return { h: `${f.ini} – ${f.fin}`, p: f.programa, c: f.conductor ?? (f.lista ? 'AutoDJ' : 'Sin conductor · sonará AutoDJ'), pasado, ahora,
+    tono: ahora ? 'coral' : !f.conductor && !f.lista ? 'faint' : falta > 0 && falta <= 60 ? 'amber' : 'mint',
+    pill: ahora ? 'AHORA' : falta > 0 && falta <= 60 ? `EN ${falta} MIN` : '' };
+});
+const sig = filas.find((f) => m(f.ini) > S.minutoHoy);
+const seg = sig ? (m(sig.ini) - S.minutoHoy) * 60 : 0;
+---
+<div class="flex min-w-0 flex-col gap-4" data-niveles="basico">
+  <section class="card pb-4">
+    <p class="label">Programación de hoy</p>
+    <h1 class="mt-1.5 font-display text-2xl leading-[30px] font-semibold text-hi">{S.hoyLargo}</h1>
+    <p class="mt-1.5 text-[12.5px] leading-[17px] text-muted">Solo lectura · lo que viene en la radio hoy</p>
+  </section>
+  <section class="card flex flex-col gap-1">
+    {hoy.length ? hoy.map((f) => (
+      <div class:list={[`c-${f.tono} b-fila row flex items-center gap-4 px-3.5 py-3`, f.ahora && 'row-on', f.pasado && 'opacity-50']}>
+        <i class="h-3 w-3 flex-none rounded-full bg-(--c)"></i>
+        <span class="w-[124px] flex-none font-mono whitespace-nowrap text-sm leading-5 text-hi tabular-nums">{f.h}</span>
+        <div class="min-w-0 flex-1"><p class="truncate font-display text-[17px] leading-[22px] font-semibold text-hi" data-no-traducir>{f.p}</p><p class="mt-0.5 truncate text-xs leading-4 text-muted">{f.c}</p></div>
+        {f.pill && <span class={`pill c-${f.tono} !text-[11.5px] tracking-[.06em]`}>{f.pill}</span>}
+      </div>
+    )) : <p class="px-3.5 py-4 text-sm text-muted">Hoy no hay programas en la parrilla: suena el AutoDJ todo el día.</p>}
+  </section>
+</div>
+
+<aside class="flex min-w-0 flex-col gap-4" data-niveles="basico">
+  <section class="glass flex flex-col gap-2 border-amber/50 px-5 py-[18px]">
+    <p class="label !text-amber">Lo que viene</p>
+    <b id="b-viene" class="font-display text-xl leading-[26px] font-semibold text-hi" data-no-traducir>{sig ? sig.programa : 'Nada más por hoy'}</b>
+    <b class="cuenta font-mono text-[46px] leading-[58px] font-bold text-hi tabular-nums" data-seg={seg}>{sig ? `${String(Math.floor(seg / 60)).padStart(2, '0')}:00` : '—'}</b>
+    <p id="b-viene-nota" class="text-xs leading-4 text-muted">{sig ? `para dar paso · ${sig.conductor ? `con ${sig.conductor}` : 'con AutoDJ'}` : 'el AutoDJ sigue hasta mañana'}</p>
+    <button id="b-paso" type="button" class="btn-primary mt-2 h-12 py-0 text-[15px]" disabled={!sig} data-programa={sig?.programa} data-conductor={sig?.conductor ?? 'AutoDJ'} data-ini={sig?.ini} data-fin={sig?.fin}>▶&nbsp; {sig ? `Dar paso a ${sig.programa}` : 'Sin cambios pendientes'}</button>
+  </section>
+  <Nota>Para crear o editar programas cambia al nivel Intermedio.</Nota>
+</aside>

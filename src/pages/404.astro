@@ -1,0 +1,33 @@
+---
+// Act. 24 · 404: ruta no encontrada. Sugiere el módulo más parecido a lo que se escribió.
+import App from '../layouts/App.astro';
+import Recuperacion from '../components/Recuperacion.astro';
+---
+<App title="Página no encontrada" active="">
+  <Recuperacion codigo="ERROR 404 · PÁGINA NO ENCONTRADA" tono="amber" icono="🧭"
+    titulo="Esta página no existe en Radio Sol Andino"
+    texto="Puede que el enlace esté mal escrito o que la página se haya movido. No perdiste nada: elige a dónde quieres ir.">
+    <p class="mt-3 text-[13px] leading-[18px] text-muted">Buscaste: <code id="ruta-404" class="font-mono text-hi" data-no-traducir></code></p>
+    <div class="mt-4 flex flex-wrap gap-2.5">
+      <a id="sugerido" href="/" class="btn-primary">Ir a la Cabina</a>
+      <button type="button" id="volver-404" class="btn-ghost">← Volver a la página anterior</button>
+    </div>
+  </Recuperacion>
+</App>
+<script>
+  const ruta = location.pathname;
+  document.getElementById('ruta-404')!.textContent = ruta;
+  // Sugerencia: el módulo cuyo nombre se parece más a lo escrito (distancia de edición)
+  const MOD: [string, string][] = [['/', 'Cabina'], ['/musica', 'Música'], ['/parrilla', 'Parrilla'], ['/sonido', 'Sonido'], ['/oyentes', 'Oyentes'], ['/pedido', 'Pedidos'], ['/estados', 'Señales']];
+  const lev = (a: string, b: string) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
+  const limpio = ruta.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z/]/g, '').split('/').filter(Boolean)[0] ?? '';
+  const [mejor] = MOD.slice(1).map(([h, n]) => [h, n, lev(limpio, h.slice(1))] as const).sort((a, b) => a[2] - b[2]);
+  if (limpio && mejor && mejor[2] <= 3) {
+    const a = document.getElementById('sugerido') as HTMLAnchorElement;
+    a.href = mejor[0];
+    a.textContent = `¿Querías ir a ${mejor[1]}?`;
+  }
+  const v = document.getElementById('volver-404')!;
+  if (history.length < 2 || !document.referrer.startsWith(location.origin)) v.hidden = true;
+  v.addEventListener('click', () => history.back());
+</script>
