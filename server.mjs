@@ -6,8 +6,13 @@
 // El navegador solo habla con el 4321: las llamadas a /api/* se reenvían al backend (proxy inverso),
 // así no hay problemas de CORS ni de cookies entre puertos. El backend también se puede probar solo:
 //   http://localhost:3001/api/salud
+//
+// Transmisión en vivo: WebSocket en /api/vivo (backend 3001). El locutor envía su voz (PCM 16 kHz)
+// y el backend la reenvía al instante a todos los oyentes; también avisa cuándo suena una pauta.
 import http from 'node:http';
+import net from 'node:net';
 import express from 'express';
+import { WebSocketServer } from 'ws';
 import compression from 'compression';
 import { handler as astro } from './dist/server/entry.mjs';
 
@@ -31,6 +36,52 @@ api.use(compression());
 api.use((req, res, next) => (req.path.startsWith('/api/') ? astro(req, res, next) : next()));
 api.use((req, res) => res.status(404).json({ error: 'Este puerto es el backend: solo atiende /api/*' }));
 
+// ── Backend: transmisión en vivo por WebSocket (/api/vivo) ───────────────────
+const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 });
+const vivo = { mic: false, quien: null, locutor: null, pauta: null };
+function difundir(dato, excepto) {
+  const binario = Buffer.isBuffer(dato) || dato instanceof ArrayBuffer;
+  const carga = binario ? dato : JSON.stringify(dato);
+  for (const c of wss.clients) if (c !== excepto && c.readyState === 1) c.send(carga, { binary: binario });
+}
+// Las rutas de la API (p. ej. lanzar una pauta) avisan a los oyentes por aquí
+globalThis.__radioVivo = {
+  difundir,
+  pauta(p) { vivo.pauta = p; difundir({ t: 'pauta', ...p }); },
+  oyentesConectados: () => wss.clients.size,
+};
+async function usuarioDe(cookie) {
+  if (!cookie) return null;
+  try {
+    const r = await fetch(`http://127.0.0.1:${API_PORT}/api/auth/yo`, { headers: { cookie } });
+    return r.ok ? (await r.json()).usuario : null;
+  } catch { return null; }
+}
+async function alConectarVivo(req, socket, head) {
+  if (!req.url.startsWith('/api/vivo')) return socket.destroy();
+  const usuario = await usuarioDe(req.headers.cookie);   // con sesión = puede hablar al aire; sin sesión = oyente
+  wss.handleUpgrade(req, socket, head, (ws) => {
+    ws.usuario = usuario; ws.vivo = true;
+    ws.on('pong', () => (ws.vivo = true));
+    const p = vivo.pauta && Date.now() - vivo.pauta.inicio < vivo.pauta.dur * 1000 ? vivo.pauta : null;
+    ws.send(JSON.stringify({ t: 'estado', mic: vivo.mic, quien: vivo.quien, pauta: p }));
+    ws.on('message', (dato, binario) => {
+      if (!ws.usuario) return;                               // los oyentes no transmiten
+      if (binario) { if (vivo.mic && vivo.locutor === ws) difundir(dato, ws); return; }
+      let m; try { m = JSON.parse(dato.toString()); } catch { return; }
+      if (m.t === 'mic') {
+        vivo.mic = !!m.on; vivo.locutor = m.on ? ws : null; vivo.quien = m.on ? ws.usuario.nombre : null;
+        difundir({ t: 'mic', on: vivo.mic, quien: vivo.quien });
+      }
+    });
+    ws.on('close', () => {
+      if (vivo.locutor === ws) { vivo.mic = false; vivo.locutor = null; vivo.quien = null; difundir({ t: 'mic', on: false, quien: null }); }
+    });
+  });
+}
+// Latido: mantiene viva la conexión a través de proxies (Railway) y limpia las caídas
+setInterval(() => { for (const c of wss.clients) { if (!c.vivo) { c.terminate(); continue; } c.vivo = false; c.ping(); } }, 25000).unref();
+
 // ── Frontend: páginas y PWA (puerto 4321) ────────────────────────────────────
 const web = express();
 web.disable('x-powered-by');
@@ -51,8 +102,22 @@ web.use(express.static('dist/client', {
 }));
 web.use(astro);
 
-api.listen(API_PORT, HOST, () => {
-  web.listen(PORT, HOST, async () => {
+// WebSocket del 4321 → túnel al backend 3001 (el navegador solo conoce el 4321 / la URL pública)
+function tunelVivo(req, socket, head) {
+  if (!req.url.startsWith('/api/vivo')) return socket.destroy();
+  const back = net.connect(API_PORT, '127.0.0.1', () => {
+    let cab = `${req.method} ${req.url} HTTP/${req.httpVersion}\r\n`;
+    for (let i = 0; i < req.rawHeaders.length; i += 2) cab += `${req.rawHeaders[i]}: ${req.rawHeaders[i + 1]}\r\n`;
+    back.write(cab + '\r\n');
+    if (head?.length) back.write(head);
+    socket.pipe(back).pipe(socket);
+  });
+  back.on('error', () => socket.destroy());
+  socket.on('error', () => back.destroy());
+}
+
+const servidorApi = api.listen(API_PORT, HOST, () => {
+  const servidorWeb = web.listen(PORT, HOST, async () => {
     const url = `http://localhost:${PORT}`;
     console.log(`\n  Radio Sol Andino (G1)`);
     console.log(`  · Frontend (Astro):   ${url}`);
@@ -61,4 +126,6 @@ api.listen(API_PORT, HOST, () => {
     // iniciar.bat pide abrir el navegador recién cuando el servidor ya responde
     if (process.env.ABRIR_NAVEGADOR) (await import('node:child_process')).exec(process.platform === 'win32' ? `start "" ${url}` : `xdg-open ${url}`);
   }).on('error', fallo(PORT));
+  servidorWeb.on('upgrade', tunelVivo);
 }).on('error', fallo(API_PORT));
+servidorApi.on('upgrade', alConectarVivo);

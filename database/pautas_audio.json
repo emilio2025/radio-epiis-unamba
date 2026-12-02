@@ -1,0 +1,74 @@
+{
+ "1": {
+  "audio": "pautas/p01.mp3",
+  "dur": 21
+ },
+ "2": {
+  "audio": "pautas/p02.mp3",
+  "dur": 17
+ },
+ "3": {
+  "audio": "pautas/p03.mp3",
+  "dur": 8
+ },
+ "4": {
+  "audio": "pautas/p04.mp3",
+  "dur": 24
+ },
+ "5": {
+  "audio": "pautas/p05.mp3",
+  "dur": 19
+ },
+ "6": {
+  "audio": "HORA",
+  "dur": 7
+ },
+ "7": {
+  "audio": "pautas/p07.mp3",
+  "dur": 17
+ },
+ "8": {
+  "audio": "pautas/p08.mp3",
+  "dur": 14
+ },
+ "9": {
+  "audio": "pautas/p09.mp3",
+  "dur": 20
+ },
+ "10": {
+  "audio": "pautas/p10.mp3",
+  "dur": 19
+ },
+ "11": {
+  "audio": "pautas/p11.mp3",
+  "dur": 19
+ },
+ "12": {
+  "audio": "pautas/p12.mp3",
+  "dur": 16
+ },
+ "13": {
+  "audio": "pautas/p13.mp3",
+  "dur": 19
+ },
+ "14": {
+  "audio": "pautas/p14.mp3",
+  "dur": 17
+ },
+ "15": {
+  "audio": "pautas/p15.mp3",
+  "dur": 17
+ },
+ "16": {
+  "audio": "pautas/p16.mp3",
+  "dur": 16
+ },
+ "17": {
+  "audio": "pautas/p17.mp3",
+  "dur": 16
+ },
+ "18": {
+  "audio": "pautas/p18.mp3",
+  "dur": 17
+ }
+}

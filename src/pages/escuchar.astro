@@ -45,6 +45,7 @@ const prog = await programaEn(Date.now()).catch(() => null);
           <span class="pill c-coral">EN VIVO</span>
           <span class="text-xs text-muted"><b class="font-mono text-hi" data-np="oyentes">—</b> escuchando en la web</span>
         </div>
+        <p id="vivo-aviso" class="region flex items-center gap-2 px-4 py-2.5 text-[13.5px] leading-5 font-semibold text-coral" role="status" aria-live="polite" hidden></p>
         <div class="flex items-center gap-5 max-sm:flex-col max-sm:items-start">
           <button id="play" type="button" class="grid h-[88px] w-[88px] flex-none place-items-center rounded-full bg-mint text-[34px] text-ink shadow-[0_10px_30px_-8px] shadow-mint/60 transition hover:scale-[1.04] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-mint"
             aria-pressed="false" aria-label="Escuchar la radio en vivo"><span aria-hidden="true" id="play-ico">▶</span></button>
@@ -114,6 +115,16 @@ const prog = await programaEn(Date.now()).catch(() => null);
         if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: p.titulo, artist: p.artista, album: 'Radio Sol Andino 98.7 FM', artwork: [{ src: '/iconos/icono-512.png', sizes: '512x512', type: 'image/png' }] });
       });
       iniciarEmisora();
+
+      // En vivo: quién está hablando al aire y qué pauta suena (lo avisa el backend por WebSocket)
+      let enVivo: { mic?: boolean; quien?: string | null; pauta?: string | null } = {};
+      document.addEventListener('vivo', (e) => {
+        enVivo = { ...enVivo, ...(e as CustomEvent).detail };
+        const av = $('#vivo-aviso');
+        const txt = enVivo.mic ? `🎙 En vivo: ${enVivo.quien ?? 'el locutor'} está hablando al aire${escuchando() ? '' : ' · toca ▶ para escucharlo'}`
+          : enVivo.pauta ? `📢 Pauta al aire: ${enVivo.pauta}` : '';
+        av.textContent = txt; av.hidden = !txt;
+      });
 
       // Reproducir y avisar al servidor que hay un oyente (latido cada 30 s)
       const play = $<HTMLButtonElement>('#play');

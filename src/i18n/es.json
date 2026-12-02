@@ -1033,6 +1033,15 @@
       "muy bajo": "muy bajo",
       "muy fuerte": "muy fuerte",
       "riesgo de saturar": "riesgo de saturar"
+    },
+    "vivo": {
+      "Micrófono cerrado": "Micrófono cerrado",
+      "Nivel correcto": "Nivel correcto",
+      "Habla más cerca": "Habla más cerca",
+      "Muy fuerte · aléjate": "Muy fuerte · aléjate",
+      "No se pudo abrir el micrófono": "No se pudo abrir el micrófono",
+      "Micrófono cerrado ": "Micrófono cerrado ",
+      "Los oyentes te escuchan en vivo; la música bajó automáticamente": "Los oyentes te escuchan en vivo; la música bajó automáticamente"
     }
   },
   "patrones": []

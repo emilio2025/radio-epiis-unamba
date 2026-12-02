@@ -113,6 +113,7 @@ CREATE TABLE pautas (
   nombre        VARCHAR(80) NOT NULL,
   tipo          ENUM('CUÑA','JINGLE','AVISO','AUTO') NOT NULL,
   duracion_s    TINYINT UNSIGNED NOT NULL,
+  audio         VARCHAR(120) NULL,                        -- archivo en public/audio/ ('HORA' = hora exacta armada al momento)
   tarifa        DECIMAL(7,2) NOT NULL DEFAULT 0,          -- soles por emisión
   vigente_hasta DATE NULL,
   CONSTRAINT fk_pau_anu FOREIGN KEY (anunciante_id) REFERENCES anunciantes(id) ON DELETE SET NULL

@@ -156,10 +156,10 @@ const nombreProg = prog?.nombre ?? 'AutoDJ';
       <div class="flex items-center justify-between"><p class="label">Micrófono</p><span class="mic-pill pill c-faint">Cerrado</span></div>
       <button type="button" data-mic="grande" class="btn-danger h-[54px] rounded-[14px] text-sm" aria-pressed="false">🎙&nbsp; Hablar al aire</button>
       <p class="label !text-muted">Nivel de voz (L / R)</p>
-      <div class="flex flex-col gap-3.5" aria-hidden="true"><span class="vu" data-n="36"></span><span class="vu" data-n="36"></span></div>
+      <div class="flex flex-col gap-3.5" aria-hidden="true"><span class="vu vu-voz" data-n="36"></span><span class="vu vu-voz" data-n="36"></span></div>
       <div class="flex items-center justify-between">
-        <b class="font-mono text-[13px] leading-[17px] font-bold text-hi">−12 dB</b>
-        <span class="pill c-mint">Nivel correcto</span>
+        <b id="voz-db" class="font-mono text-[13px] leading-[17px] font-bold text-hi">— dB</b>
+        <span id="voz-estado" class="pill c-faint">Micrófono cerrado</span>
       </div>
     </section>
 

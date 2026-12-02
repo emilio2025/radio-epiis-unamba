@@ -1033,9 +1033,34 @@
       "muy bajo": "ancha uchuy",
       "muy fuerte": "ancha kallpasapa",
       "riesgo de saturar": "saturanapaq peligro"
+    },
+    "vivo": {
+      "Micrófono cerrado": "Rimana wichqasqa",
+      "Nivel correcto": "Allin kunkan",
+      "Habla más cerca": "Aswan qayllamanta rimay",
+      "Muy fuerte · aléjate": "Ancha sinchi · karunchakuy",
+      "No se pudo abrir el micrófono": "Manam rimanata kichayta atikurqanchu",
+      "Micrófono cerrado ": "Rimana wichqasqa",
+      "Los oyentes te escuchan en vivo; la música bajó automáticamente": "Uyariqkuna kunanpacha uyarisunki; takiyqa kikinmanta urayparqan"
     }
   },
   "patrones": [
+    [
+      "^🎙 En vivo: (.+) está hablando al aire · toca ▶ para escucharlo$",
+      "🎙 Kunanpacha: $1 rimachkan · ▶ ñitiy uyarinaykipaq"
+    ],
+    [
+      "^🎙 En vivo: (.+) está hablando al aire$",
+      "🎙 Kunanpacha: $1 rimachkan"
+    ],
+    [
+      "^📢 Pauta al aire: (.+)$",
+      "📢 Willakuy rimachkan: $1"
+    ],
+    [
+      "^(-?\\d+) dB$",
+      "$1 dB"
+    ],
     [
       "^(\\d+) cambios? por enviar\\.$",
       "$1 tikray apachinapaq."

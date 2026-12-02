@@ -3,6 +3,7 @@
 //  · Se vuelve a consultar al terminar cada canción y cada 20 s (por si el operador saltó desde otro equipo).
 //  · Sin red, se sigue avanzando con «lo que viene» que ya se conocía, así la interfaz no se congela.
 import { api } from './api';
+import { iniciarVivo } from './vivo';
 
 export type Pista = { id: number; titulo: string; artista: string; genero: string; tono: string; audio: string; duracion: number; lista?: string | null; inicio?: number };
 export type Ahora = {
@@ -53,6 +54,7 @@ let audio: HTMLAudioElement | null = null, reproduciendo = false, cargado = 0;
 function cargarAudio() {
   if (!estado) return;
   audio ??= Object.assign(new Audio(), { preload: 'auto' });
+  aplicarVol();
   if (cargado !== estado.actual.id || audio.src.indexOf(estado.actual.audio) < 0) {
     cargado = estado.actual.id;
     audio.src = `/audio/${estado.actual.audio}`;
@@ -68,13 +70,18 @@ export function escuchar(on: boolean) {
   document.dispatchEvent(new CustomEvent('escuchando', { detail: on }));
 }
 export const escuchando = () => reproduciendo;
-export const volumen = (v: number) => { audio ??= new Audio(); audio.volume = Math.min(1, Math.max(0, v)); };
+// Volumen = el que elige el oyente × la atenuación de la consola (baja con el micrófono o una pauta)
+let volBase = 1, atenuacion = 1;
+const aplicarVol = () => { if (audio) audio.volume = Math.min(1, Math.max(0, volBase * atenuacion)); };
+export const volumen = (v: number) => { audio ??= new Audio(); volBase = v; aplicarVol(); };
+export const atenuar = (f: number) => { atenuacion = f; aplicarVol(); };
 
 /* ---------- Reloj ---------- */
 let iniciado = false;
 export function iniciarEmisora() {
   if (iniciado) return; iniciado = true;
   sincronizar();
+  iniciarVivo();
   setInterval(() => {
     if (!estado) return;
     if (segundo() >= estado.actual.duracion) sincronizar();

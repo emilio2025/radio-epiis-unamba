@@ -137,7 +137,12 @@ const PAUTAS = [
   [4, 'Farmacia Salud+', 'CUÑA', 30, 70], [null, 'Hora exacta', 'AUTO', 10, 0],
   ...ANUNCIANTES.slice(4).map((a, i) => [i + 5, a, 'CUÑA', uno([20, 30, 30, 45]), uno([50, 60, 70, 80])]),
 ];
-insertar('pautas', ['id', 'anunciante_id', 'nombre', 'tipo', 'duracion_s', 'tarifa', 'vigente_hasta'], PAUTAS.map((p, i) => [i + 1, p[0], p[1], p[2], p[3], p[4], p[2] === 'CUÑA' ? '2027-03-31' : null]));
+// Audio de cada pauta (voces de ElevenLabs con música de fondo); la duración real sale de pautas_audio.json
+const AUDIO_PAUTAS = fs.existsSync(path.join(DIR, 'pautas_audio.json')) ? JSON.parse(fs.readFileSync(path.join(DIR, 'pautas_audio.json'), 'utf8')) : {};
+insertar('pautas', ['id', 'anunciante_id', 'nombre', 'tipo', 'duracion_s', 'audio', 'tarifa', 'vigente_hasta'], PAUTAS.map((p, i) => {
+  const a = AUDIO_PAUTAS[i + 1];
+  return [i + 1, p[0], p[1], p[2], a ? a.dur : p[3], a ? a.audio : null, p[4], p[2] === 'CUÑA' ? '2027-03-31' : null];
+}));
 
 /* ---------- Roles y usuarios de prueba ---------- */
 insertar('roles', ['id', 'nombre'], [[1, 'administrador'], [2, 'operador']]);

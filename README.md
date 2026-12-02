@@ -63,6 +63,8 @@ y el chequeo de salud `/api/salud`. En el servicio de la app hay que agregar la 
 - **Frontend**: Astro 6 (SSR) + Tailwind CSS 4 + Flowbite. Islas de script por página en `src/scripts/`.
 - **Backend / API REST**: endpoints en `src/pages/api/` (Node.js 24), servidos por `server.mjs` en el puerto 3001 (Express + gzip); el frontend en el 4321 los reenvía.
 - **Base de datos**: MySQL 8, base `g1_radio` (`database/schema.sql`, 21 tablas). Datos generados por `database/generar_seed.mjs`.
+- **En vivo (WebSocket `/api/vivo`, backend 3001)**: «Hablar al aire» abre el micrófono real, envía la voz (PCM 16 kHz, trozos de 100 ms) y el backend la reenvía al instante a todos los oyentes; la música baja mientras se habla. Solo un usuario con sesión puede transmitir.
+- **Pautas con audio**: 16 cuñas y avisos, el ID de la emisora y la hora exacta (armada con la hora real de Perú) con voces generadas en ElevenLabs y música de fondo (`public/audio/pautas`, `public/audio/hora`). Al lanzarlas desde la cabina suenan para todos los oyentes.
 - **AutoDJ**: `src/lib/radio.ts` decide qué suena y desde qué segundo, igual para todos; cada canción queda en `emisiones`.
 - **Audio**: 41 pistas propias en `public/audio/` (generadas con `database/generar_audios.py`, sin derechos de terceros).
 - **PWA**: `public/manifest.webmanifest` + `public/sw.js` (caché de páginas, API y audio) + cola sin red en IndexedDB (`src/scripts/api.ts`).

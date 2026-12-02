@@ -31,7 +31,8 @@
     "express": "^4.22.3",
     "flowbite": "^4.0.2",
     "mysql2": "^3.26.0",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "ws": "^8.18.3"
   },
   "overrides": {
     "vite": "^7.3.2"

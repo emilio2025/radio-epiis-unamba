@@ -30,9 +30,18 @@ await c.query("SET time_zone = '+00:00'");
 await c.query(`CREATE DATABASE IF NOT EXISTS \`${base}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
 await c.query(`USE \`${base}\``);
 
+// Actualiza una base ya instalada sin borrar sus datos (p. ej. la de Railway): audio de las pautas
+async function actualizar() {
+  const [col] = await c.query("SELECT COUNT(*) AS n FROM information_schema.columns WHERE table_schema = ? AND table_name = 'pautas' AND column_name = 'audio'", [base]);
+  if (!col[0].n) await c.query('ALTER TABLE pautas ADD COLUMN audio VARCHAR(120) NULL AFTER duracion_s');
+  const ruta = path.join(DIR, 'pautas_audio.json');
+  if (fs.existsSync(ruta)) for (const [id, a] of Object.entries(JSON.parse(fs.readFileSync(ruta, 'utf8'))))
+    await c.query('UPDATE pautas SET audio = ?, duracion_s = ? WHERE id = ?', [a.audio, a.dur, Number(id)]);
+}
+
 if (soloSiVacia) {
   const [t] = await c.query("SELECT COUNT(*) AS n FROM information_schema.tables WHERE table_schema = ? AND table_name = 'canciones'", [base]);
-  if (t[0].n) { console.log(`✓ La base «${base}» ya tiene datos: no se toca.`); await c.end(); process.exit(0); }
+  if (t[0].n) { await actualizar(); console.log(`✓ La base «${base}» ya tiene datos: no se borran (solo se actualizó el audio de las pautas).`); await c.end(); process.exit(0); }
 }
 
 // Datos frescos: el historial (emisiones, audiencia, pedidos) termina en la hora actual

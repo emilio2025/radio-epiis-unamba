@@ -5,7 +5,7 @@
 //  · Archivos con versión (/_astro, /iconos, fuentes): primero la caché.
 //  · Audio (/audio/*.mp3): se guarda completo la primera vez que suena y se sirve por rangos sin red.
 // Control de actualizaciones: la versión nueva espera hasta que la página pide «SALTAR_ESPERA».
-const VERSION = 'rsa-v2';
+const VERSION = 'rsa-v3';
 const ESTATICOS = `${VERSION}-estaticos`, PAGINAS = `${VERSION}-paginas`, API = `${VERSION}-api`, AUDIO = 'rsa-audio';
 const PRECARGA = ['/escuchar', '/login', '/sin-red', '/404', '/500', '/manifest.webmanifest', '/favicon.svg', '/iconos/icono-192.png', '/iconos/icono-512.png'];
 

@@ -1,5 +1,6 @@
 // Comportamiento compartido por todas las pantallas: reloj, nivel de interfaz,
 // avisos (toasts), ventanas modales, reproductor y micrófono.
+import { abrirMic, cerrarMic } from './vivo';
 import { Modal, initFlowbite } from 'flowbite';
 import { sonar, sonidoActivo, ponerSonido, ponerVolumen, volumenActual, type Sonido } from './sonidos';
 import { vibrar, vibracionActiva, vibracionDisponible, ponerVibracion, emitir } from './firmas';
@@ -128,16 +129,22 @@ export const estadoMic = () => mic;
 export async function alternarMic() {
   if (mic === 'abriendo') return;
   if (mic === 'abierto') {
+    cerrarMic();
     mic = 'cerrado';
     conSonido('micOff');
     toast('Micrófono cerrado', 'La música volvió a su volumen normal');
   } else {
     mic = 'abriendo';
     document.dispatchEvent(new CustomEvent('mic', { detail: mic }));
-    await espera(450);
-    mic = 'abierto';
-    conSonido('micOn');
-    toast('Micrófono abierto · estás hablando al aire', 'La música bajó al 20 % automáticamente', 'coral');
+    try {
+      await abrirMic();   // micrófono real: la voz sale en vivo a todos los oyentes (WebSocket, backend 3001)
+      mic = 'abierto';
+      conSonido('micOn');
+      toast('Micrófono abierto · estás hablando al aire', 'Los oyentes te escuchan en vivo; la música bajó automáticamente', 'coral');
+    } catch (e) {
+      mic = 'cerrado';
+      toast('No se pudo abrir el micrófono', (e as Error).message, 'coral');
+    }
   }
   document.dispatchEvent(new CustomEvent('mic', { detail: mic }));
 }
@@ -153,11 +160,24 @@ function vumetros() {
       v.append(s);
     }
   });
+  // Medidor de voz real: nivel RMS del micrófono (−50 dB = vacío, 0 dB = tope)
+  let voz = 0, vozDb = -90;
+  document.addEventListener('nivel-mic', (e) => {
+    const rms = (e as CustomEvent<number>).detail;
+    vozDb = Math.max(-60, rms > 0 ? 20 * Math.log10(rms) : -60);
+    voz = Math.min(1, Math.max(0, (vozDb + 50) / 50));
+    const db = $('#voz-db'), est = $('#voz-estado');
+    if (!db || !est) return;
+    db.textContent = mic === 'abierto' ? `${Math.round(vozDb)} dB` : '— dB';
+    const [t, c] = mic !== 'abierto' ? ['Micrófono cerrado', 'c-faint'] : vozDb > -6 ? ['Muy fuerte · aléjate', 'c-coral'] : vozDb > -32 ? ['Nivel correcto', 'c-mint'] : ['Habla más cerca', 'c-amber'];
+    est.textContent = t; est.className = `pill ${c}`;
+  });
   let base = 0.62;
   setInterval(() => {
     base += (0.6 + (mic === 'abierto' ? 0.12 : 0) - base) * 0.3;
     $$('.vu').forEach((v, k) => {
-      const nivel = Math.min(0.98, Math.max(0.2, base + (Math.random() - 0.5) * 0.22 - (k % 2) * 0.02));
+      const real = v.classList.contains('vu-voz');
+      const nivel = real ? (mic === 'abierto' ? Math.max(0, voz - (k % 2) * 0.02) : 0) : Math.min(0.98, Math.max(0.2, base + (Math.random() - 0.5) * 0.22 - (k % 2) * 0.02));
       const hasta = Math.round(nivel * v.children.length);
       [...v.children].forEach((s, i) => s.classList.toggle('lit', i < hasta));
     });
