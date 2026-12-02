@@ -125,7 +125,8 @@ for (let d = 0; d < 5; d++) {
   hor(d, '22:00', '23:59', 'Noche suave', null);
 }
 hor(5, '06:00', '10:00', 'Huaynos de oro', null); hor(5, '10:00', '13:00', 'Sábado en familia', 'Ana López');
-hor(5, '13:00', '15:00', 'Saludos y dedicatorias', 'Jhon Palomino'); hor(5, '15:00', '19:00', 'Tropical del sábado', null);
+// El sábado de 16:00 a 18:00 queda libre a propósito: es la tarea 2 de las pruebas con usuarios (Act. 26)
+hor(5, '13:00', '15:00', 'Saludos y dedicatorias', 'Jhon Palomino'); hor(5, '15:00', '16:00', 'Huaynos de oro', null); hor(5, '18:00', '21:00', 'Tropical del sábado', null);
 hor(6, '07:00', '09:00', 'Misa dominical', 'Enlace parroquial'); hor(6, '09:00', '13:00', 'Domingo andino', 'Rosa Huamán'); hor(6, '13:00', '19:00', 'Huaynos de oro', null);
 insertar('horarios', ['programa_id', 'dia', 'hora_ini', 'hora_fin', 'conductor_id'], H);
 
