@@ -37,6 +37,9 @@ async function actualizar() {
   const ruta = path.join(DIR, 'pautas_audio.json');
   if (fs.existsSync(ruta)) for (const [id, a] of Object.entries(JSON.parse(fs.readFileSync(ruta, 'utf8'))))
     await c.query('UPDATE pautas SET audio = ?, duracion_s = ? WHERE id = ?', [a.audio, a.dur, Number(id)]);
+  // Las canciones «Ana María» pasaron a llamarse «Emilio» (y los pedidos de oyentes que las mencionan)
+  await c.query("UPDATE canciones SET titulo = REPLACE(titulo, 'Ana María', 'Emilio') WHERE titulo LIKE '%Ana María%'");
+  await c.query("UPDATE pedidos SET mensaje = REPLACE(mensaje, 'Ana María', 'Emilio') WHERE mensaje LIKE '%Ana María%'");
 }
 
 if (soloSiVacia) {
