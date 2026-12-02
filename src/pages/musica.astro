@@ -10,6 +10,8 @@ const generos = await sql<{ nombre: string; n: number }>('SELECT g.nombre, COUNT
 const listas = await sql<{ id: number; nombre: string; tono: string; ini: string; fin: string; activa: number; canciones: number }>(
   "SELECT l.id, l.nombre, l.tono, TIME_FORMAT(l.hora_ini, '%H:%i') AS ini, TIME_FORMAT(l.hora_fin, '%H:%i') AS fin, l.activa, COUNT(lc.cancion_id) AS canciones FROM listas l LEFT JOIN lista_canciones lc ON lc.lista_id = l.id GROUP BY l.id ORDER BY l.hora_ini");
 const esAdmin = Astro.locals.usuario?.rol === 'administrador';
+// Subir música real solo en la instalación local (en Railway, público, se desactiva por derechos de autor)
+const subidas = process.env.SUBIDAS !== 'no' && !process.env.RAILWAY_ENVIRONMENT;
 const miles = (n: number) => n.toLocaleString('es-PE');
 ---
 <App title="Música" active="Música">
@@ -151,17 +153,23 @@ const miles = (n: number) => n.toLocaleString('es-PE');
     </Modal>
 
     <Modal id="m-subir" etiqueta="BIBLIOTECA" tono="mint" titulo="Subir canciones">
-      <p class="mt-3 text-sm leading-[18px] text-muted">Acepta MP3, OGG y FLAC. Puedes seguir trabajando mientras suben.</p>
-      <label class="mt-4 flex cursor-pointer flex-col items-center gap-1 rounded-[14px] border border-dashed border-mint/45 bg-mint/[.06] px-4 py-6 text-center hover:bg-mint/10">
-        <b class="text-[13.5px] text-hi">Elegir archivos de audio</b>
-        <span class="text-xs text-muted">o usa los tres de ejemplo para ver el proceso</span>
-        <input id="archivos" type="file" accept="audio/*" multiple class="sr-only" />
-      </label>
-      <ul id="subidas" class="mt-4 flex flex-col gap-3"></ul>
-      <div class="mt-5 flex gap-2.5">
-        <button id="btn-ejemplo" type="button" class="btn-primary h-[46px] flex-1">Subir 3 de ejemplo</button>
-        <button type="button" data-cerrar="m-subir" class="btn-ghost h-[46px] flex-1">Cerrar</button>
-      </div>
+      {subidas ? <>
+        <p class="mt-3 text-sm leading-[18px] text-muted">MP3, OGG, M4A, WAV o FLAC (hasta 40 MB). Revisa título, artista y género antes de subir: así salen en el registro de emisión.</p>
+        <label class="mt-4 flex cursor-pointer flex-col items-center gap-1 rounded-[14px] border border-dashed border-mint/45 bg-mint/[.06] px-4 py-6 text-center hover:bg-mint/10">
+          <b class="text-[13.5px] text-hi">Elegir archivos de audio</b>
+          <span class="text-xs text-muted">Puedes elegir varios a la vez</span>
+          <input id="archivos" type="file" accept=".mp3,.ogg,.m4a,.wav,.flac,audio/*" multiple class="sr-only" />
+        </label>
+        <ul id="subidas" class="mt-4 flex max-h-[46vh] flex-col gap-3 overflow-y-auto"></ul>
+        <div class="mt-5 flex gap-2.5">
+          <button id="btn-subir-ok" type="button" class="btn-primary h-[46px] flex-1" disabled>Subir a la biblioteca</button>
+          <button type="button" data-cerrar="m-subir" class="btn-ghost h-[46px] flex-1">Cerrar</button>
+        </div>
+        <p class="mt-3 text-xs leading-[17px] text-muted">Usa solo música que tengas de forma legal. Las canciones subidas suenan en esta computadora y no se publican en internet.</p>
+      </> : <>
+        <p class="mt-3 text-sm leading-5 text-muted">En el servidor público no se pueden subir canciones: transmitir por internet música comercial sin licencia infringe los derechos de autor. Súbelas en la instalación local de la radio (laptop).</p>
+        <button type="button" data-cerrar="m-subir" class="btn-ghost mt-5 h-[46px] w-full">Entendido</button>
+      </>}
     </Modal>
 
     <Modal id="m-lista" etiqueta="LISTAS" tono="mint" titulo="Nueva lista de reproducción">
@@ -180,5 +188,5 @@ const miles = (n: number) => n.toLocaleString('es-PE');
   </Fragment>
 </App>
 
-<script is:inline define:vars={{ esAdmin }}>window.ES_ADMIN = esAdmin;</script>
+<script is:inline define:vars={{ esAdmin, subidas }}>window.ES_ADMIN = esAdmin; window.SUBIDAS = subidas;</script>
 <script>import '../scripts/musica.ts'; import '../scripts/basico.ts'; import '../scripts/avanzado.ts';</script>

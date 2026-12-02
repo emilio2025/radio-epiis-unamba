@@ -26,6 +26,16 @@ async function elegir(ms: number, excluir: number[]): Promise<number> {
   const listaId = prog?.lista_id ?? (await uno<{ id: number }>('SELECT id FROM listas WHERE activa = 1 ORDER BY id LIMIT 1'))?.id;
   const recientes = (await sql<{ cancion_id: number }>("SELECT cancion_id FROM emisiones WHERE tipo = 'cancion' AND cancion_id IS NOT NULL ORDER BY id DESC LIMIT 15")).map((r) => r.cancion_id);
   const fuera = [...new Set([...excluir, ...recientes, 0])];
+  // Música real primero (grabaciones de dominio público / Creative Commons y canciones subidas en la laptop):
+  // 85 % de los turnos, preferentemente del mismo género que la lista del programa al aire
+  if (Math.random() < 0.85) {
+    const real = await uno<{ id: number }>(
+      `SELECT c.id FROM canciones c JOIN audios au ON au.id = c.audio_id
+        WHERE c.activa = 1 AND (au.archivo LIKE 'libre/%' OR au.archivo LIKE 'subidas/%') AND c.id NOT IN (?)
+        ORDER BY c.genero_id IN (SELECT x.genero_id FROM lista_canciones lc JOIN canciones x ON x.id = lc.cancion_id WHERE lc.lista_id = ?) DESC, RAND() LIMIT 1`,
+      [fuera, listaId ?? 0]);
+    if (real) return real.id;
+  }
   const r = await uno<{ id: number }>(
     `SELECT c.id FROM lista_canciones lc JOIN canciones c ON c.id = lc.cancion_id
       WHERE lc.lista_id = ? AND c.activa = 1 AND c.genero_id <> (SELECT id FROM generos WHERE nombre = 'Jingles') AND c.id NOT IN (?)

@@ -205,37 +205,71 @@ async function cargarOrden() {
   orden.removeAttribute('aria-busy');
 }
 
-/* ---------- Subir canciones: se registran en la biblioteca (MySQL) con el nombre del archivo ---------- */
+/* ---------- Subir canciones reales: archivo → carpeta subidas/ (con progreso real) → registro en MySQL ---------- */
 $('#btn-subir')!.onclick = () => abrir('m-subir');
-function subir(nombres: string[]) {
-  const ul = $('#subidas')!; // (sombrea a la biblioteca solo dentro de esta función)
-  const parar = sonidoCarga(); // ticks de carga mientras suben los archivos
-  ul.setAttribute('aria-busy', 'true');
-  nombres.forEach((n, k) => {
+type Fila = { f: File; li: HTMLLIElement; dur: number };
+let filas: Fila[] = [];
+const GEN = ['Criolla', 'Huayno', 'Cumbia', 'Andina'];
+const escA = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+/** «Eva Ayllón - Mal paso.mp3» → artista y título (si hay guion); si no, todo es el título */
+function adivinar(nombre: string) {
+  const base = nombre.replace(/\.[a-z0-9]+$/i, '').replace(/[_]+/g, ' ').replace(/\s*\((official|audio|video|letra|lyrics?)[^)]*\)/gi, '').trim();
+  const [x, y] = base.split(/\s+-\s+/);
+  return y ? { artista: x.trim(), titulo: y.trim() } : { artista: '', titulo: base };
+}
+const duracionDe = (f: File) => new Promise<number>((r) => {
+  const a = new Audio(); const u = URL.createObjectURL(f);
+  a.preload = 'metadata'; a.onloadedmetadata = () => { r(a.duration); URL.revokeObjectURL(u); }; a.onerror = () => { r(0); URL.revokeObjectURL(u); }; a.src = u;
+});
+const btnOk = $<HTMLButtonElement>('#btn-subir-ok');
+$<HTMLInputElement>('#archivos')?.addEventListener('change', async (e) => {
+  const ul = $('#subidas')!;
+  for (const f of [...((e.target as HTMLInputElement).files ?? [])]) {
+    const { artista, titulo } = adivinar(f.name), dur = await duracionDe(f);
     const li = document.createElement('li');
-    li.innerHTML = `<div class="flex justify-between gap-3 text-xs"><span class="truncate font-semibold text-hi"></span><b class="font-mono text-mint">0 %</b></div><div class="bar mt-1.5"><i style="width:0"></i></div>`;
-    li.querySelector('span')!.textContent = n;
-    ul.append(li);
-    let p = 0;
-    const id = setInterval(() => {
-      p = Math.min(100, p + 4 + Math.random() * 9 - k);
-      (li.querySelector('i') as HTMLElement).style.width = `${p}%`;
-      li.querySelector('b')!.textContent = p >= 100 ? 'Lista ✓' : `${Math.round(p)} %`;
-      if (p >= 100) {
-        clearInterval(id);
-        const [titulo, artista] = n.replace(/\.[a-z0-9]+$/i, '').split(/\s+-\s+/);
-        api('/api/canciones', { metodo: 'POST', datos: { titulo: titulo.trim(), artista: (artista ?? 'Artista por confirmar').trim(), genero: genero !== 'Todo' && genero !== 'Jingles' ? genero : 'Huayno' }, pendiente: `Subir «${titulo.trim()}»` })
-          .then(() => { if (k === nombres.length - 1) { parar(); ul.removeAttribute('aria-busy'); toast(`${nombres.length} canciones subidas`, 'Ya aparecen en la biblioteca (orden: más recientes)'); ordenPor.value = 'recientes'; pagina = 1; cargar(); } })
-          .catch((e) => toast(e.message, e.detalle, 'coral'));
-      }
-    }, 180);
+    li.className = 'inner flex flex-col gap-2 px-3.5 py-3';
+    const gSel = genero !== 'Todo' && genero !== 'Jingles' ? genero : 'Criolla';
+    li.innerHTML = `<div class="flex justify-between gap-3 text-xs"><span class="truncate font-semibold text-muted">${escA(f.name)} · ${dur ? `${Math.floor(dur / 60)}:${String(Math.round(dur % 60)).padStart(2, '0')}` : 'duración no legible'}</span><b class="estado flex-none font-mono text-mint"></b></div>
+      <div class="grid grid-cols-[1fr_1fr_auto] gap-2 max-sm:grid-cols-1">
+        <input class="field t" aria-label="Título" placeholder="Título" value="${escA(titulo)}" maxlength="90" />
+        <input class="field a" aria-label="Artista" placeholder="Artista (ej.: Eva Ayllón)" value="${escA(artista)}" maxlength="80" />
+        <select class="field g" aria-label="Género">${GEN.map((g) => `<option${g === gSel ? ' selected' : ''}>${g}</option>`).join('')}</select>
+      </div><div class="bar"><i style="width:0"></i></div>`;
+    ul.append(li); filas.push({ f, li, dur });
+  }
+  (e.target as HTMLInputElement).value = '';
+  if (btnOk) btnOk.disabled = !filas.length;
+});
+function enviar(fila: Fila) {
+  return new Promise<string>((ok, mal) => {
+    const x = new XMLHttpRequest();
+    x.open('PUT', `/api/archivo?nombre=${encodeURIComponent(fila.f.name)}`);
+    x.upload.onprogress = (ev) => { if (ev.lengthComputable) { const p = (ev.loaded / ev.total) * 100; (fila.li.querySelector('.bar i') as HTMLElement).style.width = `${p}%`; fila.li.querySelector('.estado')!.textContent = `${Math.round(p)} %`; } };
+    x.onload = () => { let r: any = {}; try { r = JSON.parse(x.responseText); } catch {} ; x.status === 201 ? ok(r.archivo) : mal(new Error(r.error ? `${r.error}. ${r.detalle ?? ''}` : 'No se pudo subir')); };
+    x.onerror = () => mal(new Error('Se cortó la conexión mientras subía. Vuelve a intentarlo.'));
+    x.send(fila.f);
   });
 }
-$('#btn-ejemplo')!.onclick = () => subir(['Mi Abancay querido - Trío Ampay.mp3', 'Carnaval de Tambobamba - Conjunto Qori Sisa.mp3', 'Coca quintucha - Dúo Pachachaca.ogg']);
-$<HTMLInputElement>('#archivos')!.onchange = (e) => {
-  const fs = [...((e.target as HTMLInputElement).files ?? [])];
-  if (fs.length) subir(fs.map((f) => f.name));
-};
+btnOk?.addEventListener('click', async () => {
+  btnOk.disabled = true;
+  const parar = sonidoCarga();
+  let bien = 0;
+  for (const fila of [...filas]) {
+    const est = fila.li.querySelector('.estado')!;
+    const titulo = (fila.li.querySelector('.t') as HTMLInputElement).value.trim(), artista = (fila.li.querySelector('.a') as HTMLInputElement).value.trim();
+    if (!titulo || !artista) { est.textContent = 'Falta título o artista'; est.className = 'estado font-mono text-coral'; continue; }
+    if (!fila.dur) { est.textContent = 'Archivo dañado'; est.className = 'estado font-mono text-coral'; continue; }
+    try {
+      const archivo = await enviar(fila);
+      await api('/api/canciones', { metodo: 'POST', datos: { titulo, artista, genero: (fila.li.querySelector('.g') as HTMLSelectElement).value, archivo, duracion: fila.dur } });
+      est.textContent = 'Lista ✓'; fila.li.querySelectorAll('input,select').forEach((c) => ((c as HTMLInputElement).disabled = true));
+      filas = filas.filter((x) => x !== fila); bien++;
+    } catch (e) { est.textContent = 'Error'; est.className = 'estado font-mono text-coral'; toast('No se pudo subir', (e as Error).message, 'coral'); }
+  }
+  parar();
+  btnOk.disabled = !filas.length;
+  if (bien) { toast(`${bien} ${bien === 1 ? 'canción subida' : 'canciones subidas'}`, 'Ya están en la biblioteca y en las listas de su género: el AutoDJ las tocará'); ordenPor.value = 'recientes'; pagina = 1; cargar(); }
+});
 
 cargar();
 cargarOrden();

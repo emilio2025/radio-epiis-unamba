@@ -40,11 +40,33 @@ async function actualizar() {
   // Las canciones «Ana María» pasaron a llamarse «Emilio» (y los pedidos de oyentes que las mencionan)
   await c.query("UPDATE canciones SET titulo = REPLACE(titulo, 'Ana María', 'Emilio') WHERE titulo LIKE '%Ana María%'");
   await c.query("UPDATE pedidos SET mensaje = REPLACE(mensaje, 'Ana María', 'Emilio') WHERE mensaje LIKE '%Ana María%'");
+  await registrarMusicaReal();
+}
+
+// Música real y legal (database/musica_libre.json, bajada a public/audio/libre por descargar_musica.mjs):
+// cada pieza descargada entra como canción con su audio propio y en las listas de su género.
+async function registrarMusicaReal() {
+  const lista = JSON.parse(fs.readFileSync(path.join(DIR, 'musica_libre.json'), 'utf8'));
+  let n = 0;
+  for (const m of lista) {
+    const archivo = `libre/${m.id}.mp3`;
+    if (!fs.existsSync(path.join(DIR, '..', 'public', 'audio', archivo))) continue;
+    const [[ya]] = await c.query('SELECT id FROM audios WHERE archivo = ?', [archivo]); if (ya) continue;
+    const [[g]] = await c.query('SELECT id FROM generos WHERE nombre = ?', [m.genero]); if (!g) continue;
+    await c.query('INSERT IGNORE INTO artistas (nombre) VALUES (?)', [m.artista]);
+    const [[a]] = await c.query('SELECT id FROM artistas WHERE nombre = ?', [m.artista]);
+    const [au] = await c.query('INSERT INTO audios (archivo, duracion_s, bpm, lufs) VALUES (?, ?, 0, -16)', [archivo, m.duracion]);
+    const [can] = await c.query('INSERT INTO canciones (titulo, artista_id, genero_id, audio_id, anio) VALUES (?, ?, ?, ?, ?)', [m.titulo, a.id, g.id, au.insertId, m.anio]);
+    await c.query(`INSERT IGNORE INTO lista_canciones (lista_id, cancion_id, orden)
+      SELECT lc.lista_id, ?, MAX(lc.orden) + 1 FROM lista_canciones lc JOIN canciones x ON x.id = lc.cancion_id WHERE x.genero_id = ? GROUP BY lc.lista_id`, [can.insertId, g.id]);
+    n++;
+  }
+  if (n) console.log(`· ${n} canciones reales (Wikimedia Commons) registradas`);
 }
 
 if (soloSiVacia) {
   const [t] = await c.query("SELECT COUNT(*) AS n FROM information_schema.tables WHERE table_schema = ? AND table_name = 'canciones'", [base]);
-  if (t[0].n) { await actualizar(); console.log(`✓ La base «${base}» ya tiene datos: no se borran (solo se actualizó el audio de las pautas).`); await c.end(); process.exit(0); }
+  if (t[0].n) { await actualizar(); console.log(`✓ La base «${base}» ya tiene datos: no se borran (solo se actualizaron las pautas y la música real).`); await c.end(); process.exit(0); }
 }
 
 // Datos frescos: el historial (emisiones, audiencia, pedidos) termina en la hora actual
@@ -56,6 +78,24 @@ console.log(`· Creando las tablas en «${base}»…`);
 await c.query(fs.readFileSync(path.join(DIR, 'schema.sql'), 'utf8'));
 console.log('· Cargando los datos…');
 await c.query(fs.readFileSync(path.join(DIR, 'seed.sql'), 'utf8'));
+// Canciones que el personal subió en esta laptop (carpeta subidas/): se vuelven a registrar
+const cat = path.join(DIR, '..', 'subidas', 'catalogo.json');
+if (fs.existsSync(cat)) {
+  let n = 0;
+  for (const s of JSON.parse(fs.readFileSync(cat, 'utf8'))) {
+    if (!fs.existsSync(path.join(DIR, '..', s.archivo))) continue;
+    const [[g]] = await c.query('SELECT id FROM generos WHERE nombre = ?', [s.genero]); if (!g) continue;
+    await c.query('INSERT IGNORE INTO artistas (nombre) VALUES (?)', [s.artista]);
+    const [[a]] = await c.query('SELECT id FROM artistas WHERE nombre = ?', [s.artista]);
+    const [au] = await c.query('INSERT INTO audios (archivo, duracion_s, bpm, lufs) VALUES (?, ?, 0, -14)', [s.archivo, s.duracion]);
+    const [can] = await c.query('INSERT INTO canciones (titulo, artista_id, genero_id, audio_id, anio) VALUES (?, ?, ?, ?, ?)', [s.titulo, a.id, g.id, au.insertId, s.anio]);
+    await c.query(`INSERT IGNORE INTO lista_canciones (lista_id, cancion_id, orden)
+      SELECT lc.lista_id, ?, MAX(lc.orden) + 1 FROM lista_canciones lc JOIN canciones x ON x.id = lc.cancion_id WHERE x.genero_id = ? GROUP BY lc.lista_id`, [can.insertId, g.id]);
+    n++;
+  }
+  if (n) console.log(`· ${n} ${n === 1 ? 'canción subida' : 'canciones subidas'} en esta laptop se volvieron a registrar`);
+}
+await registrarMusicaReal();
 const [r] = await c.query(`SELECT (SELECT COUNT(*) FROM canciones) AS canciones, (SELECT COUNT(*) FROM emisiones) AS emisiones,
   (SELECT COUNT(*) FROM pedidos) AS pedidos, (SELECT COUNT(*) FROM escuchas) AS escuchas, (SELECT COUNT(*) FROM usuarios) AS usuarios`);
 console.log(`\n✓ Base «${base}» lista en ${((Date.now() - t0) / 1000).toFixed(1)} s:`, r[0]);

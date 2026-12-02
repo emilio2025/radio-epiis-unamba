@@ -12,6 +12,8 @@
 import http from 'node:http';
 import net from 'node:net';
 import express from 'express';
+import fs from 'node:fs';
+import path from 'node:path';
 import { WebSocketServer } from 'ws';
 import compression from 'compression';
 import { handler as astro } from './dist/server/entry.mjs';
@@ -33,6 +35,27 @@ function fallo(puerto) {
 const api = express();
 api.disable('x-powered-by');
 api.use(compression());
+// Subida real de canciones (MP3/OGG/M4A/WAV/FLAC) a la carpeta «subidas/». Solo en la instalación local:
+// en un servidor público (Railway) queda desactivada para no difundir música con derechos de autor.
+const SUBIDAS = path.resolve('subidas');
+const subidasActivas = () => process.env.SUBIDAS !== 'no' && !process.env.RAILWAY_ENVIRONMENT;
+api.put('/api/archivo', async (req, res) => {
+  if (!subidasActivas()) return res.status(403).json({ error: 'Subir música está desactivado en el servidor público', detalle: 'Por derechos de autor, las canciones comerciales solo se suben en la instalación local (laptop).' });
+  const usuario = await usuarioDe(req.headers.cookie);
+  if (!usuario) return res.status(401).json({ error: 'Tu sesión terminó', detalle: 'Vuelve a ingresar para subir canciones.' });
+  const nombre = String(req.query.nombre ?? '');
+  const ext = (nombre.match(/\.(mp3|ogg|m4a|wav|flac)$/i)?.[1] ?? '').toLowerCase();
+  if (!ext) return res.status(400).json({ error: 'Ese archivo no es de audio', detalle: 'Usa MP3, OGG, M4A, WAV o FLAC.' });
+  const base = nombre.replace(/\.[^.]+$/, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 50) || 'cancion';
+  const archivo = `${base}-${Date.now().toString(36)}.${ext}`;
+  fs.mkdirSync(SUBIDAS, { recursive: true });
+  const destino = path.join(SUBIDAS, archivo), salida = fs.createWriteStream(destino);
+  let bytes = 0, cortado = false;
+  req.on('data', (d) => { bytes += d.length; if (bytes > 40 * 1024 * 1024 && !cortado) { cortado = true; req.unpipe(salida); salida.destroy(); fs.rm(destino, () => {}); res.status(413).json({ error: 'El archivo pesa más de 40 MB', detalle: 'Conviértelo a MP3 de 192 kbps y vuelve a intentarlo.' }); } });
+  req.pipe(salida);
+  salida.on('finish', () => { if (!cortado) res.status(201).json({ archivo: `subidas/${archivo}`, bytes }); });
+  salida.on('error', () => { if (!res.headersSent) res.status(500).json({ error: 'No se pudo guardar el archivo', detalle: 'Revisa que haya espacio en el disco.' }); });
+});
 api.use((req, res, next) => (req.path.startsWith('/api/') ? astro(req, res, next) : next()));
 api.use((req, res) => res.status(404).json({ error: 'Este puerto es el backend: solo atiende /api/*' }));
 
@@ -98,6 +121,7 @@ web.use('/api', (req, res) => {
 });
 web.use(compression({ filter: (req, res) => !req.path.startsWith('/audio/') && compression.filter(req, res) }));
 web.use('/_astro', express.static('dist/client/_astro', { immutable: true, maxAge: '1y' }));
+web.use('/audio/subidas', express.static(SUBIDAS, { maxAge: '1h' }));   // canciones subidas en esta laptop
 web.use(express.static('dist/client', {
   maxAge: '1h',
   setHeaders: (res, ruta) => { if (ruta.endsWith('sw.js') || ruta.endsWith('.webmanifest')) res.setHeader('Cache-Control', 'no-cache'); },
