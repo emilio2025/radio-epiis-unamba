@@ -362,6 +362,12 @@ function iniciar() {
   iniciarOrdenes({ toast, alternarMic, estadoMic });
   iniciarRed(toast);
   // Errores de la API (mensajes humanizados del servidor) que llegan desde conCarga
+  // Saludo nuevo de un oyente (llega en vivo por WebSocket): aviso en cualquier pantalla de la cabina
+  document.addEventListener('saludo', (e) => {
+    const m = (e as CustomEvent<{ oyente: string; ciudad: string | null; mensaje: string }>).detail;
+    conSonido('ok');
+    toast(`Nuevo saludo de ${m.oyente}${m.ciudad ? ` (${m.ciudad})` : ''}`, m.mensaje.length > 90 ? `${m.mensaje.slice(0, 90)}…` : m.mensaje, 'aqua');
+  });
   document.addEventListener('aviso', (e) => { const { t, d, tono } = (e as CustomEvent).detail; toast(t, d, tono); });
 }
 iniciar();

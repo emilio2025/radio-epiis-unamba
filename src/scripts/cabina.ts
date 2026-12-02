@@ -103,7 +103,7 @@ $$('.b-id').forEach((b) => (b.onclick = () => {
 }));
 
 /* Mensajes de oyentes */
-$$('.msj').forEach((m) => ($('.leer', m)!.onclick = (ev) => conCarga(ev.currentTarget as HTMLButtonElement, 450, async () => {
+const activarMsj = (m: HTMLElement) => ($('.leer', m)!.onclick = (ev) => conCarga(ev.currentTarget as HTMLButtonElement, 450, async () => {
   // Se marca en MySQL; si el oyente pidió una canción, entra primera en la cola del AutoDJ
   const pide = !!m.dataset.cancion;
   const r = await api(`/api/pedidos/${m.dataset.pedido}`, { metodo: 'PATCH', datos: { estado: 'leido', sonar: pide }, pendiente: 'Mensaje leído' });
@@ -112,11 +112,42 @@ $$('.msj').forEach((m) => ($('.leer', m)!.onclick = (ev) => conCarga(ev.currentT
   b.disabled = true;
   b.className = 'text-faint';
   m.classList.add('opacity-60');
-  const n = $$('.msj .leer:not(:disabled)').length, pill = $('#msj-nuevos')!;
+  contarNuevos(-1);
+  toast('Mensaje marcado como leído al aire', pide && !r._pendiente ? 'La canción que pidió entra primera en la cola del AutoDJ' : '');
+}));
+// Total de mensajes sin leer en MySQL (la lista muestra solo los últimos): baja al leer, sube al llegar uno
+let nuevos = Number(($('#msj-nuevos')?.textContent ?? '').match(/\d+/)?.[0] ?? 0);
+const contarNuevos = (delta = 0) => {
+  nuevos = Math.max(0, nuevos + delta);
+  const n = nuevos, pill = $('#msj-nuevos');
+  if (!pill) return;
   pill.textContent = n ? `${n} nuevo${n > 1 ? 's' : ''}` : 'Al día';
   pill.className = `pill ${n ? 'c-aqua' : 'c-faint'}`;
-  toast('Mensaje marcado como leído al aire', pide && !r._pendiente ? 'La canción que pidió entra primera en la cola del AutoDJ' : '');
-})));
+};
+$$('.msj').forEach(activarMsj);
+
+// Saludo que llega en vivo desde /escuchar: entra arriba de la lista sin recargar la página
+const CANAL: Record<string, string> = { whatsapp: 'WhatsApp', facebook: 'Facebook', web: 'Web', llamada: 'Llamada' };
+const escHtml = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+document.addEventListener('saludo', (e) => {
+  const m = (e as CustomEvent<{ id: number; oyente: string; ciudad: string | null; canal: string; mensaje: string; cancion_id: number | null }>).detail;
+  const caja = $('#msj-nuevos')?.closest('section');
+  if (!caja || caja.querySelector(`[data-pedido="${m.id}"]`)) return;
+  caja.querySelector(':scope > p')?.remove();                    // «No hay mensajes nuevos…»
+  const a = document.createElement('article');
+  a.className = 'msj inner flex flex-col gap-1.5 px-3.5 py-3 np-cambio';
+  a.dataset.pedido = String(m.id); a.dataset.cancion = m.cancion_id ? String(m.cancion_id) : '';
+  a.innerHTML = `<div class="flex items-center justify-between gap-3 text-[12.5px] leading-4 font-bold">
+      <span class="min-w-0 truncate text-aqua" data-no-traducir>${escHtml(m.oyente)} · ${CANAL[m.canal] ?? 'Web'}${m.ciudad ? ` (${escHtml(m.ciudad)})` : ''}</span>
+      <button type="button" class="leer flex-none text-mint hover:underline" data-cargando="Un momento…">Leer al aire →</button></div>
+    <p class="text-[12.5px] leading-[17px] text-hi" data-no-traducir>${escHtml(m.mensaje)}</p>`;
+  caja.firstElementChild!.after(a);
+  activarMsj(a);
+  const sobran = caja.querySelectorAll('.msj'); if (sobran.length > 4) sobran[sobran.length - 1].remove();
+  contarNuevos(+1);
+});
+
+
 
 /* Dar paso al noticiero */
 $('#btn-paso')!.onclick = () => abrir('m-paso');

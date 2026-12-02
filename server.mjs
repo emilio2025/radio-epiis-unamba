@@ -47,6 +47,8 @@ function difundir(dato, excepto) {
 // Las rutas de la API (p. ej. lanzar una pauta) avisan a los oyentes por aquí
 globalThis.__radioVivo = {
   difundir,
+  // Solo a las cabinas (usuarios con sesión): p. ej. un saludo nuevo de un oyente
+  aCabinas(dato) { const t = JSON.stringify(dato); for (const c of wss.clients) if (c.usuario && c.readyState === 1) c.send(t); },
   pauta(p) { vivo.pauta = p; difundir({ t: 'pauta', ...p }); },
   oyentesConectados: () => wss.clients.size,
 };

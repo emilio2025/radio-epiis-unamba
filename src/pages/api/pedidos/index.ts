@@ -24,6 +24,11 @@ export const POST = seguro(async ({ request, locals }) => {
   if (locals.usuario && cancion && (b.cuando === 'continuacion' || b.cuando === 'final')) {
     await encolar(cancion, 'pedido', r.insertId, b.cuando === 'final');
     await ejecutar("UPDATE pedidos SET estado = 'leido' WHERE id = ?", [r.insertId]);
+  } else {
+    // Llega al instante a las cabinas abiertas (WebSocket del backend)
+    (globalThis as { __radioVivo?: { aCabinas: (d: unknown) => void } }).__radioVivo?.aCabinas({
+      t: 'saludo', id: r.insertId, oyente: oyente.slice(0, 60), ciudad: String(b.ciudad ?? '').slice(0, 40) || null, canal, mensaje: mensaje.slice(0, 280), cancion_id: cancion,
+    });
   }
   return json({ id: r.insertId, cancion_encontrada: !!cancion }, 201);
 });

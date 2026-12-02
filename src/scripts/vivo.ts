@@ -9,7 +9,8 @@ type Pieza = string;
 type Mensaje =
   | { t: 'estado'; mic: boolean; quien: string | null; pauta: { piezas: Pieza[]; nombre: string; inicio: number; dur: number } | null }
   | { t: 'mic'; on: boolean; quien: string | null }
-  | { t: 'pauta'; piezas: Pieza[]; nombre: string; inicio: number; dur: number };
+  | { t: 'pauta'; piezas: Pieza[]; nombre: string; inicio: number; dur: number }
+  | { t: 'saludo'; id: number; oyente: string; ciudad: string | null; canal: string; mensaje: string; cancion_id: number | null };
 
 const TASA = 16000;
 let ws: WebSocket | null = null, abierto = false, reintento = 0;
@@ -32,6 +33,7 @@ export function iniciarVivo() {
   s.onmessage = (e) => {
     if (e.data instanceof ArrayBuffer) { reproducirVoz(e.data); return; }
     const m = JSON.parse(e.data) as Mensaje;
+    if (m.t === 'saludo') { document.dispatchEvent(new CustomEvent('saludo', { detail: m })); return; }
     if (m.t === 'estado' || m.t === 'mic') {
       micAlAire = m.t === 'estado' ? m.mic : m.on; quienHabla = m.quien;
       if (!micAlAire) nextT = 0;

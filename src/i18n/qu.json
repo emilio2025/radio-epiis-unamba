@@ -1046,6 +1046,10 @@
   },
   "patrones": [
     [
+      "^Nuevo saludo de (.+)$",
+      "Musuq napaykuy: $1"
+    ],
+    [
       "^🎙 En vivo: (.+) está hablando al aire · toca ▶ para escucharlo$",
       "🎙 Kunanpacha: $1 rimachkan · ▶ ñitiy uyarinaykipaq"
     ],
