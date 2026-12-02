@@ -15,6 +15,7 @@
     "db:generar": "node database/generar_seed.mjs",
     "audios:generar": "python database/generar_audios.py",
     "db:instalar": "node --env-file-if-exists=.env database/importar.mjs",
+    "start:nube": "node database/importar.mjs --si-vacia && node server.mjs",
     "start:railway": "node database/importar.mjs --si-vacia && node server.mjs"
   },
   "dependencies": {

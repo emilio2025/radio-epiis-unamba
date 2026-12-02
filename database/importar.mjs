@@ -9,13 +9,15 @@ import { execFileSync } from 'node:child_process';
 import mysql from 'mysql2/promise';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
-const env = process.env, url = env.DATABASE_URL ?? env.MYSQL_URL;
+const env = process.env, urlCruda = env.DATABASE_URL ?? env.MYSQL_URL;
+const ssl = /ssl-mode=required/i.test(urlCruda ?? '') || env.DB_SSL === '1' ? { rejectUnauthorized: false } : undefined;
+const url = urlCruda?.replace(/\?.*$/, '');
 const soloSiVacia = process.argv.includes('--si-vacia');
 
 const base = url ? new URL(url).pathname.slice(1) : env.DB_NAME ?? 'radio_sol_andino';
 const conexion = url
-  ? { uri: url.replace(/\/[^/]*$/, '/'), multipleStatements: true, charset: 'utf8mb4', allowPublicKeyRetrieval: true }
-  : { host: env.DB_HOST ?? '127.0.0.1', port: Number(env.DB_PORT ?? 3306), user: env.DB_USER ?? 'root', password: env.DB_PASSWORD ?? '', multipleStatements: true, charset: 'utf8mb4', allowPublicKeyRetrieval: true };
+  ? { uri: url.replace(/\/[^/]*$/, '/'), ssl, multipleStatements: true, charset: 'utf8mb4', allowPublicKeyRetrieval: true }
+  : { host: env.DB_HOST ?? '127.0.0.1', port: Number(env.DB_PORT ?? 3306), user: env.DB_USER ?? 'root', password: env.DB_PASSWORD ?? '', ssl, multipleStatements: true, charset: 'utf8mb4', allowPublicKeyRetrieval: true };
 
 let c;
 try { c = await mysql.createConnection(conexion); }

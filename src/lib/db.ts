@@ -4,14 +4,18 @@
 import mysql from 'mysql2/promise';
 
 const env = (k: string) => process.env[k] ?? (import.meta.env as Record<string, string | undefined>)[k];
-const url = env('DATABASE_URL') ?? env('MYSQL_URL');
+const urlCruda = env('DATABASE_URL') ?? env('MYSQL_URL');
+// Bases en la nube como Aiven exigen SSL: llegan con ?ssl-mode=REQUIRED en la URL (o DB_SSL=1)
+const conSSL = /ssl-mode=required/i.test(urlCruda ?? '') || env('DB_SSL') === '1';
+const url = urlCruda?.replace(/\?.*$/, '');
+const ssl = conSSL ? { rejectUnauthorized: false } : undefined;
 
 export const pool = url
-  ? mysql.createPool({ uri: url, connectionLimit: 10, timezone: 'Z', dateStrings: true, charset: 'utf8mb4', decimalNumbers: true, allowPublicKeyRetrieval: true })
+  ? mysql.createPool({ uri: url, ssl, connectionLimit: 10, timezone: 'Z', dateStrings: true, charset: 'utf8mb4', decimalNumbers: true, allowPublicKeyRetrieval: true })
   : mysql.createPool({
       host: env('DB_HOST') ?? '127.0.0.1', port: Number(env('DB_PORT') ?? 3306),
       user: env('DB_USER') ?? 'root', password: env('DB_PASSWORD') ?? '', database: env('DB_NAME') ?? 'radio_sol_andino',
-      connectionLimit: 10, timezone: 'Z', dateStrings: true, charset: 'utf8mb4', decimalNumbers: true, allowPublicKeyRetrieval: true,
+      ssl, connectionLimit: 10, timezone: 'Z', dateStrings: true, charset: 'utf8mb4', decimalNumbers: true, allowPublicKeyRetrieval: true,
     });
 
 // Todas las fechas se guardan en UTC (la interfaz las muestra en hora de Perú, UTC−5).
