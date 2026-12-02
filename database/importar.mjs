@@ -1,7 +1,7 @@
 // Instala la base de datos de Radio Sol Andino en el MySQL configurado (.env, o DATABASE_URL / MYSQL_URL en Railway).
 //   node database/importar.mjs              → regenera los datos con la fecha de hoy y los carga (borra lo que hubiera)
 //   node database/importar.mjs --si-vacia   → solo si la base aún no tiene tablas (lo usa el arranque en Railway)
-// Equivale a importar database/radio_sol_andino.sql en phpMyAdmin o MySQL Workbench.
+// Equivale a importar database/g1_radio.sql en phpMyAdmin o MySQL Workbench.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +14,7 @@ const ssl = /ssl-mode=required/i.test(urlCruda ?? '') || env.DB_SSL === '1' ? { 
 const url = urlCruda?.replace(/\?.*$/, '');
 const soloSiVacia = process.argv.includes('--si-vacia');
 
-const base = url ? new URL(url).pathname.slice(1) : env.DB_NAME ?? 'radio_sol_andino';
+const base = url ? new URL(url).pathname.slice(1) : env.DB_NAME ?? 'g1_radio';
 const conexion = url
   ? { uri: url.replace(/\/[^/]*$/, '/'), ssl, multipleStatements: true, charset: 'utf8mb4', allowPublicKeyRetrieval: true }
   : { host: env.DB_HOST ?? '127.0.0.1', port: Number(env.DB_PORT ?? 3306), user: env.DB_USER ?? 'root', password: env.DB_PASSWORD ?? '', ssl, multipleStatements: true, charset: 'utf8mb4', allowPublicKeyRetrieval: true };

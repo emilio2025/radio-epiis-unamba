@@ -224,5 +224,5 @@ const cab = `-- Datos de Radio Sol Andino generados por database/generar_seed.mj
 fs.writeFileSync(path.join(DIR, 'seed.sql'), cab + out.join('\n') + '\nSET FOREIGN_KEY_CHECKS = 1;\n');
 // Un solo archivo para importar en phpMyAdmin / MySQL Workbench: crea la base, las tablas y los datos
 const schema = fs.readFileSync(path.join(DIR, 'schema.sql'), 'utf8');
-fs.writeFileSync(path.join(DIR, 'radio_sol_andino.sql'), `CREATE DATABASE IF NOT EXISTS radio_sol_andino CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nUSE radio_sol_andino;\n${schema}\n${cab}${out.join('\n')}\nSET FOREIGN_KEY_CHECKS = 1;\n`);
+fs.writeFileSync(path.join(DIR, 'g1_radio.sql'), `CREATE DATABASE IF NOT EXISTS g1_radio CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\nUSE g1_radio;\n${schema}\n${cab}${out.join('\n')}\nSET FOREIGN_KEY_CHECKS = 1;\n`);
 console.log(`canciones ${canciones.length}, artistas ${artistas.size}, emisiones ${emis.length}, pedidos ${ped.length}, escuchas ${esc.length}, audiencia ${conc.size}`);

@@ -1705,10 +1705,10 @@ INSERT INTO roles (id,nombre) VALUES
 (1,'administrador'),
 (2,'operador');
 INSERT INTO usuarios (id,nombre,correo,clave_hash,rol_id,conductor_id) VALUES
-(1,'Emilio Paniagua','admin@solandino.pe','$2b$10$wpNDfOJ4miLOivsNIgxD2.DURHNfbO.ux6JrdnKffB1oMsgXJwqXm',1,6),
-(2,'Jeancarlos Barauna','jeancarlos@solandino.pe','$2b$10$dQ816XnpBNZkOeZN4kDXbuhDvG1FKMmkPU5bps13nA5xr0.UCOlZu',1,7),
-(3,'Ana López','operador@solandino.pe','$2b$10$5.kHJNjm9dBrlCR.NO0d.u2C/BF8YmW5UJn0yVF02uAfb4.dOsrmu',2,1),
-(4,'Lucía Ccahuana','lucia@solandino.pe','$2b$10$5C1RFoLx8OndiHeJMkNPdOSDS7XpwaR66pr9xZEZE1HWiiSQwGz2u',2,2);
+(1,'Emilio Paniagua','admin@solandino.pe','$2b$10$NLuUbeZNtyUtk1w0o1aynuPONe6griqoiaSNE/A6JS.KHjCbjqype',1,6),
+(2,'Jeancarlos Barauna','jeancarlos@solandino.pe','$2b$10$jM4Qwa4R.bl5ik9q0PGxGebECwwqwv442eZ1kBdlHM29Nx6aoJ1YG',1,7),
+(3,'Ana López','operador@solandino.pe','$2b$10$sgoVb/cUQ5SjUC05zCt/ZeIp1coEhw25FtQP425r.CvrDKhYOkp2m',2,1),
+(4,'Lucía Ccahuana','lucia@solandino.pe','$2b$10$ay8MwGFOY.Dw/uJ26b2cR.sTr7hPoHbF4zkqz109GmfjyQ0sFCxeC',2,2);
 INSERT INTO emisiones (tipo,cancion_id,pauta_id,programa_id,usuario_id,inicio,duracion_s) VALUES
 ('paso',NULL,NULL,2,NULL,'2026-11-02 16:00:00',0),
 ('cancion',877,NULL,2,4,'2026-11-02 16:00:00',142),

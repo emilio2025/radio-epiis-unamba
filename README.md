@@ -13,13 +13,25 @@ Sistema web completo de una radio: AutoDJ real, biblioteca de 1000 canciones en 
 | Tailwind CSS | 4 (plugin de Vite, sin `tailwind.config.js`) |
 | Node.js | 24 |
 | Flowbite | 4 (ventanas modales y menús) |
+| MySQL | 8 · base `g1_radio` |
+
+## Puertos
+
+| Servicio | Puerto | Dirección |
+|---|---|---|
+| Frontend (Astro + PWA) | **4321** | http://localhost:4321 |
+| Backend (API REST Node.js) | **3001** | http://localhost:3001/api/salud |
+| MySQL | **3306** | base `g1_radio` |
+
+El navegador solo usa el 4321; las llamadas a `/api/*` se reenvían al backend del 3001 (proxy inverso en `server.mjs`).
+Los puertos se cambian en `.env` (`PORT`, `API_PORT`, `DB_PORT`).
 
 ## Cómo instalarlo (Windows)
 
 Requisitos: **Node.js 24** y **MySQL 8** (MySQL Installer, XAMPP o Laragon) encendido.
 
 1. Doble clic en **`instalar.bat`**. La primera vez abre el archivo `.env`: escribe la contraseña de tu MySQL en `DB_PASSWORD`, guarda y cierra.
-   El instalador hace `npm install`, crea la base `radio_sol_andino` con **1000 canciones** y datos de 30 días, y construye la app.
+   El instalador hace `npm install`, crea la base `g1_radio` con **1000 canciones** y datos de 30 días, y construye la app.
 2. Doble clic en **`iniciar.bat`** → se abre http://localhost:4321
 
 Usuarios de prueba:
@@ -36,7 +48,7 @@ Página pública para oyentes (sin cuenta): http://localhost:4321/escuchar
 ```bash
 cp .env.example .env      # y completa DB_PASSWORD
 npm install
-npm run db:instalar       # crea la base y carga los datos (o importa database/radio_sol_andino.sql en phpMyAdmin)
+npm run db:instalar       # crea la base y carga los datos (o importa database/g1_radio.sql en phpMyAdmin)
 npm run build
 npm start                 # http://localhost:4321
 ```
@@ -49,8 +61,8 @@ y el chequeo de salud `/api/salud`. En el servicio de la app hay que agregar la 
 ## Arquitectura
 
 - **Frontend**: Astro 6 (SSR) + Tailwind CSS 4 + Flowbite. Islas de script por página en `src/scripts/`.
-- **Backend / API REST**: endpoints de Astro en `src/pages/api/` (Node.js 24), servidos por `server.mjs` (Express + gzip).
-- **Base de datos**: MySQL 8 (`database/schema.sql`, 21 tablas). Datos generados por `database/generar_seed.mjs`.
+- **Backend / API REST**: endpoints en `src/pages/api/` (Node.js 24), servidos por `server.mjs` en el puerto 3001 (Express + gzip); el frontend en el 4321 los reenvía.
+- **Base de datos**: MySQL 8, base `g1_radio` (`database/schema.sql`, 21 tablas). Datos generados por `database/generar_seed.mjs`.
 - **AutoDJ**: `src/lib/radio.ts` decide qué suena y desde qué segundo, igual para todos; cada canción queda en `emisiones`.
 - **Audio**: 41 pistas propias en `public/audio/` (generadas con `database/generar_audios.py`, sin derechos de terceros).
 - **PWA**: `public/manifest.webmanifest` + `public/sw.js` (caché de páginas, API y audio) + cola sin red en IndexedDB (`src/scripts/api.ts`).

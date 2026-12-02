@@ -14,7 +14,7 @@ export const pool = url
   ? mysql.createPool({ uri: url, ssl, connectionLimit: 10, timezone: 'Z', dateStrings: true, charset: 'utf8mb4', decimalNumbers: true, allowPublicKeyRetrieval: true })
   : mysql.createPool({
       host: env('DB_HOST') ?? '127.0.0.1', port: Number(env('DB_PORT') ?? 3306),
-      user: env('DB_USER') ?? 'root', password: env('DB_PASSWORD') ?? '', database: env('DB_NAME') ?? 'radio_sol_andino',
+      user: env('DB_USER') ?? 'root', password: env('DB_PASSWORD') ?? '', database: env('DB_NAME') ?? 'g1_radio',
       ssl, connectionLimit: 10, timezone: 'Z', dateStrings: true, charset: 'utf8mb4', decimalNumbers: true, allowPublicKeyRetrieval: true,
     });
 
