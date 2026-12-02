@@ -21,6 +21,9 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
   ctx.locals.usuario = usuario;
   if (esPublica(p, m)) return next();
   if (!usuario) {
+    // Un oyente que abre la dirección principal (o la app instalada) va directo a escuchar la radio;
+    // el personal entra a la cabina con el botón «Cabina» de esa página.
+    if (p === '/') return ctx.redirect('/escuchar');
     if (p.startsWith('/api')) return new Response(JSON.stringify({ error: 'Tu sesión terminó', detalle: 'Vuelve a ingresar para continuar.' }), { status: 401, headers: { 'Content-Type': 'application/json' } });
     return ctx.redirect(`/login?vuelta=${encodeURIComponent(p)}`);
   }

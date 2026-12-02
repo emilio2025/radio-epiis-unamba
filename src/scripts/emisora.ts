@@ -20,16 +20,16 @@ export const alCambiar = (fn: (a: Ahora, cambio: boolean) => void) => { oyentes.
 export const actual = () => estado;
 export const segundo = () => (estado ? Math.max(0, (Date.now() + desfase - estado.actual.inicio) / 1000) : 0);
 
-function aplicar(a: Ahora) {
+function aplicar(a: Ahora, rtt = 0) {
   const cambio = !!estado && estado.actual.id !== a.actual.id;
-  desfase = a.servidor - Date.now();
+  desfase = a.servidor + rtt / 2 - Date.now();   // reloj del servidor, compensando la mitad del viaje de red
   estado = a;
   oyentes.forEach((fn) => fn(a, cambio));
   if (reproduciendo) cargarAudio();
 }
 
 export async function sincronizar() {
-  try { aplicar(await api<Ahora>('/api/ahora')); }
+  try { const t0 = Date.now(); const a = await api<Ahora>('/api/ahora'); aplicar(a, Date.now() - t0); }
   catch {
     // Sin servidor: se avanza localmente con la cola conocida
     if (estado && segundo() >= estado.actual.duracion && estado.siguientes.length) {
@@ -53,13 +53,19 @@ export async function adelantar(cancionId: number) {
 let audio: HTMLAudioElement | null = null, reproduciendo = false, cargado = 0;
 function cargarAudio() {
   if (!estado) return;
-  audio ??= Object.assign(new Audio(), { preload: 'auto' });
+  if (!audio) {
+    audio = Object.assign(new Audio(), { preload: 'auto' });
+    // Al terminar la canción se pide la siguiente al instante (con la pantalla del celular apagada
+    // los temporizadores se frenan, así que no se puede esperar al reloj de la página)
+    audio.addEventListener('ended', () => sincronizar());
+  }
   aplicarVol();
   if (cargado !== estado.actual.id || audio.src.indexOf(estado.actual.audio) < 0) {
     cargado = estado.actual.id;
     audio.src = `/audio/${estado.actual.audio}`;
   }
-  const ir = () => { if (!audio) return; const s = segundo(); if (Math.abs(audio.currentTime - s) > 1.5) audio.currentTime = Math.min(s, Math.max(0, (audio.duration || 999) - 0.3)); };
+  // Todos los oyentes en el mismo segundo: si este reproductor se adelantó o atrasó más de 0,8 s, se corrige
+  const ir = () => { if (!audio) return; const s = segundo(); if (Math.abs(audio.currentTime - s) > 0.8) audio.currentTime = Math.min(s, Math.max(0, (audio.duration || 999) - 0.3)); };
   if (audio.readyState >= 1) ir(); else audio.addEventListener('loadedmetadata', ir, { once: true });
   audio.play().catch(() => {});
 }
