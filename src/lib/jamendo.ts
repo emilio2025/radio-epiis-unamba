@@ -4,6 +4,7 @@
 // Se guarda el crédito y la licencia de cada una en subidas/jamendo.json (obligatorio en CC BY).
 import fs from 'node:fs';
 import path from 'node:path';
+import { uno, ejecutar } from './db';
 
 const env = (k: string) => (import.meta.env?.[k] as string | undefined) ?? process.env[k];
 export const jamendoConfigurado = () => !!env('JAMENDO_CLIENT_ID');
@@ -24,7 +25,7 @@ export async function buscarJamendo(): Promise<PistaJamendo[]> {
   for (const [genero, tag, cuantas] of GENEROS_JAMENDO) {
     const q = new URLSearchParams({ client_id: cid, format: 'json', limit: '60', lang: 'es', vocalinstrumental: 'vocal', tags: tag,
       boost: 'popularity_total', include: 'licenses', audiodlformat: 'mp32' });
-    const r = await fetch(`https://api.jamendo.com/v3.0/tracks/?${q}`, { signal: AbortSignal.timeout(20000) });
+    const r = await fetch(`${env('JAMENDO_API') ?? 'https://api.jamendo.com'}/v3.0/tracks/?${q}`, { signal: AbortSignal.timeout(20000) });
     const j = (await r.json()) as { headers: { status: string; error_message: string }; results: any[] };
     if (j.headers?.status !== 'success') throw new Error(`Jamendo: ${j.headers?.error_message || r.status}`);
     let n = 0;
@@ -62,3 +63,18 @@ export function guardarCreditos(lista: PistaJamendo[]) {
   fs.writeFileSync(CREDITOS, JSON.stringify([...ya, ...lista.filter((x) => !ids.has(x.id))].map(({ url, ...r }) => r), null, 1));
 }
 export const creditosJamendo = (): Omit<PistaJamendo, 'url'>[] => (fs.existsSync(CREDITOS) ? JSON.parse(fs.readFileSync(CREDITOS, 'utf8')) : []);
+
+/** Registra la canción en el catálogo de MySQL (motor propio, página Música, estadísticas) con su audio local */
+export async function registrarJamendo(p: PistaJamendo) {
+  const archivo = `jamendo/${p.id}.mp3`;
+  if (await uno('SELECT id FROM audios WHERE archivo = ?', [archivo])) return;
+  await ejecutar('INSERT IGNORE INTO generos (nombre) VALUES (?)', [p.genero]);
+  const g = await uno<{ id: number }>('SELECT id FROM generos WHERE nombre = ?', [p.genero]);
+  await ejecutar('INSERT IGNORE INTO artistas (nombre) VALUES (?)', [p.artista]);
+  const a = await uno<{ id: number }>('SELECT id FROM artistas WHERE nombre = ?', [p.artista]);
+  const au = await ejecutar('INSERT INTO audios (archivo, duracion_s, bpm, lufs) VALUES (?, ?, 0, -14)', [archivo, p.duracion]);
+  const c = await ejecutar('INSERT INTO canciones (titulo, artista_id, genero_id, audio_id) VALUES (?, ?, ?, ?)', [p.titulo, a!.id, g!.id, au.insertId]);
+  await ejecutar("INSERT IGNORE INTO listas (nombre, tono, hora_ini, hora_fin, activa) VALUES (?, 'violet', '00:00', '23:59:59', 1)", [`${p.genero} EPIIS`]);
+  const l = await uno<{ id: number }>('SELECT id FROM listas WHERE nombre = ?', [`${p.genero} EPIIS`]);
+  await ejecutar('INSERT IGNORE INTO lista_canciones (lista_id, cancion_id, orden) SELECT ?, ?, COALESCE(MAX(orden), 0) + 1 FROM lista_canciones WHERE lista_id = ?', [l!.id, c.insertId, l!.id]);
+}

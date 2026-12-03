@@ -47,6 +47,8 @@ async function actualizar() {
     await c.query('UPDATE pautas SET nombre = ? WHERE nombre = ?', [nuevo, viejo]);
   }
   await c.query("UPDATE usuarios SET correo = REPLACE(correo, '@solandino.pe', '@epiis.pe') WHERE correo LIKE '%@solandino.pe'");
+  // Las grabaciones antiguas de Wikimedia se retiraron (no se entendían las voces): quedan desactivadas
+  await c.query("UPDATE canciones c JOIN audios au ON au.id = c.audio_id SET c.activa = 0 WHERE au.archivo LIKE 'libre/%'");
   await registrarMusicaReal();
 }
 

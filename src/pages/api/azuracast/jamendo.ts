@@ -1,7 +1,7 @@
 // Trae música de Jamendo (en español, con voz, popular) y la sube a AzuraCast. Corre en segundo plano.
 import { seguro, json, error } from '../../../lib/http';
 import { subirAzura, azuraConfigurado } from '../../../lib/azuracast';
-import { buscarJamendo, bajarJamendo, guardarCreditos, creditosJamendo, jamendoConfigurado } from '../../../lib/jamendo';
+import { buscarJamendo, bajarJamendo, guardarCreditos, creditosJamendo, registrarJamendo, jamendoConfigurado } from '../../../lib/jamendo';
 
 const avance = { corriendo: false, fase: '', hechas: 0, total: 0, fallos: [] as string[], fin: 0 };
 
@@ -18,7 +18,7 @@ export const POST = seguro(async ({ locals }) => {
       Object.assign(avance, { total: lista.length, fase: 'Bajando y subiendo a AzuraCast…' });
       const ok = [];
       for (const p of lista) {
-        try { await subirAzura(`${p.id}.mp3`, await bajarJamendo(p), p); ok.push(p); }
+        try { await subirAzura(`${p.id}.mp3`, await bajarJamendo(p), p); await registrarJamendo(p); ok.push(p); }
         catch (e) { avance.fallos.push(`${p.titulo}: ${(e as Error).message}`); }
         avance.hechas++;
       }

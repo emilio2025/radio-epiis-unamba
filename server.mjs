@@ -121,7 +121,8 @@ web.use('/api', (req, res) => {
 });
 web.use(compression({ filter: (req, res) => !req.path.startsWith('/audio/') && compression.filter(req, res) }));
 web.use('/_astro', express.static('dist/client/_astro', { immutable: true, maxAge: '1y' }));
-web.use('/audio/subidas', express.static(SUBIDAS, { maxAge: '1h' }));   // canciones subidas en esta laptop
+web.use('/audio/subidas', express.static(SUBIDAS, { maxAge: '1h' }));
+web.use('/audio/jamendo', express.static(path.resolve('public', 'audio', 'jamendo'), { maxAge: '1h' })); // música traída de Jamendo   // canciones subidas en esta laptop
 web.use(express.static('dist/client', {
   maxAge: '1h',
   setHeaders: (res, ruta) => { if (ruta.endsWith('sw.js') || ruta.endsWith('.webmanifest')) res.setHeader('Cache-Control', 'no-cache'); },

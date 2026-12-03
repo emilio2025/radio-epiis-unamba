@@ -45,9 +45,7 @@ const ejemplo = 'AZURACAST_URL=http://localhost:8080\nAZURACAST_ESTACION=radio_s
         <section class="card flex flex-col gap-3" aria-labelledby="l-t">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 id="l-t" class="font-display text-[19px] font-bold text-hi">Listas de reproducción en AzuraCast</h2>
-            {esAdmin && <button id="cargar" type="button" class="btn-primary h-10 py-0" data-cargando="Cargando…">Cargar la música de Wikimedia</button>}
           </div>
-          <p id="carga-estado" class="text-[13px] text-muted" role="status" aria-live="polite"></p>
           <ul id="listas" class="flex flex-col gap-1.5"><li class="esqueleto-fila"><span class="esqueleto-t flex-1"></span></li></ul>
         </section>
     )}
@@ -78,17 +76,11 @@ const ejemplo = 'AZURACAST_URL=http://localhost:8080\nAZURACAST_ESTACION=radio_s
   function pintar(ls: Lista[]) {
     $('#listas')!.innerHTML = ls.map((l) => `<li class="fila flex items-center gap-3 rounded-lg px-2 py-2">
       <span class="min-w-0 flex-1"><b class="block truncate text-hi" data-no-traducir>${esc(l.name)}</b><span class="text-xs text-muted">${l.num_songs} canciones · ${fmt(l.total_length)}</span></span>
-      <button type="button" data-lista="${l.id}" class="pill ${l.is_enabled ? 'c-mint' : 'c-faint'}" ${(window as any).ES_ADMIN ? '' : 'disabled'} aria-pressed="${l.is_enabled}">${l.is_enabled ? 'Activa' : 'Desactivada'}</button></li>`).join('') || '<li class="text-sm text-muted">AzuraCast no tiene listas todavía: carga la música legal.</li>';
+      <button type="button" data-lista="${l.id}" class="pill ${l.is_enabled ? 'c-mint' : 'c-faint'}" ${(window as any).ES_ADMIN ? '' : 'disabled'} aria-pressed="${l.is_enabled}">${l.is_enabled ? 'Activa' : 'Desactivada'}</button></li>`).join('') || '<li class="text-sm text-muted">AzuraCast no tiene listas todavía: trae música de Jamendo.</li>';
     document.querySelectorAll<HTMLButtonElement>('[data-lista]').forEach((b) => (b.onclick = async () => { b.disabled = true; pintar(await api<Lista[]>('/api/azuracast/listas', { metodo: 'PUT', datos: { id: Number(b.dataset.lista) } })); }));
   }
   async function cargarListas() { try { pintar(await api<Lista[]>('/api/azuracast/listas')); } catch (e) { $('#listas')!.innerHTML = `<li class="text-sm text-coral">${esc((e as Error).message)}</li>`; } }
   if ((window as any).AZ_CONF) cargarListas();
-  const btn = $('#cargar') as HTMLButtonElement | null;
-  async function seguir() {
-    const a = await api<{ corriendo: boolean; hechas: number; total: number; fallos: string[] }>('/api/azuracast/musica');
-    $('#carga-estado')!.textContent = a.total ? `${a.corriendo ? 'Subiendo a AzuraCast…' : 'Listo:'} ${a.hechas}/${a.total} canciones${a.fallos.length ? ` · ${a.fallos.length} con error: ${a.fallos[0]}` : ''}` : '';
-    if (a.corriendo) setTimeout(seguir, 2000); else { if (btn) btn.disabled = false; cargarListas(); }
-  }
   type Jam = { corriendo: boolean; fase: string; hechas: number; total: number; fallos: string[]; configurado: boolean; creditos: { titulo: string; artista: string; genero: string; licencia: string; fuente: string }[] };
   const jbtn = $('#jamendo') as HTMLButtonElement | null;
   async function seguirJam() {
@@ -100,5 +92,4 @@ const ejemplo = 'AZURACAST_URL=http://localhost:8080\nAZURACAST_ESTACION=radio_s
   }
   if ((window as any).AZ_CONF) seguirJam();
   if (jbtn) jbtn.onclick = async () => { jbtn.disabled = true; try { await api('/api/azuracast/jamendo', { metodo: 'POST' }); seguirJam(); } catch (e) { $('#jam-estado')!.textContent = (e as Error).message; jbtn.disabled = false; } };
-  if (btn) btn.onclick = async () => { btn.disabled = true; try { await api('/api/azuracast/musica', { metodo: 'POST' }); seguir(); } catch (e) { $('#carga-estado')!.textContent = (e as Error).message; btn.disabled = false; } };
 </script>

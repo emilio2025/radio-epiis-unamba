@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "node database/descargar_musica.mjs && astro build",
+    "build": "astro build",
     "preview": "node --env-file-if-exists=.env server.mjs",
     "start": "node --env-file-if-exists=.env server.mjs",
     "db:generar": "node database/generar_seed.mjs",
