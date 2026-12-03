@@ -2,6 +2,7 @@
 import { seguro, json, error, cuerpo } from '../../../lib/http';
 import { sql, uno, ejecutar } from '../../../lib/db';
 import fs from 'node:fs';
+import { azuraConfigurado, subirAzura } from '../../../lib/azuracast';
 import path from 'node:path';
 
 const ORDEN: Record<string, string> = { titulo: 'c.titulo', artista: 'a.nombre, c.titulo', recientes: 'c.id DESC', duracion: 'au.duracion_s DESC' };
@@ -57,5 +58,11 @@ export const POST = seguro(async ({ request }) => {
     previo.push({ archivo, titulo, artista, genero: b.genero, duracion: Math.round(Number(b.duracion)), anio });
     fs.writeFileSync(cat, JSON.stringify(previo, null, 1));
   }
-  return json({ id: r.insertId, listas }, 201);
+  // Con AzuraCast conectado, la canción también se sube a su biblioteca y a su lista del género
+  let azuracast: boolean | string = false;
+  if (archivo && azuraConfigurado()) {
+    try { await subirAzura(path.basename(archivo), fs.readFileSync(path.resolve(archivo)), { titulo, artista, genero: b.genero ?? 'Huayno' }); azuracast = true; }
+    catch (e) { azuracast = (e as Error).message; }
+  }
+  return json({ id: r.insertId, listas, azuracast }, 201);
 });

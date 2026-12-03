@@ -11,6 +11,8 @@ export type Ahora = {
   programa: { nombre: string; conductor: string | null; hora_ini: string; hora_fin: string; tipo: string } | null;
   proximo: { nombre: string; conductor: string | null; hora_ini: string; hora_fin: string } | null;
   oyentes: number; en_silencio: boolean;
+  /** «azuracast»: la radio la transmite AzuraCast y se escucha su stream de Icecast; «propio»: motor de esta app */
+  motor?: 'azuracast' | 'propio'; stream?: string; vivo_azura?: string | null;
 };
 
 let estado: Ahora | null = null;
@@ -60,6 +62,12 @@ function cargarAudio() {
     audio.addEventListener('ended', () => sincronizar());
   }
   aplicarVol();
+  // Motor AzuraCast: se escucha el stream en vivo de su Icecast (ya viene sincronizado para todos)
+  if (estado.stream) {
+    if (audio.src !== estado.stream) { audio.src = estado.stream; cargado = -1; }
+    if (audio.paused) audio.play().catch(() => {});
+    return;
+  }
   if (cargado !== estado.actual.id || audio.src.indexOf(estado.actual.audio) < 0) {
     cargado = estado.actual.id;
     audio.src = `/audio/${estado.actual.audio}`;

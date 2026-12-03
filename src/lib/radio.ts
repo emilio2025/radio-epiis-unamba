@@ -4,6 +4,7 @@
 //  · Cada canción que empieza se anota en emisiones (registro de emisión real).
 //  · La lista que se usa depende del programa de la parrilla que está al aire (hora de Perú, UTC−5).
 import { sql, uno, ejecutar, pool } from './db';
+import { npAzura, streamDe, idDe, saltarAzura, olvidarNp, type NowPlaying } from './azuracast';
 
 export type Pista = { id: number; titulo: string; artista: string; genero: string; tono: string; audio: string; duracion: number };
 const PISTA = `SELECT c.id, c.titulo, a.nombre AS artista, g.nombre AS genero, g.tono, c.anio, au.archivo AS audio, au.duracion_s AS duracion
@@ -97,8 +98,63 @@ export function avanzar() {
   return enCurso;
 }
 
+/* ---------- Motor AzuraCast ---------- */
+// Cada canción que transmite AzuraCast se registra en MySQL (artista, canción y audio «azuracast/…»),
+// así aparece en la biblioteca, en el registro de emisión y en las estadísticas como cualquier otra.
+const GENEROS_CONOCIDOS = ['Huayno', 'Criolla', 'Cumbia', 'Andina', 'Jingles'];
+const idsAzura = new Map<string, number>();
+type Pasada = NonNullable<NowPlaying['now_playing']>;
+async function cancionDeAzura(p: Pasada | NowPlaying['song_history'][number]) {
+  const s = p.song, archivo = `azuracast/${s.id}`.slice(0, 80);
+  if (idsAzura.has(s.id)) return idsAzura.get(s.id)!;
+  let c = await uno<{ id: number }>('SELECT c.id FROM canciones c JOIN audios au ON au.id = c.audio_id WHERE au.archivo = ?', [archivo]);
+  if (!c) {
+    const pista = `${s.genre ?? ''} ${p.playlist ?? ''}`.toLowerCase();
+    const genero = GENEROS_CONOCIDOS.find((g) => pista.includes(g.toLowerCase())) ?? 'Andina';
+    const g = await uno<{ id: number }>('SELECT id FROM generos WHERE nombre = ?', [genero]);
+    const artista = (s.artist || 'Radio Sol Andino').slice(0, 80), titulo = (s.title || s.text || 'Sin título').slice(0, 90);
+    await ejecutar('INSERT IGNORE INTO artistas (nombre) VALUES (?)', [artista]);
+    const a = await uno<{ id: number }>('SELECT id FROM artistas WHERE nombre = ?', [artista]);
+    const au = await ejecutar('INSERT INTO audios (archivo, duracion_s, bpm, lufs) VALUES (?, ?, 0, -14)', [archivo, Math.max(1, Math.round(p.duration || 1))]);
+    c = { id: (await ejecutar('INSERT INTO canciones (titulo, artista_id, genero_id, audio_id) VALUES (?, ?, ?, ?)', [titulo, a!.id, g?.id ?? 1, au.insertId])).insertId };
+  }
+  idsAzura.set(s.id, c.id);
+  return c.id;
+}
+let ultimaPasada = 0;
+async function ahoraAzura(np: NowPlaying) {
+  const ms = Date.now(), n = np.now_playing!;
+  const actualId = await cancionDeAzura(n);
+  // Registro de emisión: una fila por canción que empezó en AzuraCast
+  if (n.played_at !== ultimaPasada) {
+    ultimaPasada = n.played_at;
+    const ini = aUTC(n.played_at * 1000).slice(0, 19);
+    if (!(await uno('SELECT id FROM emisiones WHERE tipo = \'cancion\' AND cancion_id = ? AND inicio = ?', [actualId, ini]))) {
+      const prog = await programaEn(n.played_at * 1000);
+      await ejecutar("INSERT INTO emisiones (tipo, cancion_id, programa_id, inicio, duracion_s) VALUES ('cancion', ?, ?, ?, ?)", [actualId, prog?.programa_id ?? null, ini, Math.round(n.duration)]);
+    }
+  }
+  const pista = async (p: Pasada | NowPlaying['song_history'][number]) => {
+    const id = await cancionDeAzura(p);
+    return (await uno<Pista & { anio: number | null }>(`${PISTA} WHERE c.id = ?`, [id]))!;
+  };
+  const actual = await pista(n);
+  const siguientes = np.playing_next ? [{ ...(await pista(np.playing_next)), origen: np.playing_next.is_request ? 'pedido' : 'autodj' }] : [];
+  const anteriores = await Promise.all(np.song_history.slice(0, 6).map(async (h) => ({ ...(await pista(h)), sono: h.played_at * 1000 })));
+  const prog = await programaEn(ms);
+  return {
+    servidor: ms, motor: 'azuracast' as const, stream: streamDe(np),
+    actual: { ...actual, duracion: Math.round(n.duration) || actual.duracion, lista: n.playlist ?? null, inicio: n.played_at * 1000, transcurrido: n.elapsed },
+    siguientes, anteriores, programa: prog, proximo: null,
+    oyentes: np.listeners.current, en_silencio: !np.is_online,
+    vivo_azura: np.live?.is_live ? np.live.streamer_name : null,
+  };
+}
+
 /** Lo que está sonando: pista, segundo exacto, lo que viene, programa al aire y oyentes conectados. */
 export async function ahora() {
+  const np = await npAzura();
+  if (np?.now_playing) return ahoraAzura(np);
   await avanzar();
   const e = await uno<{ cancion_id: number; inicio: string; en_silencio: number; lista: string | null }>(
     'SELECT e.cancion_id, e.inicio, e.en_silencio, l.nombre AS lista FROM estado_radio e LEFT JOIN listas l ON l.id = e.lista_id WHERE e.id = 1');
@@ -115,7 +171,7 @@ export async function ahora() {
   return {
     servidor: ms,
     actual: { ...actual, lista: e!.lista, inicio: deUTC(e!.inicio), transcurrido: Math.max(0, (ms - deUTC(e!.inicio)) / 1000) },
-    siguientes, anteriores,
+    siguientes, anteriores, motor: 'propio' as const,
     programa: prog, proximo: proximo && proximo.horario_id !== prog?.horario_id ? proximo : null,
     oyentes, en_silencio: !!e!.en_silencio,
   };
@@ -123,6 +179,12 @@ export async function ahora() {
 
 /** El operador pasa a la siguiente canción: la actual se registra con lo que realmente sonó. */
 export async function saltar(usuarioId: number) {
+  if ((await npAzura())?.now_playing) {             // con AzuraCast: le ordenamos saltar a su AutoDJ (Liquidsoap)
+    await saltarAzura();
+    await new Promise((r) => setTimeout(r, 1500));  // AzuraCast tarda un momento en actualizar lo que suena
+    olvidarNp();
+    return ahora();
+  }
   await avanzar();
   const ms = Date.now();
   const e = await uno<{ inicio: string }>('SELECT inicio FROM estado_radio WHERE id = 1');

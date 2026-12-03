@@ -160,3 +160,18 @@ Los datos son de demostración. La conexión con AzuraCast (Now Playing, parrill
 - **Atajos para una sola mano:** `M` micrófono, `N` siguiente canción, `A` AutoDJ, `I` identificación de emisora, `1`–`6` cartuchos, `/` buscador, `Alt + 1…5` módulos, `?` lista de atajos. No se activan mientras se escribe en un campo. Código: `src/scripts/atajos.ts` y `src/data/atajos.ts`.
 - **Saltar al contenido:** el primer `Tab` de cada pantalla muestra el enlace.
 - **Minimalismo funcional:** se quitaron la foto de fondo, el desenfoque de vidrio, las carátulas genéricas, los degradados y los brillos de neón.
+
+## Conexión con AzuraCast (motor de la radio)
+
+La app es la interfaz de cabina de **AzuraCast** (servidor de radio open source). Con estas variables en `.env`:
+
+```
+AZURACAST_URL=http://localhost:8080
+AZURACAST_ESTACION=radio_sol_andino
+AZURACAST_KEY=<clave API creada en AzuraCast → Mi cuenta → Claves API>
+```
+
+- El AutoDJ (Liquidsoap) e Icecast de AzuraCast emiten la música; `/escuchar` reproduce su stream real.
+- La cabina lee de `/api/nowplaying` lo que suena, lo que sigue, el historial y los oyentes, y lo registra en MySQL.
+- La cabina da órdenes: saltar canción, activar/desactivar listas y subir canciones (página **⚙ AzuraCast**).
+- Si AzuraCast no está configurado o no responde (p. ej. en Railway), la radio sigue con su motor propio.

@@ -1,0 +1,78 @@
+---
+// Conexión con AzuraCast: estado del motor, listas de reproducción (activar/desactivar) y carga de la música legal.
+import App from '../layouts/App.astro';
+import { estadoAzura } from '../lib/azuracast';
+const est: any = await estadoAzura().catch(() => ({ configurado: false }));
+const esAdmin = Astro.locals.usuario?.rol === 'administrador';
+const conf = !!est.configurado, conectado = !!est.conectado, enLinea = !!est.en_linea;
+const claveTxt = est.clave === true ? 'Válida' : est.clave === false ? 'No sirve' : conf ? 'Falta' : '—';
+const tarjetas: [string, string, boolean][] = [
+  ['Configuración', conf ? 'Lista' : 'Falta', conf],
+  ['Conexión', conectado ? 'Responde' : 'Sin respuesta', conectado],
+  ['Transmisión', enLinea ? 'Al aire' : 'Apagada', enLinea],
+  ['Clave API', claveTxt, est.clave === true],
+];
+const ejemplo = 'AZURACAST_URL=http://localhost:8080\nAZURACAST_ESTACION=radio_sol_andino\nAZURACAST_KEY=tu_clave_api';
+---
+<App title="AzuraCast" active="">
+  <section class="mx-auto flex max-w-[980px] flex-col gap-5">
+    <header>
+      <p class="label">Motor de la radio</p>
+      <h1 class="mt-1 font-display text-[26px] leading-8 font-bold text-hi">Conexión con AzuraCast</h1>
+      <p class="mt-1 max-w-[70ch] text-sm leading-5 text-muted">AzuraCast es el servidor de radio open source que hace el trabajo técnico: su AutoDJ (Liquidsoap) mezcla la música y su Icecast la transmite. Esta cabina es la interfaz sencilla para manejarlo sin saber de servidores.</p>
+    </header>
+
+    <div class="card grid gap-4 sm:grid-cols-4">
+      {tarjetas.map(([t, v, ok]) => (
+        <div><p class="label !text-muted">{t}</p><p class={`mt-1 text-[17px] font-bold ${ok ? 'text-mint' : 'text-coral'}`}>{ok ? '● ' : '○ '}{v}</p></div>
+      ))}
+    </div>
+
+    {!conf && (
+      <div class="card text-sm leading-6 text-soft">
+        <p class="font-semibold text-hi">La radio está usando su motor propio.</p>
+        <p class="mt-1">Para que la transmita AzuraCast, agrega al archivo <code class="text-aqua">.env</code> y reinicia con <b>iniciar.bat</b>:</p>
+        <pre class="mt-2 overflow-x-auto rounded-lg bg-black/40 p-3 font-mono text-[12.5px] text-mint">{ejemplo}</pre>
+      </div>
+    )}
+    {conf && est.stream && (
+          <div class="card flex flex-wrap items-center justify-between gap-3 text-sm">
+            <div class="min-w-0"><p class="label !text-muted">Estación · stream de Icecast</p><p class="truncate font-semibold text-hi" data-no-traducir>{est.estacion} · <span class="font-mono text-[12.5px] text-aqua">{est.stream}</span></p></div>
+            <a class="btn-ghost h-10 py-0" href={est.panel} target="_blank" rel="noopener">Abrir panel de AzuraCast ↗</a>
+          </div>
+    )}
+    {conf && (
+        <section class="card flex flex-col gap-3" aria-labelledby="l-t">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="l-t" class="font-display text-[19px] font-bold text-hi">Listas de reproducción en AzuraCast</h2>
+            {esAdmin && <button id="cargar" type="button" class="btn-primary h-10 py-0" data-cargando="Cargando…">Cargar la música legal (29 canciones)</button>}
+          </div>
+          <p id="carga-estado" class="text-[13px] text-muted" role="status" aria-live="polite"></p>
+          <ul id="listas" class="flex flex-col gap-1.5"><li class="esqueleto-fila"><span class="esqueleto-t flex-1"></span></li></ul>
+        </section>
+    )}
+  </section>
+  <script is:inline define:vars={{ esAdmin, conf }}>window.ES_ADMIN = esAdmin; window.AZ_CONF = conf;</script>
+</App>
+<script>
+  import { api } from '../scripts/api';
+  const $ = (s: string) => document.querySelector<HTMLElement>(s);
+  const fmt = (s: number) => `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`;
+  const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  type Lista = { id: number; name: string; is_enabled: boolean; num_songs: number; total_length: number };
+  function pintar(ls: Lista[]) {
+    $('#listas')!.innerHTML = ls.map((l) => `<li class="fila flex items-center gap-3 rounded-lg px-2 py-2">
+      <span class="min-w-0 flex-1"><b class="block truncate text-hi" data-no-traducir>${esc(l.name)}</b><span class="text-xs text-muted">${l.num_songs} canciones · ${fmt(l.total_length)}</span></span>
+      <button type="button" data-lista="${l.id}" class="pill ${l.is_enabled ? 'c-mint' : 'c-faint'}" ${(window as any).ES_ADMIN ? '' : 'disabled'} aria-pressed="${l.is_enabled}">${l.is_enabled ? 'Activa' : 'Desactivada'}</button></li>`).join('') || '<li class="text-sm text-muted">AzuraCast no tiene listas todavía: carga la música legal.</li>';
+    document.querySelectorAll<HTMLButtonElement>('[data-lista]').forEach((b) => (b.onclick = async () => { b.disabled = true; pintar(await api<Lista[]>('/api/azuracast/listas', { metodo: 'PUT', datos: { id: Number(b.dataset.lista) } })); }));
+  }
+  async function cargarListas() { try { pintar(await api<Lista[]>('/api/azuracast/listas')); } catch (e) { $('#listas')!.innerHTML = `<li class="text-sm text-coral">${esc((e as Error).message)}</li>`; } }
+  if ((window as any).AZ_CONF) cargarListas();
+  const btn = $('#cargar') as HTMLButtonElement | null;
+  async function seguir() {
+    const a = await api<{ corriendo: boolean; hechas: number; total: number; fallos: string[] }>('/api/azuracast/musica');
+    $('#carga-estado')!.textContent = a.total ? `${a.corriendo ? 'Subiendo a AzuraCast…' : 'Listo:'} ${a.hechas}/${a.total} canciones${a.fallos.length ? ` · ${a.fallos.length} con error: ${a.fallos[0]}` : ''}` : '';
+    if (a.corriendo) setTimeout(seguir, 2000); else { if (btn) btn.disabled = false; cargarListas(); }
+  }
+  if (btn) btn.onclick = async () => { btn.disabled = true; try { await api('/api/azuracast/musica', { metodo: 'POST' }); seguir(); } catch (e) { $('#carga-estado')!.textContent = (e as Error).message; btn.disabled = false; } };
+</script>

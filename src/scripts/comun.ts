@@ -335,6 +335,8 @@ function iniciar() {
   // Reproductor: sincronizado con el AutoDJ del servidor; «Escuchar» reproduce la salida real
   alCambiar((a, cambio) => {
     pintarPista(a);
+    const motor = document.getElementById('motor');
+    if (motor) { const az = a.motor === 'azuracast'; if (motor.hidden === az) { motor.hidden = !az; motor.style.display = az ? 'flex' : ''; } }
     if (cambio) $$('[data-np="titulo"], [data-np="meta"]').forEach((e) => { e.classList.remove('np-cambio'); void e.offsetWidth; e.classList.add('np-cambio'); });
   });
   iniciarEmisora();
