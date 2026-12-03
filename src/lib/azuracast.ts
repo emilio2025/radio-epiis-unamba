@@ -85,11 +85,28 @@ async function listaDeGenero(genero: string) {
   const r = await pedir<{ id: number }>(`/station/${ESTACION}/playlists`, { method: 'POST', body: JSON.stringify({ name: nombre, type: 'default', source: 'songs', order: 'shuffle', is_enabled: true, weight: 3 }) });
   return r.id;
 }
+/** Etiquetas ID3v2.3 (título, artista, género, álbum): Liquidsoap las anuncia en el stream; sin ellas
+ *  AzuraCast mostraría el nombre del archivo. Si el mp3 ya traía una etiqueta, se reemplaza. */
+export function conEtiquetas(mp3: Buffer, m: { titulo: string; artista: string; genero: string }) {
+  let audio = mp3;
+  if (mp3.subarray(0, 3).toString('latin1') === 'ID3') {
+    const t = ((mp3[6] & 127) << 21) | ((mp3[7] & 127) << 14) | ((mp3[8] & 127) << 7) | (mp3[9] & 127);
+    audio = mp3.subarray(10 + t + (mp3[5] & 0x10 ? 10 : 0));
+  }
+  const marco = (id: string, texto: string) => {
+    const datos = Buffer.concat([Buffer.from([1, 0xff, 0xfe]), Buffer.from(texto, 'utf16le')]);
+    const cab = Buffer.alloc(10); cab.write(id, 0, 'latin1'); cab.writeUInt32BE(datos.length, 4);
+    return Buffer.concat([cab, datos]);
+  };
+  const cuerpo = Buffer.concat([marco('TIT2', m.titulo), marco('TPE1', m.artista), marco('TCON', m.genero), marco('TALB', 'Radio EPIIS')]);
+  const n = cuerpo.length, cab = Buffer.from([0x49, 0x44, 0x33, 3, 0, 0, (n >> 21) & 127, (n >> 14) & 127, (n >> 7) & 127, n & 127]);
+  return Buffer.concat([cab, cuerpo, audio]);
+}
 /** Sube una canción a la biblioteca de AzuraCast con sus datos y la deja en la lista de su género (el AutoDJ ya la toca) */
 export async function subirAzura(nombre: string, datos: Buffer, m: { titulo: string; artista: string; genero: string }) {
   exigirKey();
   const f = await pedir<{ id: number }>(`/station/${ESTACION}/files`,
-    { method: 'POST', body: JSON.stringify({ path: `sol-andino/${nombre}`, file: datos.toString('base64') }) }, 180000);
+    { method: 'POST', body: JSON.stringify({ path: `sol-andino/${nombre}`, file: conEtiquetas(datos, m).toString('base64') }) }, 180000);
   const lista = await listaDeGenero(m.genero);
   await pedir(`/station/${ESTACION}/file/${f.id}`, { method: 'PUT', body: JSON.stringify({ title: m.titulo, artist: m.artista, genre: m.genero, playlists: [{ id: lista }] }) });
   olvidarNp();
