@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title Radio Sol Andino - Reiniciar datos
+title Radio EPIIS - Reiniciar datos
 echo.
 echo  ==== Reiniciar los datos de la radio ====
 echo  Vuelve a crear la base g1_radio como recien instalada (1000 canciones, parrilla y mensajes originales).

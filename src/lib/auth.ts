@@ -9,7 +9,7 @@ const DIAS = 7;
 export const COOKIE = 'sid';
 
 export async function iniciarSesion(correo: string, clave: string, cookies: AstroCookies, segura: boolean) {
-  const u = await uno<{ id: number; clave_hash: string; activo: number }>('SELECT id, clave_hash, activo FROM usuarios WHERE correo = ?', [correo.trim().toLowerCase()]);
+  const u = await uno<{ id: number; clave_hash: string; activo: number }>('SELECT id, clave_hash, activo FROM usuarios WHERE correo = ?', [correo.trim().toLowerCase().replace(/@solandino\.pe$/, '@epiis.pe')]); // los correos de antes (@solandino.pe) siguen sirviendo
   if (!u || !u.activo || !(await bcrypt.compare(clave, u.clave_hash))) return false;
   const token = randomBytes(32).toString('hex');
   await ejecutar('INSERT INTO sesiones (token, usuario_id, expira) VALUES (?, ?, UTC_TIMESTAMP() + INTERVAL ? DAY)', [token, u.id, DIAS]);

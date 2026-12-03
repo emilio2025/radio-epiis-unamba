@@ -25,7 +25,7 @@ export const QU: Record<string, string> = {
   'Además parrilla, música y sonido con 5 bandas.': 'Chaymantapas programakuna, takikuna, 5 bandayuq uyarinapas.',
   'Además procesamiento, compresor y limitador.': 'Chaymantapas procesamiento, compresor, limitadorpas.',
   'Emilio Paniagua · en turno': 'Emilio Paniagua · turnopi',
-  'Radio Sol Andino · ir a la cabina': 'Radio Sol Andino · cabinaman riy',
+  'Radio EPIIS · ir a la cabina': 'Radio EPIIS · cabinaman riy',
   'Ver oyentes': 'Uyariqkunata qaway',
   'Sonidos de la interfaz': 'Interfazpa uyarisqankuna',
   'Sonidos activados · clic para silenciar': 'Uyarisqakuna kawsachkan · upallachinapaq ñitiy',

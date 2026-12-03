@@ -2,7 +2,7 @@
   "name": "g1-sistema-radial",
   "version": "2.0.0",
   "private": true,
-  "description": "Sistema de Control y Operación Radial · Radio Sol Andino. Astro 6 + Tailwind CSS 4 + Flowbite 4.",
+  "description": "Sistema de Control y Operación Radial · Radio EPIIS. Astro 6 + Tailwind CSS 4 + Flowbite 4.",
   "type": "module",
   "engines": {
     "node": ">=24.0.0"

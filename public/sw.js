@@ -1,11 +1,11 @@
-// Service worker de Radio Sol Andino (PWA del proyecto final).
+// Service worker de Radio EPIIS (PWA del proyecto final).
 // Estrategias de caché:
 //  · Páginas (navegación): primero la red; sin red, la última copia guardada o /sin-red.
 //  · API GET (/api/…): primero la red; sin red, la última respuesta guardada (con la cabecera X-Desde-Cache).
 //  · Archivos con versión (/_astro, /iconos, fuentes): primero la caché.
 //  · Audio (/audio/*.mp3): se guarda completo la primera vez que suena y se sirve por rangos sin red.
 // Control de actualizaciones: la versión nueva espera hasta que la página pide «SALTAR_ESPERA».
-const VERSION = 'rsa-v3';
+const VERSION = 'epiis-v1';
 const ESTATICOS = `${VERSION}-estaticos`, PAGINAS = `${VERSION}-paginas`, API = `${VERSION}-api`, AUDIO = 'rsa-audio';
 const PRECARGA = ['/escuchar', '/login', '/sin-red', '/404', '/500', '/manifest.webmanifest', '/favicon.svg', '/iconos/icono-192.png', '/iconos/icono-512.png'];
 

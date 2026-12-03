@@ -11,10 +11,10 @@ const vuelta = Astro.url.searchParams.get('vuelta') ?? '/';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#05080a" />
-    <meta name="description" content="Ingreso al sistema de control y operación de Radio Sol Andino 98.7 FM, Apurímac." />
+    <meta name="description" content="Ingreso al sistema de control y operación de Radio EPIIS (UNAMBA, Abancay)." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <title>Ingresar · Radio Sol Andino</title>
+    <title>Ingresar · Radio EPIIS</title>
     <script is:inline>
       try { let t = localStorage.getItem('tema'); if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'oscuro'; document.documentElement.dataset.tema = t; } catch {}
     </script>
@@ -24,15 +24,15 @@ const vuelta = Astro.url.searchParams.get('vuelta') ?? '/';
       <div class="flex items-center gap-3">
         <Logo size={44} />
         <div>
-          <h1 class="font-display text-[22px] leading-7 font-bold tracking-[.04em] text-hi">SOL ANDINO</h1>
-          <p class="font-mono text-[11px] tracking-[.16em] text-muted">RADIO · 98.7 FM · APURÍMAC</p>
+          <h1 class="font-display text-[22px] leading-7 font-bold tracking-[.04em] text-hi">RADIO EPIIS</h1>
+          <p class="font-mono text-[11px] tracking-[.16em] text-muted">INFORMÁTICA Y SISTEMAS · UNAMBA</p>
         </div>
       </div>
       <p class="mt-6 text-[15px] leading-[22px] text-soft">Ingresa con tu cuenta para operar la cabina, la música y la parrilla.</p>
       <form id="f-login" class="mt-5 flex flex-col gap-4" novalidate>
         <label class="text-xs font-semibold text-muted">Correo
-          <input name="correo" type="email" autocomplete="username" required class="field mt-1.5" placeholder="tu.nombre@solandino.pe"
-            data-error="Escribe el correo con el que te registraron, por ejemplo operador@solandino.pe." />
+          <input name="correo" type="email" autocomplete="username" required class="field mt-1.5" placeholder="tu.nombre@epiis.pe"
+            data-error="Escribe el correo con el que te registraron, por ejemplo operador@epiis.pe." />
         </label>
         <label class="text-xs font-semibold text-muted">Contraseña
           <span class="relative mt-1.5 block">

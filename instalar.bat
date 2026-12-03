@@ -1,8 +1,8 @@
 @echo off
 chcp 65001 >nul
-title Radio Sol Andino - Instalacion
+title Radio EPIIS - Instalacion
 echo.
-echo  ==== Radio Sol Andino 98.7 FM - Instalacion ====
+echo  ==== Radio EPIIS - Instalacion ====
 echo.
 where node >nul 2>nul || (echo  [X] Falta Node.js 24. Instalalo desde https://nodejs.org y vuelve a ejecutar este archivo. & pause & exit /b 1)
 for /f "tokens=1 delims=." %%v in ('node -v') do set NODEV=%%v

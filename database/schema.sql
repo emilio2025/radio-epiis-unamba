@@ -1,5 +1,5 @@
 -- =====================================================================
--- Radio Sol Andino · Sistema de Control y Operación Radial (G1 · IHC)
+-- Radio EPIIS · Sistema de Control y Operación Radial (G1 · IHC)
 -- Esquema MySQL 8 (utf8mb4). Normalizado a 3FN.
 --   Catálogo musical : generos, artistas, audios, canciones, listas, lista_canciones
 --   Programación     : conductores, programas, horarios

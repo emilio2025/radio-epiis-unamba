@@ -14,11 +14,11 @@ const prog = await programaEn(Date.now()).catch(() => null);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#05080a" />
-    <meta name="description" content="Escucha Radio Sol Andino 98.7 FM en vivo desde Abancay, Apurímac, y envía tu saludo o pedido de canción." />
+    <meta name="description" content="Escucha Radio EPIIS en vivo, la radio de Ingeniería Informática y Sistemas de la UNAMBA (Abancay), y envía tu saludo o pedido de canción." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/iconos/icono-192.png" />
-    <title>Escuchar en vivo · Radio Sol Andino 98.7 FM</title>
+    <title>Escuchar en vivo · Radio EPIIS</title>
     <style is:global>
       /* Color de la portada según el género: tiñe el fondo de la página, como en Spotify */
       body { --c1: #ff7a3d; --c2: #5b1a24; transition: --c1 .8s; }
@@ -60,7 +60,7 @@ const prog = await programaEn(Date.now()).catch(() => null);
         <div class="flex min-w-0 items-center gap-2.5">
           <Logo size={34} />
           <div class="min-w-0">
-            <p class="font-display text-[16px] leading-5 font-bold tracking-[.04em] text-hi">SOL ANDINO <span class="font-mono text-[11px] font-semibold tracking-[.1em] text-muted">98.7 FM</span></p>
+            <p class="font-display text-[16px] leading-5 font-bold tracking-[.04em] text-hi">RADIO EPIIS <span class="font-mono text-[11px] font-semibold tracking-[.1em] text-muted">UNAMBA</span></p>
             <p class="flex items-center gap-1.5 text-[11.5px] text-muted"><span class="inline-block h-2 w-2 rounded-full bg-onair"></span>EN VIVO · <b class="font-mono text-soft" data-np="oyentes">—</b> escuchando</p>
           </div>
         </div>
@@ -77,10 +77,10 @@ const prog = await programaEn(Date.now()).catch(() => null);
       <section id="reproductor" class="flex flex-col gap-5 lg:sticky lg:top-24 lg:self-start" aria-labelledby="np-t">
         <div class="portada-caja mx-auto w-full max-w-[440px]">
           <div class="portada" data-portada aria-hidden="true">
-            <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="20" fill="#fff" />{Array.from({ length: 12 }, (_, i) => <rect x="48" y="4" width="4" height="18" rx="2" fill="#fff" transform={`rotate(${i * 30} 50 50)`} />)}</svg>
-            <span class="p-gen" data-np="genero-mayus">RADIO SOL ANDINO</span>
-            <span class="p-tit" data-np="titulo-portada" data-no-traducir>Sol Andino</span>
-            <span class="p-marca">SOL ANDINO · 98.7 FM</span>
+            <svg viewBox="0 0 100 100" fill="none"><g stroke="#fff" stroke-linecap="round" stroke-width="4"><path d="M30 32a26 26 0 0 0 0 36M70 32a26 26 0 0 1 0 36" /><path d="M18 22a40 40 0 0 0 0 56M82 22a40 40 0 0 1 0 56" opacity=".55" /><path d="M39 52v2a11 11 0 0 0 22 0v-2M50 65v8M42 75h16" /></g><rect x="43" y="22" width="14" height="33" rx="7" fill="#fff" /></svg>
+            <span class="p-gen" data-np="genero-mayus">RADIO EPIIS</span>
+            <span class="p-tit" data-np="titulo-portada" data-no-traducir>Radio EPIIS</span>
+            <span class="p-marca">RADIO EPIIS · UNAMBA</span>
             <span class="p-anio" data-np="anio" hidden></span>
           </div>
         </div>
@@ -163,7 +163,7 @@ const prog = await programaEn(Date.now()).catch(() => null);
             {musica.map((m) => <li class="min-w-0"><b class="text-hi">{m.titulo}</b> — {m.artista}{m.anio ? ` (${m.anio})` : ''} · <a class="link" href={m.fuente} target="_blank" rel="noopener">{m.licencia}</a></li>)}
           </ul>
         </details>
-        <footer class="text-center text-xs leading-5 text-muted">Radio Sol Andino · La voz de Apurímac · Abancay, Perú · <a href="/login" class="link">Cabina</a></footer>
+        <footer class="text-center text-xs leading-5 text-muted">Radio EPIIS · Ingeniería Informática y Sistemas · UNAMBA, Abancay · <a href="/login" class="link">Cabina</a></footer>
       </div>
     </main>
 
@@ -193,6 +193,8 @@ const prog = await programaEn(Date.now()).catch(() => null);
       const PALETA: Record<string, [string, string]> = {
         Huayno: ['#ff7a3d', '#6b1d2a'], Criolla: ['#e0577a', '#3a0f2e'], Cumbia: ['#9b6bff', '#1f1a55'],
         Andina: ['#19b39b', '#0b3a35'], Jingles: ['#ffc24b', '#5a3a00'],
+        Rock: ['#ff3b4e', '#2a0a12'], 'Electrónica': ['#22d3ee', '#0a1f3a'], 'Hip hop': ['#b4f548', '#1c2a08'],
+        Chiptune: ['#a78bfa', '#1e1240'], Reggae: ['#10f5a0', '#3a2a05'], Synthpop: ['#ff8a96', '#2b0f3a'], Pop: ['#ffb347', '#3a1030'],
       };
       const colores = (g: string) => PALETA[g] ?? PALETA.Huayno;
       const mini = (p: { titulo: string; genero: string }) => { const [a, b] = colores(p.genero); return `<span class="mini" style="--p1:${a};--p2:${b}" aria-hidden="true">${esc(p.titulo.trim()[0]?.toUpperCase() ?? '♪')}</span>`; };
@@ -224,7 +226,7 @@ const prog = await programaEn(Date.now()).catch(() => null);
           const h = fila(c, `${c.origen === 'pedido' ? ' · <b class="text-amber">pedido de un oyente</b>' : ''} · ${hora(t)}`); t += c.duracion * 1000; return h;
         }).join('');
         $('#anteriores').innerHTML = (a.anteriores ?? []).map((c) => fila(c, ` · ${hora(c.sono)}`)).join('') || '<li class="text-[13px] text-muted">Aún no hay historial.</li>';
-        if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: p.titulo, artist: p.artista, album: 'Radio Sol Andino 98.7 FM', artwork: [{ src: '/iconos/icono-512.png', sizes: '512x512', type: 'image/png' }] });
+        if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: p.titulo, artist: p.artista, album: 'Radio EPIIS', artwork: [{ src: '/iconos/icono-512.png', sizes: '512x512', type: 'image/png' }] });
         if (escuchando()) $('#estado').textContent = `Escuchando en vivo · «${p.titulo}»`;
       });
       iniciarEmisora();

@@ -1,5 +1,5 @@
 // Carga en AzuraCast la música legal de la radio (database/musica_libre.json → public/audio/libre/):
-// cada pieza entra a la lista «Sol Andino · <género>» con su título y artista. Corre en segundo plano.
+// cada pieza entra a la lista «EPIIS · <género>» con su título y artista. Corre en segundo plano.
 import fs from 'node:fs';
 import path from 'node:path';
 import { seguro, json, error } from '../../../lib/http';

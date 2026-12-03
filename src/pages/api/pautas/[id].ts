@@ -4,7 +4,7 @@ import { seguro, json, error } from '../../../lib/http';
 import { uno, ejecutar } from '../../../lib/db';
 import { programaEn } from '../../../lib/radio';
 
-/** «Radio Sol Andino te da la hora exacta» + «son las tres» + «y cuarto» + «de la tarde» (hora de Perú, UTC−5) */
+/** «Radio EPIIS te da la hora exacta» + «son las tres» + «y cuarto» + «de la tarde» (hora de Perú, UTC−5) */
 function piezasHora(ms: number) {
   const d = new Date(ms - 5 * 3600e3);
   let h = d.getUTCHours(), m = Math.round(d.getUTCMinutes() / 5) * 5;

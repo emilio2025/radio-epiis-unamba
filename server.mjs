@@ -1,4 +1,4 @@
-// Servidor de Radio Sol Andino (G1). Dos servicios Node.js, como pide la arquitectura del proyecto:
+// Servidor de Radio EPIIS (G1). Dos servicios Node.js, como pide la arquitectura del proyecto:
 //
 //   · Frontend  → puerto 4321 (PORT):     páginas Astro (SSR), archivos de public/ y el service worker de la PWA.
 //   · Backend   → puerto 3001 (API_PORT): API REST /api/* conectada a MySQL (g1_radio).
@@ -145,7 +145,7 @@ function tunelVivo(req, socket, head) {
 const servidorApi = api.listen(API_PORT, HOST, () => {
   const servidorWeb = web.listen(PORT, HOST, async () => {
     const url = `http://localhost:${PORT}`;
-    console.log(`\n  Radio Sol Andino (G1)`);
+    console.log(`\n  Radio EPIIS (G1)`);
     console.log(`  · Frontend (Astro):   ${url}`);
     console.log(`  · Backend (API Node): http://localhost:${API_PORT}/api/salud`);
     console.log(`  (no cierres esta ventana mientras uses la aplicación)\n`);

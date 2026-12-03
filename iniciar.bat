@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title Radio Sol Andino - Servidor
+title Radio EPIIS - Servidor
 if not exist dist\server\entry.mjs (
   echo.
   echo  [X] La aplicacion todavia no esta instalada.
@@ -9,7 +9,7 @@ if not exist dist\server\entry.mjs (
   pause
   exit /b 1
 )
-echo  Iniciando Radio Sol Andino...
+echo  Iniciando Radio EPIIS...
 set ABRIR_NAVEGADOR=1
 call npm start
 pause

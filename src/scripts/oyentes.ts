@@ -99,7 +99,7 @@ alCambiar((a) => { const k = $('#k-ahora'); if (k && ultimo) k.textContent = Str
 const bEx = $<HTMLButtonElement>('#btn-exportar')!;
 bEx.onclick = () => conCarga(bEx, 800, () => {
   const filas = [
-    ['Radio Sol Andino 98.7 FM · Reporte de audiencia', nombre], [],
+    ['Radio EPIIS · Reporte de audiencia', nombre], [],
     ['Hora', 'Oyentes'], ...datos.map((v, h) => [`${String(h).padStart(2, '0')}:00`, v]), [],
     ['Pico', ultimo?.pico?.pico ?? 0, ultimo?.pico?.hora ?? ''], ['Promedio por hora', ultimo?.promedio ?? 0], ['Escucha media (min)', ultimo?.escucha_media ?? 0], [],
     ['Canal', '%'], ...(ultimo?.canales ?? []).map((c) => [c.nombre, c.pct]), [],

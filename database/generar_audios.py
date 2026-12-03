@@ -1,4 +1,4 @@
-"""Genera las pistas de audio propias de Radio Sol Andino (sin derechos de terceros).
+"""Genera las pistas de audio propias de Radio EPIIS (sin derechos de terceros).
 
 Cada pista se sintetiza nota por nota: quena (melodía), charango o guitarra (acordes rasgueados),
 bajo y percusión, con el ritmo de su género (huayno 2/4, vals criollo 3/4, cumbia 4/4, andina instrumental).

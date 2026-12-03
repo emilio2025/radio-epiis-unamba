@@ -76,8 +76,8 @@ for (const [g, n] of Object.entries(PLAN)) {
     vistos.add(clave); agregar(t, a, g); k++;
   }
 }
-const emisora = nuevoArtista('Radio Sol Andino', 'Abancay, Apurímac');
-['ID «La voz de Apurímac»', 'ID «Sol Andino 98.7»', 'Hora exacta'].forEach((t) => agregar(t, emisora, 'Jingles'));
+const emisora = nuevoArtista('Radio EPIIS', 'Abancay, Apurímac');
+['ID «La radio de la EPIIS»', 'ID «Radio EPIIS»', 'Hora exacta'].forEach((t) => agregar(t, emisora, 'Jingles'));
 insertar('artistas', ['id', 'nombre', 'procedencia'], [...artistas].map(([n, a]) => [a.id, n, a.procedencia]));
 insertar('canciones', ['id', 'titulo', 'artista_id', 'genero_id', 'audio_id', 'anio', 'intro_s'], canciones.map((c) => [c.id, c.titulo, c.artista_id, gid[c.genero], c.audio_id, c.anio, c.intro]));
 
@@ -134,7 +134,7 @@ insertar('horarios', ['programa_id', 'dia', 'hora_ini', 'hora_fin', 'conductor_i
 const ANUNCIANTES = ['Ferretería El Sol', 'Pollería Don Lucho', 'Municipalidad de Abancay', 'Farmacia Salud+', 'Botica Santa Rosa', 'Panadería La Abanquina', 'Transportes Señor de Animas', 'Ópticas Visión Andina', 'Cooperativa Los Andes', 'Mueblería El Carpintero', 'Academia Pre UNAMBA', 'Restaurante El Mirador del Ampay', 'Agroveterinaria Pachachaca', 'Hostal Imperial Abancay', 'Librería El Estudiante', 'Grifo Santa Catalina'];
 insertar('anunciantes', ['id', 'nombre', 'contacto'], ANUNCIANTES.map((a, i) => [i + 1, a, `${uno(NOMBRES)} ${uno(APELLIDOS)} · 9${ent(10000000, 99999999)}`]));
 const PAUTAS = [
-  [1, 'Ferretería El Sol', 'CUÑA', 30, 70], [2, 'Pollería Don Lucho', 'CUÑA', 20, 50], [null, 'ID «La voz de Apurímac»', 'JINGLE', 10, 0], [3, 'Municipalidad de Abancay', 'AVISO', 45, 0],
+  [1, 'Ferretería El Sol', 'CUÑA', 30, 70], [2, 'Pollería Don Lucho', 'CUÑA', 20, 50], [null, 'ID «La radio de la EPIIS»', 'JINGLE', 10, 0], [3, 'Municipalidad de Abancay', 'AVISO', 45, 0],
   [4, 'Farmacia Salud+', 'CUÑA', 30, 70], [null, 'Hora exacta', 'AUTO', 10, 0],
   ...ANUNCIANTES.slice(4).map((a, i) => [i + 5, a, 'CUÑA', uno([20, 30, 30, 45]), uno([50, 60, 70, 80])]),
 ];
@@ -148,10 +148,10 @@ insertar('pautas', ['id', 'anunciante_id', 'nombre', 'tipo', 'duracion_s', 'audi
 /* ---------- Roles y usuarios de prueba ---------- */
 insertar('roles', ['id', 'nombre'], [[1, 'administrador'], [2, 'operador']]);
 const USUARIOS = [
-  ['Emilio Paniagua', 'admin@solandino.pe', 'Admin2026!', 1, 'Emilio Paniagua'],
-  ['Jeancarlos Barauna', 'jeancarlos@solandino.pe', 'Admin2026!', 1, 'Jeancarlos Barauna'],
-  ['Ana López', 'operador@solandino.pe', 'Operador2026!', 2, 'Ana López'],
-  ['Lucía Ccahuana', 'lucia@solandino.pe', 'Operador2026!', 2, 'Lucía Ccahuana'],
+  ['Emilio Paniagua', 'admin@epiis.pe', 'Admin2026!', 1, 'Emilio Paniagua'],
+  ['Jeancarlos Barauna', 'jeancarlos@epiis.pe', 'Admin2026!', 1, 'Jeancarlos Barauna'],
+  ['Ana López', 'operador@epiis.pe', 'Operador2026!', 2, 'Ana López'],
+  ['Lucía Ccahuana', 'lucia@epiis.pe', 'Operador2026!', 2, 'Lucía Ccahuana'],
 ];
 insertar('usuarios', ['id', 'nombre', 'correo', 'clave_hash', 'rol_id', 'conductor_id'], USUARIOS.map((u, i) => [i + 1, u[0], u[1], bcrypt.hashSync(u[2], 10), u[3], cid[u[4]]]));
 
@@ -226,7 +226,7 @@ out.push(`INSERT INTO estado_radio (id, cancion_id, inicio, lista_id) VALUES (1,
 const B = (g) => JSON.stringify([60, 250, 1000, 4000, 12000].map((f, i) => ({ f, g: g[i], q: [0.7, 0.9, 1, 1.2, 0.7][i], on: true })));
 insertar('perfiles_eq', ['nombre', 'bandas', 'al_aire'], [['Música', B([4, 2, 0, 3, -1]), 1], ['Voz clara', B([-2, 0, 3, 4, 1]), 0], ['Noticias', B([-3, 1, 2, 2, -1]), 0], ['Noche suave', B([3, 2, 0, -2, -4]), 0]]);
 
-const cab = `-- Datos de Radio Sol Andino generados por database/generar_seed.mjs (semilla fija).\n-- canciones: ${canciones.length} · emisiones: ${emis.length} · pedidos: ${ped.length} · escuchas: ${esc.length} · audiencia_hora: ${conc.size}\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS = 0;\n`;
+const cab = `-- Datos de Radio EPIIS generados por database/generar_seed.mjs (semilla fija).\n-- canciones: ${canciones.length} · emisiones: ${emis.length} · pedidos: ${ped.length} · escuchas: ${esc.length} · audiencia_hora: ${conc.size}\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS = 0;\n`;
 fs.writeFileSync(path.join(DIR, 'seed.sql'), cab + out.join('\n') + '\nSET FOREIGN_KEY_CHECKS = 1;\n');
 // Un solo archivo para importar en phpMyAdmin / MySQL Workbench: crea la base, las tablas y los datos
 const schema = fs.readFileSync(path.join(DIR, 'schema.sql'), 'utf8');

@@ -1,5 +1,5 @@
 // Conector con AzuraCast (https://www.azuracast.com), el servidor de radio open source que la interfaz
-// de Radio Sol Andino hace usable. Cuando está configurado (.env: AZURACAST_URL, AZURACAST_KEY,
+// de Radio EPIIS hace usable. Cuando está configurado (.env: AZURACAST_URL, AZURACAST_KEY,
 // AZURACAST_ESTACION), AzuraCast es el MOTOR de la radio:
 //   · su AutoDJ (Liquidsoap) elige y mezcla la música y su Icecast la transmite (stream real);
 //   · la cabina lee de su API lo que suena, lo que sigue, el historial y los oyentes;
@@ -77,9 +77,9 @@ export async function saltarAzura() {
 export type ListaAzura = { id: number; name: string; is_enabled: boolean; num_songs: number; total_length: number; type: string };
 export async function listasAzura() { exigirKey(); return pedir<ListaAzura[]>(`/station/${ESTACION}/playlists`); }
 export async function alternarListaAzura(id: number) { exigirKey(); await pedir(`/station/${ESTACION}/playlist/${id}/toggle`, { method: 'PUT' }); }
-/** Lista «Sol Andino · <género>» en AzuraCast (la crea si no existe): ahí entra la música que le subimos */
+/** Lista «EPIIS · <género>» en AzuraCast (la crea si no existe): ahí entra la música que le subimos */
 async function listaDeGenero(genero: string) {
-  const nombre = `Sol Andino · ${genero}`;
+  const nombre = `EPIIS · ${genero}`;
   const ya = (await listasAzura()).find((l) => l.name === nombre);
   if (ya) return ya.id;
   const r = await pedir<{ id: number }>(`/station/${ESTACION}/playlists`, { method: 'POST', body: JSON.stringify({ name: nombre, type: 'default', source: 'songs', order: 'shuffle', is_enabled: true, weight: 3 }) });

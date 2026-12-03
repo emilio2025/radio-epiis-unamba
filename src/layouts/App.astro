@@ -15,8 +15,8 @@ const { title, active, transporte = true } = Astro.props;
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/iconos/apple-180.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>{title} · Radio Sol Andino</title>
-    <meta name="description" content="Sistema de control y operación de Radio Sol Andino 98.7 FM (Abancay, Apurímac): cabina, música, parrilla, sonido y oyentes." />
+    <title>{title} · Radio EPIIS</title>
+    <meta name="description" content="Sistema de control y operación de Radio EPIIS (Ingeniería Informática y Sistemas · UNAMBA, Abancay): cabina, música, parrilla, sonido y oyentes." />
     <script is:inline>
       document.documentElement.dataset.cargando = 'datos'; // esqueleto de los paneles con datos (lo quita comun.ts)
       try { let t = localStorage.getItem('tema'); if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'oscuro'; document.documentElement.dataset.tema = t; } catch {}

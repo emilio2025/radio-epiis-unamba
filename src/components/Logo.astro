@@ -1,18 +1,22 @@
 ---
-// Isotipo «Sol Andino» (exportado del Figma): sol con 12 rayos y ecualizador al centro.
+// Isotipo «Radio EPIIS»: micrófono de estudio emitiendo ondas, sobre una placa con los colores de la cabina.
+// La placa evoca el botón «al aire» de una consola; el micrófono, que es un programa radial hablado.
 interface Props { size?: number }
 const { size = 40 } = Astro.props;
-const rayos = Array.from({ length: 12 }, (_, i) => i * 30);
 ---
 <svg width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden="true" class="flex-none">
   <defs>
-    <linearGradient id="sol-rayo" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFD15C" /><stop offset="1" stop-color="#FF8A3D" /></linearGradient>
-    <linearGradient id="sol-disco" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFC24B" /><stop offset="1" stop-color="#FF7A3D" /></linearGradient>
+    <linearGradient id="epiis-placa" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#10F5A0" /><stop offset="1" stop-color="#22D3EE" /></linearGradient>
   </defs>
-  {rayos.map((a) => <rect x="18.5" y="0" width="3" height="7" rx="1.5" fill="url(#sol-rayo)" transform={`rotate(${a} 20 20)`} />)}
-  <circle cx="20" cy="20" r="12" fill="url(#sol-disco)" />
-  <rect x="12" y="17" width="2.4" height="6" rx="1.2" fill="#052016" />
-  <rect x="16" y="14" width="2.4" height="12" rx="1.2" fill="#052016" />
-  <rect x="20" y="16" width="2.4" height="8" rx="1.2" fill="#052016" />
-  <rect x="24" y="15" width="2.4" height="10" rx="1.2" fill="#052016" />
+  <rect width="40" height="40" rx="11" fill="url(#epiis-placa)" />
+  <g stroke="#04140E" stroke-linecap="round" fill="none">
+    <path d="M9.6 13.5a10 10 0 0 0 0 11" stroke-width="2" opacity=".55" />
+    <path d="M30.4 13.5a10 10 0 0 1 0 11" stroke-width="2" opacity=".55" />
+    <path d="M5.6 10.5a15 15 0 0 0 0 17" stroke-width="2" opacity=".3" />
+    <path d="M34.4 10.5a15 15 0 0 1 0 17" stroke-width="2" opacity=".3" />
+    <path d="M13.8 19.5v.8a6.2 6.2 0 0 0 12.4 0v-.8" stroke-width="2.2" />
+    <path d="M20 26.6v3.6M16.2 31.2h7.6" stroke-width="2.2" />
+  </g>
+  <rect x="16.4" y="7.6" width="7.2" height="15" rx="3.6" fill="#04140E" />
+  <path d="M18 12.2h4M18 15h4M18 17.8h4" stroke="#10F5A0" stroke-width="1.1" stroke-linecap="round" opacity=".8" />
 </svg>

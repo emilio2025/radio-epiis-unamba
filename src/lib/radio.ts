@@ -1,4 +1,4 @@
-// AutoDJ de Radio Sol Andino: decide qué suena y desde qué segundo, igual para todos los oyentes.
+// AutoDJ de Radio EPIIS: decide qué suena y desde qué segundo, igual para todos los oyentes.
 //  · estado_radio guarda la canción actual y su hora de inicio (UTC, con milisegundos).
 //  · La cola siempre tiene 3 canciones por delante (así la cabina puede mostrar «lo que viene» sin adivinar).
 //  · Cada canción que empieza se anota en emisiones (registro de emisión real).
@@ -112,7 +112,7 @@ async function cancionDeAzura(p: Pasada | NowPlaying['song_history'][number]) {
     const pista = `${s.genre ?? ''} ${p.playlist ?? ''}`.toLowerCase();
     const genero = GENEROS_CONOCIDOS.find((g) => pista.includes(g.toLowerCase())) ?? 'Andina';
     const g = await uno<{ id: number }>('SELECT id FROM generos WHERE nombre = ?', [genero]);
-    const artista = (s.artist || 'Radio Sol Andino').slice(0, 80), titulo = (s.title || s.text || 'Sin título').slice(0, 90);
+    const artista = (s.artist || 'Radio EPIIS').slice(0, 80), titulo = (s.title || s.text || 'Sin título').slice(0, 90);
     await ejecutar('INSERT IGNORE INTO artistas (nombre) VALUES (?)', [artista]);
     const a = await uno<{ id: number }>('SELECT id FROM artistas WHERE nombre = ?', [artista]);
     const au = await ejecutar('INSERT INTO audios (archivo, duracion_s, bpm, lufs) VALUES (?, ?, 0, -14)', [archivo, Math.max(1, Math.round(p.duration || 1))]);

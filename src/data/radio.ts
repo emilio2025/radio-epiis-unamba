@@ -1,7 +1,7 @@
-// Datos de demostración de Radio Sol Andino (los mismos que aparecen en el prototipo de Figma).
+// Datos de demostración de Radio EPIIS (los mismos que aparecen en el prototipo de Figma).
 // Cuando se conecte AzuraCast, estos valores salen de su API (Now Playing, Schedule, Listeners).
 
-export const ESTACION = { nombre: 'SOL ANDINO', lema: 'RADIO · 98.7 FM · APURÍMAC', oyentes: 128, variacion: '▲12 %' };
+export const ESTACION = { nombre: 'RADIO EPIIS', lema: 'INFORMÁTICA Y SISTEMAS · UNAMBA', oyentes: 128, variacion: '▲12 %' };
 
 // Publicidad del día (formatos regionales: fecha, hora y soles)
 export const PUBLICIDAD = { emitidas: 18, programadas: 24, tarifa: 70, ultima: '10:38', proxima: '10:45' };
@@ -14,7 +14,7 @@ export type Tono = 'mint' | 'aqua' | 'amber' | 'coral' | 'violet' | 'faint';
 export const PAUTA: { nombre: string; tipo: string; dur: number; tono: Tono }[] = [
   { nombre: 'Ferretería El Sol', tipo: 'CUÑA', dur: 30, tono: 'amber' },
   { nombre: 'Pollería Don Lucho', tipo: 'CUÑA', dur: 20, tono: 'amber' },
-  { nombre: 'ID «La voz de Apurímac»', tipo: 'JINGLE', dur: 10, tono: 'mint' },
+  { nombre: 'ID «La radio de la EPIIS»', tipo: 'JINGLE', dur: 10, tono: 'mint' },
   { nombre: 'Municipalidad de Abancay', tipo: 'AVISO', dur: 45, tono: 'aqua' },
   { nombre: 'Farmacia Salud+', tipo: 'CUÑA', dur: 30, tono: 'amber' },
   { nombre: 'Hora exacta', tipo: 'AUTO', dur: 10, tono: 'violet' },
@@ -42,14 +42,14 @@ export const CANCIONES = [
   { titulo: 'La flor de la canela', artista: 'Chabuca Granda', genero: 'Criolla', dur: '3:20' },
   { titulo: 'Cariñito', artista: 'Los Hijos del Sol', genero: 'Cumbia', dur: '3:05' },
   { titulo: 'Ferretería El Sol', artista: 'Cuña comercial · 30 s', genero: 'Cuñas', dur: '0:30' },
-  { titulo: 'ID «La voz de Apurímac»', artista: 'Identificación de emisora', genero: 'Jingles', dur: '0:10' },
+  { titulo: 'ID «La radio de la EPIIS»', artista: 'Identificación de emisora', genero: 'Jingles', dur: '0:10' },
 ];
 
 // Nivel avanzado: metadatos técnicos de cada pista (BPM, sonoridad integrada, intro hablable)
 export const TECNICO: Record<string, [number, number, string]> = {
   'Valicha': [118, -13.2, '0:08'], 'Adiós pueblo de Ayacucho': [104, -14.6, '0:11'], 'Flor de retama': [96, -15.1, '0:06'],
   'Vírgenes del Sol': [126, -12.8, '0:09'], 'Ojos azules': [112, -13.9, '0:05'], 'La flor de la canela': [100, -16.2, '0:12'],
-  'Cariñito': [132, -11.7, '0:07'], 'Ferretería El Sol': [0, -14.0, '—'], 'ID «La voz de Apurímac»': [0, -12.5, '—'],
+  'Cariñito': [132, -11.7, '0:07'], 'Ferretería El Sol': [0, -14.0, '—'], 'ID «La radio de la EPIIS»': [0, -12.5, '—'],
 };
 // Nivel avanzado: puntos de montaje del servidor Icecast
 export const MONTAJES: [string, string, number, string][] = [
@@ -63,7 +63,7 @@ export const LISTAS: { nombre: string; detalle: string; tono: Tono; activa: bool
   { nombre: 'Huaynos de oro', detalle: '16:00 – 18:00 · 88 canciones', tono: 'amber', activa: true },
   { nombre: 'Noche suave', detalle: '22:00 – 06:00 · 120 canciones', tono: 'violet', activa: false },
 ];
-export const ORDEN = ['Valicha', 'Adiós pueblo de Ayacucho', 'Flor de retama', 'ID «La voz de Apurímac»'];
+export const ORDEN = ['Valicha', 'Adiós pueblo de Ayacucho', 'Flor de retama', 'ID «La radio de la EPIIS»'];
 
 export const DIAS = ['Lun 19', 'Mar 20', 'Mié 21', 'Jue 22', 'Vie 23', 'Sáb 24', 'Dom 25'];
 export const PARRILLA: { ini: string; fin: string; programa: string; conductor: string; tipo: string; tTono: Tono; estado: string; eTono: Tono }[] = [

@@ -1,4 +1,4 @@
-# Sistema de Control y Operación Radial · Radio Sol Andino
+# Sistema de Control y Operación Radial · Radio EPIIS
 
 Grupo 1 (G1 NOOBMASTER) · Interacción Humano Computador · UNAMBA
 Jhosep Emilio Paniagua Ferrel · Jeancarlos David Barauna Lucana
@@ -38,8 +38,8 @@ Usuarios de prueba:
 
 | Rol | Correo | Contraseña |
 |---|---|---|
-| Administrador | admin@solandino.pe | Admin2026! |
-| Operador | operador@solandino.pe | Operador2026! |
+| Administrador | admin@epiis.pe | Admin2026! |
+| Operador | operador@epiis.pe | Operador2026! |
 
 Página pública para oyentes (sin cuenta): http://localhost:4321/escuchar
 

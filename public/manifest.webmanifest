@@ -1,7 +1,7 @@
 {
-  "name": "Radio Sol Andino 98.7 FM · Control y Operación",
-  "short_name": "Sol Andino",
-  "description": "Cabina, música, parrilla y oyentes de Radio Sol Andino (Abancay, Apurímac). Funciona sin conexión.",
+  "name": "Radio EPIIS · Control y Operación",
+  "short_name": "Radio EPIIS",
+  "description": "Cabina, música, parrilla y oyentes de Radio EPIIS (UNAMBA, Abancay). Funciona sin conexión.",
   "lang": "es-PE",
   "id": "/",
   "start_url": "/?origen=app",

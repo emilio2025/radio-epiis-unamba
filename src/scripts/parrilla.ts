@@ -338,8 +338,8 @@ $$<HTMLButtonElement>('[data-exportar]').forEach((b) => b.addEventListener('clic
       ...lista.map((p) => [DIAS[p.dia], p.ini, p.fin, p.programa, p.conductor || 'sin conductor', p.tipo].map(q).join(','))].join('\r\n'));
   } else {
     const t = (d: number, h: string) => `${fechaDia(d)}T${h.replace(':', '')}00`;
-    bajar('parrilla-radio-sol-andino.ics', 'text/calendar;charset=utf-8', ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Radio Sol Andino//Parrilla//ES',
-      ...lista.flatMap((p) => ['BEGIN:VEVENT', `UID:parrilla-${p.id}-${fechaDia(p.dia)}@solandino`, `DTSTAMP:${t(0, '00:00')}`,
+    bajar('parrilla-radio-epiis.ics', 'text/calendar;charset=utf-8', ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Radio EPIIS//Parrilla//ES',
+      ...lista.flatMap((p) => ['BEGIN:VEVENT', `UID:parrilla-${p.id}-${fechaDia(p.dia)}@epiis`, `DTSTAMP:${t(0, '00:00')}`,
         `DTSTART;TZID=America/Lima:${t(p.dia, p.ini)}`, `DTEND;TZID=America/Lima:${t(p.dia, p.fin)}`, `SUMMARY:${p.programa}`,
         `DESCRIPTION:Conductor: ${p.conductor || 'sin conductor'}`, 'END:VEVENT']),
       'END:VCALENDAR'].join('\r\n'));

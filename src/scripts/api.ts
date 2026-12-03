@@ -1,4 +1,4 @@
-// Cliente de la API REST de Radio Sol Andino.
+// Cliente de la API REST de Radio EPIIS.
 //  · GET: si no hay red, el service worker responde con la última copia guardada (consulta sin conexión).
 //  · Escrituras: si no hay red, se guardan en IndexedDB (cola «pendientes») y se envían solas al volver.
 //  · 401 → vuelve al login; 400/403/404/409 → error con mensaje humanizado del servidor (ErrorApi).
