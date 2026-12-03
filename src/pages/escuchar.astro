@@ -195,6 +195,7 @@ const prog = await programaEn(Date.now()).catch(() => null);
         Andina: ['#19b39b', '#0b3a35'], Jingles: ['#ffc24b', '#5a3a00'],
         Rock: ['#ff3b4e', '#2a0a12'], 'Electrónica': ['#22d3ee', '#0a1f3a'], 'Hip hop': ['#b4f548', '#1c2a08'],
         Chiptune: ['#a78bfa', '#1e1240'], Reggae: ['#10f5a0', '#3a2a05'], Synthpop: ['#ff8a96', '#2b0f3a'], Pop: ['#ffb347', '#3a1030'],
+        Latina: ['#ff7a6b', '#3a0f14'], Salsa: ['#ffc24b', '#4a1405'], 'Reggaetón': ['#c084fc', '#1a0b33'], Balada: ['#8fd3ff', '#0d2440'],
       };
       const colores = (g: string) => PALETA[g] ?? PALETA.Huayno;
       const mini = (p: { titulo: string; genero: string }) => { const [a, b] = colores(p.genero); return `<span class="mini" style="--p1:${a};--p2:${b}" aria-hidden="true">${esc(p.titulo.trim()[0]?.toUpperCase() ?? '♪')}</span>`; };

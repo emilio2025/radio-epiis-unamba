@@ -45,11 +45,26 @@ const ejemplo = 'AZURACAST_URL=http://localhost:8080\nAZURACAST_ESTACION=radio_s
         <section class="card flex flex-col gap-3" aria-labelledby="l-t">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 id="l-t" class="font-display text-[19px] font-bold text-hi">Listas de reproducción en AzuraCast</h2>
-            {esAdmin && <button id="cargar" type="button" class="btn-primary h-10 py-0" data-cargando="Cargando…">Cargar la música legal (29 canciones)</button>}
+            {esAdmin && <button id="cargar" type="button" class="btn-primary h-10 py-0" data-cargando="Cargando…">Cargar la música de Wikimedia</button>}
           </div>
           <p id="carga-estado" class="text-[13px] text-muted" role="status" aria-live="polite"></p>
           <ul id="listas" class="flex flex-col gap-1.5"><li class="esqueleto-fila"><span class="esqueleto-t flex-1"></span></li></ul>
         </section>
+    )}
+    {conf && (
+      <section class="card flex flex-col gap-3" aria-labelledby="j-t">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h2 id="j-t" class="font-display text-[19px] font-bold text-hi">Música de Jamendo</h2>
+            <p class="mt-0.5 max-w-[70ch] text-[13px] leading-5 text-muted">Canciones con voz en español, las más escuchadas de cada género (pop, rock, latina, reggaetón, balada…). Son de artistas independientes con licencia Creative Commons: se guarda el crédito de cada una.</p>
+          </div>
+          {esAdmin && <button id="jamendo" type="button" class="btn-primary h-10 py-0">Traer música de Jamendo</button>}
+        </div>
+        <p id="jam-estado" class="text-[13px] text-muted" role="status" aria-live="polite"></p>
+        <details class="text-sm"><summary class="cursor-pointer text-soft">Créditos y licencias (<span id="jam-n">0</span>)</summary>
+          <ul id="jam-creditos" class="mt-2 flex max-h-72 flex-col gap-1 overflow-y-auto text-[12.5px] text-muted"></ul>
+        </details>
+      </section>
     )}
   </section>
   <script is:inline define:vars={{ esAdmin, conf }}>window.ES_ADMIN = esAdmin; window.AZ_CONF = conf;</script>
@@ -74,5 +89,16 @@ const ejemplo = 'AZURACAST_URL=http://localhost:8080\nAZURACAST_ESTACION=radio_s
     $('#carga-estado')!.textContent = a.total ? `${a.corriendo ? 'Subiendo a AzuraCast…' : 'Listo:'} ${a.hechas}/${a.total} canciones${a.fallos.length ? ` · ${a.fallos.length} con error: ${a.fallos[0]}` : ''}` : '';
     if (a.corriendo) setTimeout(seguir, 2000); else { if (btn) btn.disabled = false; cargarListas(); }
   }
+  type Jam = { corriendo: boolean; fase: string; hechas: number; total: number; fallos: string[]; configurado: boolean; creditos: { titulo: string; artista: string; genero: string; licencia: string; fuente: string }[] };
+  const jbtn = $('#jamendo') as HTMLButtonElement | null;
+  async function seguirJam() {
+    const a = await api<Jam>('/api/azuracast/jamendo');
+    $('#jam-estado')!.textContent = !a.configurado ? 'Falta JAMENDO_CLIENT_ID en el archivo .env.' : a.fase ? `${a.fase}${a.total ? ` ${a.hechas}/${a.total}` : ''}${a.fallos.length ? ` · ${a.fallos.length} con error: ${a.fallos[0]}` : ''}` : '';
+    if ($('#jam-n')) $('#jam-n')!.textContent = String(a.creditos.length);
+    if ($('#jam-creditos')) $('#jam-creditos')!.innerHTML = a.creditos.map((c) => `<li data-no-traducir>«${esc(c.titulo)}» · ${esc(c.artista)} · ${esc(c.genero)} · <a class="link" href="${esc(c.fuente)}" target="_blank" rel="noopener">${esc(c.licencia)}</a></li>`).join('');
+    if (a.corriendo) setTimeout(seguirJam, 2500); else { if (jbtn) jbtn.disabled = false; if (a.fase) cargarListas(); }
+  }
+  if ((window as any).AZ_CONF) seguirJam();
+  if (jbtn) jbtn.onclick = async () => { jbtn.disabled = true; try { await api('/api/azuracast/jamendo', { metodo: 'POST' }); seguirJam(); } catch (e) { $('#jam-estado')!.textContent = (e as Error).message; jbtn.disabled = false; } };
   if (btn) btn.onclick = async () => { btn.disabled = true; try { await api('/api/azuracast/musica', { metodo: 'POST' }); seguir(); } catch (e) { $('#carga-estado')!.textContent = (e as Error).message; btn.disabled = false; } };
 </script>
