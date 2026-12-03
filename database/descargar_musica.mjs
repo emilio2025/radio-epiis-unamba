@@ -10,17 +10,33 @@ const DEST = path.join(DIR, '..', 'public', 'audio', 'libre');
 const lista = JSON.parse(fs.readFileSync(path.join(DIR, 'musica_libre.json'), 'utf8'));
 fs.mkdirSync(DEST, { recursive: true });
 
+const UA = 'RadioSolAndino/2.0 (proyecto academico UNAMBA IHC; https://github.com/emilio2025/radio-sol-andino) node-fetch';
+const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+// Una canción a la vez, con pausa entre cada una. Si Wikimedia responde 429 (demasiadas peticiones)
+// se espera lo que pida (Retry-After) o cada vez más (5 s, 15 s, 30 s, 60 s) y se reintenta.
+async function bajar(m, destino) {
+  const esperas = [5, 15, 30, 60];
+  for (let intento = 0; ; intento++) {
+    const r = await fetch(m.url, { headers: { 'User-Agent': UA, 'Api-User-Agent': UA }, signal: AbortSignal.timeout(180_000) });
+    if (r.ok) { fs.writeFileSync(destino, Buffer.from(await r.arrayBuffer())); return; }
+    if ((r.status === 429 || r.status >= 500) && intento < esperas.length) {
+      const pide = Number(r.headers.get('retry-after'));
+      const s = Math.min(120, pide > 0 ? pide : esperas[intento]);
+      console.log(`  … Wikimedia pide esperar (${r.status}): reintento de «${m.titulo}» en ${s} s`);
+      await dormir(s * 1000);
+      continue;
+    }
+    throw new Error(`HTTP ${r.status}`);
+  }
+}
+
 let nuevas = 0, fallos = 0;
-await Promise.all(lista.map(async (m, i) => {
-  const destino = path.join(DEST, `${m.id}.mp3`);
-  if (fs.existsSync(destino) && fs.statSync(destino).size > 50_000) return;
-  await new Promise((r) => setTimeout(r, i * 250)); // sin apuro: Wikimedia pide no saturar
-  try {
-    const r = await fetch(m.url, { headers: { 'User-Agent': 'RadioSolAndino/2.0 (proyecto UNAMBA IHC; github.com/emilio2025/radio-sol-andino)' }, signal: AbortSignal.timeout(120_000) });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    fs.writeFileSync(destino, Buffer.from(await r.arrayBuffer()));
-    nuevas++;
-  } catch (e) { fallos++; console.warn(`  ! No se pudo bajar «${m.titulo}» (${e.message})`); }
-}));
+const faltan = lista.filter((m) => { const d = path.join(DEST, `${m.id}.mp3`); return !(fs.existsSync(d) && fs.statSync(d).size > 50_000); });
+if (faltan.length) console.log(`· Bajando ${faltan.length} canciones legales de Wikimedia Commons (una por una, puede tardar unos minutos)…`);
+for (const m of faltan) {
+  try { await bajar(m, path.join(DEST, `${m.id}.mp3`)); nuevas++; console.log(`  ✓ ${m.titulo}`); }
+  catch (e) { fallos++; console.warn(`  ! No se pudo bajar «${m.titulo}» (${e.message})`); }
+  await dormir(2500);
+}
 const hay = lista.filter((m) => fs.existsSync(path.join(DEST, `${m.id}.mp3`))).length;
-console.log(`· Música real (Wikimedia Commons): ${hay}/${lista.length} canciones${nuevas ? `, ${nuevas} descargadas ahora` : ''}${fallos ? ` · ${fallos} sin internet, se reintentará la próxima vez` : ''}`);
+console.log(`· Música real (Wikimedia Commons): ${hay}/${lista.length} canciones${nuevas ? `, ${nuevas} descargadas ahora` : ''}${fallos ? ` · ${fallos} no se bajaron: vuelve a ejecutar instalar.bat más tarde` : ''}`);
