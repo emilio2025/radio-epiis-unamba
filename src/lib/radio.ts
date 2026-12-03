@@ -107,16 +107,20 @@ type Pasada = NonNullable<NowPlaying['now_playing']>;
 async function cancionDeAzura(p: Pasada | NowPlaying['song_history'][number]) {
   const s = p.song, archivo = `azuracast/${s.id}`.slice(0, 80);
   if (idsAzura.has(s.id)) return idsAzura.get(s.id)!;
+  // Género: el que trae la canción en AzuraCast, o el de su lista «EPIIS · <género>»
+  const deLista = (p.playlist ?? '').split('·').pop()?.trim() ?? '';
+  const pista = `${s.genre ?? ''} ${p.playlist ?? ''}`.toLowerCase();
+  const genero = (s.genre?.trim() || GENEROS_CONOCIDOS.find((g) => pista.includes(g.toLowerCase())) || deLista || 'Variado').slice(0, 40);
+  await ejecutar('INSERT IGNORE INTO generos (nombre) VALUES (?)', [genero]);
+  const g = await uno<{ id: number }>('SELECT id FROM generos WHERE nombre = ?', [genero]);
+  const artista = (s.artist || 'Radio EPIIS').slice(0, 80), titulo = (s.title || s.text || 'Sin título').slice(0, 90);
+  await ejecutar('INSERT IGNORE INTO artistas (nombre) VALUES (?)', [artista]);
+  const a = await uno<{ id: number }>('SELECT id FROM artistas WHERE nombre = ?', [artista]);
   let c = await uno<{ id: number }>('SELECT c.id FROM canciones c JOIN audios au ON au.id = c.audio_id WHERE au.archivo = ?', [archivo]);
-  if (!c) {
-    const pista = `${s.genre ?? ''} ${p.playlist ?? ''}`.toLowerCase();
-    const genero = GENEROS_CONOCIDOS.find((g) => pista.includes(g.toLowerCase())) ?? 'Andina';
-    const g = await uno<{ id: number }>('SELECT id FROM generos WHERE nombre = ?', [genero]);
-    const artista = (s.artist || 'Radio EPIIS').slice(0, 80), titulo = (s.title || s.text || 'Sin título').slice(0, 90);
-    await ejecutar('INSERT IGNORE INTO artistas (nombre) VALUES (?)', [artista]);
-    const a = await uno<{ id: number }>('SELECT id FROM artistas WHERE nombre = ?', [artista]);
+  if (c) await ejecutar('UPDATE canciones SET titulo = ?, artista_id = ?, genero_id = ? WHERE id = ?', [titulo, a!.id, g!.id, c.id]); // datos al día con AzuraCast
+  else {
     const au = await ejecutar('INSERT INTO audios (archivo, duracion_s, bpm, lufs) VALUES (?, ?, 0, -14)', [archivo, Math.max(1, Math.round(p.duration || 1))]);
-    c = { id: (await ejecutar('INSERT INTO canciones (titulo, artista_id, genero_id, audio_id) VALUES (?, ?, ?, ?)', [titulo, a!.id, g?.id ?? 1, au.insertId])).insertId };
+    c = { id: (await ejecutar('INSERT INTO canciones (titulo, artista_id, genero_id, audio_id) VALUES (?, ?, ?, ?)', [titulo, a!.id, g!.id, au.insertId])).insertId };
   }
   idsAzura.set(s.id, c.id);
   return c.id;
