@@ -6,7 +6,7 @@
 import { sql, uno, ejecutar, pool } from './db';
 
 export type Pista = { id: number; titulo: string; artista: string; genero: string; tono: string; audio: string; duracion: number };
-const PISTA = `SELECT c.id, c.titulo, a.nombre AS artista, g.nombre AS genero, g.tono, au.archivo AS audio, au.duracion_s AS duracion
+const PISTA = `SELECT c.id, c.titulo, a.nombre AS artista, g.nombre AS genero, g.tono, c.anio, au.archivo AS audio, au.duracion_s AS duracion
                  FROM canciones c JOIN artistas a ON a.id = c.artista_id JOIN generos g ON g.id = c.genero_id JOIN audios au ON au.id = c.audio_id`;
 const aUTC = (ms: number) => new Date(ms).toISOString().slice(0, 23).replace('T', ' ');
 const deUTC = (s: string) => Date.parse(s.replace(' ', 'T') + 'Z');
@@ -104,6 +104,10 @@ export async function ahora() {
     'SELECT e.cancion_id, e.inicio, e.en_silencio, l.nombre AS lista FROM estado_radio e LEFT JOIN listas l ON l.id = e.lista_id WHERE e.id = 1');
   const actual = (await uno<Pista>(`${PISTA} WHERE c.id = ?`, [e!.cancion_id]))!;
   const siguientes = await sql<Pista & { origen: string }>(`${PISTA} JOIN cola q ON q.cancion_id = c.id ORDER BY q.id`);
+  // «Sonó hace poco»: las últimas canciones emitidas antes de la actual
+  const anteriores = (await sql<Pista & { inicio_e: string }>(
+    `${PISTA.replace('au.duracion_s AS duracion', 'au.duracion_s AS duracion, e.inicio AS inicio_e')} JOIN (SELECT cancion_id, inicio FROM emisiones WHERE tipo = 'cancion' AND cancion_id IS NOT NULL ORDER BY id DESC LIMIT 7) e ON e.cancion_id = c.id ORDER BY e.inicio DESC`))
+    .filter((p, i) => !(i === 0 && p.id === e!.cancion_id)).slice(0, 6).map(({ inicio_e, ...p }) => ({ ...p, sono: deUTC(inicio_e) }));
   const ms = Date.now();
   const prog = await programaEn(ms);
   const proximo = await programaEn(ms + ((prog ? Date.parse(`1970-01-01T${prog.hora_fin}Z`) - Date.parse(`1970-01-01T${peru(ms).toISOString().slice(11, 19)}Z`) : 0) + 1000));
@@ -111,7 +115,7 @@ export async function ahora() {
   return {
     servidor: ms,
     actual: { ...actual, lista: e!.lista, inicio: deUTC(e!.inicio), transcurrido: Math.max(0, (ms - deUTC(e!.inicio)) / 1000) },
-    siguientes,
+    siguientes, anteriores,
     programa: prog, proximo: proximo && proximo.horario_id !== prog?.horario_id ? proximo : null,
     oyentes, en_silencio: !!e!.en_silencio,
   };

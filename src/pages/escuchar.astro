@@ -1,6 +1,7 @@
 ---
-// Página pública de los oyentes: escuchar en vivo (sincronizado con el AutoDJ del servidor) y enviar saludos.
-// Se instala como app (PWA) en el celular o la PC.
+// Página pública de los oyentes, al estilo de un reproductor de música (tipo Spotify):
+// portada grande, controles, «A continuación» y «Sonó hace poco», saludos, y una barra mini fija abajo.
+// Todo sincronizado con el AutoDJ del servidor; se instala como app (PWA) en el celular o la PC.
 import '../styles/global.css';
 import Logo from '../components/Logo.astro';
 import { programaEn } from '../lib/radio';
@@ -8,7 +9,7 @@ import musica from '../../database/musica_libre.json';
 const prog = await programaEn(Date.now()).catch(() => null);
 ---
 <!doctype html>
-<html lang="es">
+<html lang="es" data-tema="oscuro">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -18,112 +19,225 @@ const prog = await programaEn(Date.now()).catch(() => null);
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/iconos/icono-192.png" />
     <title>Escuchar en vivo · Radio Sol Andino 98.7 FM</title>
-    <script is:inline>
-      try { let t = localStorage.getItem('tema'); if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'oscuro'; document.documentElement.dataset.tema = t; } catch {}
-    </script>
+    <style is:global>
+      /* Color de la portada según el género: tiñe el fondo de la página, como en Spotify */
+      body { --c1: #ff7a3d; --c2: #5b1a24; transition: --c1 .8s; }
+      body::before { content: ''; position: fixed; inset: 0 0 auto; height: 75vh; z-index: 0; pointer-events: none;
+        background: linear-gradient(180deg, color-mix(in oklab, var(--c1) 38%, transparent), transparent); transition: background .8s; }
+      .portada { position: relative; aspect-ratio: 1; width: 100%; overflow: hidden; border-radius: 14px; isolation: isolate;
+        background: linear-gradient(145deg, var(--p1, var(--c1)), var(--p2, var(--c2))); box-shadow: 0 24px 60px -20px rgb(0 0 0 / .75); }
+      .portada svg { position: absolute; right: -18%; top: -18%; width: 78%; opacity: .32; z-index: -1; }
+      .portada .p-gen { position: absolute; left: 7%; top: 7%; font: 700 clamp(10px, 2.6cqi, 13px)/1 var(--font-mono, monospace); letter-spacing: .2em; color: rgb(255 255 255 / .85); }
+      .portada .p-tit { position: absolute; left: 7%; right: 7%; bottom: 13%; font-weight: 800; line-height: 1.02; color: #fff; text-wrap: balance;
+        font-size: clamp(22px, 11cqi, 52px); font-family: var(--font-display, inherit); text-shadow: 0 2px 18px rgb(0 0 0 / .25); overflow-wrap: anywhere; }
+      .portada .p-marca { position: absolute; left: 7%; bottom: 6%; font: 600 clamp(9px, 2.4cqi, 12px)/1 var(--font-mono, monospace); letter-spacing: .16em; color: rgb(255 255 255 / .7); }
+      .portada .p-anio { position: absolute; right: 6%; bottom: 5.5%; border-radius: 999px; background: rgb(0 0 0 / .35); padding: .3em .7em; font: 700 clamp(9px, 2.3cqi, 12px)/1.2 var(--font-mono, monospace); color: #fff; }
+      .portada-caja { container-type: inline-size; }
+      .mini { width: 48px; height: 48px; flex: none; border-radius: 8px; background: linear-gradient(145deg, var(--p1), var(--p2)); display: grid; place-items: center;
+        font: 800 18px/1 var(--font-display, inherit); color: rgb(255 255 255 / .92); }
+      .fila { display: flex; align-items: center; gap: 12px; border-radius: 10px; padding: 7px 8px; }
+      .fila:hover { background: rgb(255 255 255 / .05); }
+      .btn-play { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 999px; background: #fff; color: #05080a; font-size: 26px;
+        transition: transform .15s; box-shadow: 0 10px 30px -10px rgb(0 0 0 / .6); }
+      .btn-play:hover { transform: scale(1.06); } .btn-play:active { transform: scale(.96); }
+      .btn-ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; color: var(--color-soft); font-size: 19px; }
+      .btn-ico:hover { color: var(--color-hi); background: rgb(255 255 255 / .07); }
+      .btn-ico[aria-pressed="true"] { color: var(--color-mint); }
+      .linea { height: 4px; border-radius: 4px; background: rgb(255 255 255 / .18); overflow: hidden; }
+      .linea > i { display: block; height: 100%; background: #fff; border-radius: 4px; transition: width .9s linear; }
+      .ecualizador { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+      .ecualizador i { width: 3px; background: var(--color-mint); border-radius: 1px; animation: eq 1s ease-in-out infinite; }
+      .ecualizador i:nth-child(2) { animation-delay: -.4s } .ecualizador i:nth-child(3) { animation-delay: -.7s }
+      @keyframes eq { 0%, 100% { height: 30% } 50% { height: 100% } }
+      @media (prefers-reduced-motion: reduce) { .ecualizador i { animation: none; height: 70%; } .linea > i { transition: none; } }
+      #barra-mini { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+    </style>
   </head>
-  <body class="min-h-dvh px-4 pt-6 pb-10">
-    <a href="#principal" class="sr-only focus:not-sr-only">Saltar al reproductor</a>
-    <header class="mx-auto flex max-w-[980px] items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <Logo size={40} />
-        <div>
-          <p class="font-display text-[19px] leading-6 font-bold tracking-[.04em] text-hi">SOL ANDINO</p>
-          <p class="font-mono text-[10.5px] tracking-[.16em] text-muted">98.7 FM · ABANCAY, APURÍMAC</p>
+  <body class="min-h-dvh pb-28">
+    <a href="#reproductor" class="sr-only focus:not-sr-only">Saltar al reproductor</a>
+    <header class="sticky top-0 z-20 bg-base/70 backdrop-blur-md" style="padding-top: env(safe-area-inset-top, 0px)">
+      <div class="mx-auto flex max-w-[1100px] items-center justify-between gap-3 px-4 py-3">
+        <div class="flex min-w-0 items-center gap-2.5">
+          <Logo size={34} />
+          <div class="min-w-0">
+            <p class="font-display text-[16px] leading-5 font-bold tracking-[.04em] text-hi">SOL ANDINO <span class="font-mono text-[11px] font-semibold tracking-[.1em] text-muted">98.7 FM</span></p>
+            <p class="flex items-center gap-1.5 text-[11.5px] text-muted"><span class="inline-block h-2 w-2 rounded-full bg-onair"></span>EN VIVO · <b class="font-mono text-soft" data-np="oyentes">—</b> escuchando</p>
+          </div>
         </div>
-      </div>
-      <div class="flex items-center gap-2">
-        <button id="instalar" type="button" class="btn-ghost h-10 !px-3.5 py-0 text-[13px]" hidden>⬇&nbsp; Instalar app</button>
-        <button type="button" data-cambiar-idioma class="btn-ghost h-10 !px-3.5 py-0 text-[13px]" aria-label="Cambiar idioma: español o quechua">🌐 <span data-idioma-corto data-no-traducir>ES</span></button>
-        <a href="/login" class="btn-ghost h-10 !px-3.5 py-0 text-[13px]">Cabina</a>
+        <div class="flex flex-none items-center gap-1.5">
+          <button id="instalar" type="button" class="btn-ghost h-9 !px-3 py-0 text-[12.5px]" hidden>⬇&nbsp;Instalar</button>
+          <button type="button" data-cambiar-idioma class="btn-ghost h-9 !px-3 py-0 text-[12.5px]" aria-label="Cambiar idioma: español o quechua">🌐 <span data-idioma-corto data-no-traducir>ES</span></button>
+          <a href="/login" class="btn-ghost h-9 !px-3 py-0 text-[12.5px] max-sm:hidden">Cabina</a>
+        </div>
       </div>
     </header>
 
-    <main id="principal" class="mx-auto mt-6 grid max-w-[980px] gap-4 lg:grid-cols-[1.35fr_1fr]">
+    <main class="relative z-10 mx-auto grid max-w-[1100px] gap-8 px-4 pt-4 lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)] lg:gap-12 lg:pt-8">
       <!-- REPRODUCTOR -->
-      <section class="card flex flex-col gap-5 p-7 max-sm:p-5" aria-labelledby="np-t">
-        <div class="flex items-center justify-between gap-3">
-          <span class="pill c-coral">EN VIVO</span>
-          <span class="text-xs text-muted"><b class="font-mono text-hi" data-np="oyentes">—</b> escuchando en la web</span>
-        </div>
-        <p id="vivo-aviso" class="region flex items-center gap-2 px-4 py-2.5 text-[13.5px] leading-5 font-semibold text-coral" role="status" aria-live="polite" hidden></p>
-        <div class="flex items-center gap-5 max-sm:flex-col max-sm:items-start">
-          <button id="play" type="button" class="grid h-[88px] w-[88px] flex-none place-items-center rounded-full bg-mint text-[34px] text-ink shadow-[0_10px_30px_-8px] shadow-mint/60 transition hover:scale-[1.04] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-mint"
-            aria-pressed="false" aria-label="Escuchar la radio en vivo"><span aria-hidden="true" id="play-ico">▶</span></button>
-          <div class="min-w-0 flex-1">
-            <p class="label">Suena ahora</p>
-            <h1 id="np-t" class="mt-1 font-display text-[26px] leading-[32px] font-semibold text-balance text-hi" data-np="titulo"><span class="esqueleto-t w-56">Cargando…</span></h1>
-            <p class="mt-1 text-[14px] leading-5 text-soft" data-np="meta-corta">&nbsp;</p>
+      <section id="reproductor" class="flex flex-col gap-5 lg:sticky lg:top-24 lg:self-start" aria-labelledby="np-t">
+        <div class="portada-caja mx-auto w-full max-w-[440px]">
+          <div class="portada" data-portada aria-hidden="true">
+            <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="20" fill="#fff" />{Array.from({ length: 12 }, (_, i) => <rect x="48" y="4" width="4" height="18" rx="2" fill="#fff" transform={`rotate(${i * 30} 50 50)`} />)}</svg>
+            <span class="p-gen" data-np="genero-mayus">RADIO SOL ANDINO</span>
+            <span class="p-tit" data-np="titulo-portada" data-no-traducir>Sol Andino</span>
+            <span class="p-marca">SOL ANDINO · 98.7 FM</span>
+            <span class="p-anio" data-np="anio" hidden></span>
           </div>
         </div>
+
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <h1 id="np-t" class="truncate font-display text-[24px] leading-[30px] font-bold text-hi" data-np="titulo" data-no-traducir><span class="esqueleto-t w-56">Cargando…</span></h1>
+            <p class="truncate text-[15px] leading-6 text-soft" data-np="artista" data-no-traducir>&nbsp;</p>
+          </div>
+          <button id="fav" type="button" class="btn-ico flex-none text-[22px]" aria-pressed="false" aria-label="Guardar en tus favoritas">♡</button>
+        </div>
+
         <div>
-          <div class="bar" role="progressbar" aria-label="Avance de la canción"><i data-np="barra" style="width:0"></i></div>
+          <div class="linea" role="progressbar" aria-label="Avance de la canción" aria-valuemin="0" aria-valuemax="100"><i data-np="barra" style="width:0"></i></div>
           <div class="mt-1.5 flex justify-between font-mono text-[12px] text-muted tabular-nums"><span data-np="trans">0:00</span><span data-np="dur">0:00</span></div>
         </div>
-        <label class="flex items-center gap-3 text-xs font-semibold text-muted">Volumen
-          <input id="vol" type="range" min="0" max="100" value="85" class="proc flex-1" style="--p:85%" aria-label="Volumen" />
-        </label>
-        <p id="estado" class="text-[13px] leading-5 text-muted" role="status" aria-live="polite">Toca ▶ para escuchar. Todos los oyentes escuchan lo mismo al mismo tiempo.</p>
-        <div class="region px-4 py-3">
-          <p class="label !text-muted">Programa al aire</p>
-          <p class="mt-1 text-[15px] leading-5 font-semibold text-hi" data-no-traducir>{prog ? `${prog.nombre}${prog.conductor ? ` · con ${prog.conductor}` : ' · AutoDJ'}` : 'Música continua con el AutoDJ'}</p>
-          {prog && <p class="text-xs text-muted">{prog.hora_ini.slice(0, 5)} – {prog.hora_fin.slice(0, 5)}</p>}
+
+        <div class="flex items-center justify-between px-2">
+          <a href="#saludo" class="btn-ico" aria-label="Enviar un saludo">💬</a>
+          <button id="play" type="button" class="btn-play" aria-pressed="false" aria-label="Escuchar la radio en vivo"><span aria-hidden="true" id="play-ico">▶</span></button>
+          <a href="#cola-t" class="btn-ico" aria-label="Ver lo que sigue">☰</a>
         </div>
+
+        <label class="flex items-center gap-3 text-sm text-muted"><span aria-hidden="true">🔈</span>
+          <input id="vol" type="range" min="0" max="100" value="85" class="proc flex-1" style="--p:85%" aria-label="Volumen" />
+          <span aria-hidden="true">🔊</span></label>
+
+        <p id="vivo-aviso" class="region px-4 py-2.5 text-[13.5px] leading-5 font-semibold text-coral" role="status" aria-live="polite" hidden></p>
+        <p id="estado" class="text-center text-[13px] leading-5 text-muted" role="status" aria-live="polite">Toca ▶ para escuchar. Es radio en vivo: todos escuchan lo mismo al mismo tiempo.</p>
       </section>
 
-      <div class="flex flex-col gap-4">
-        <!-- LO QUE VIENE -->
-        <section class="card flex flex-col gap-2.5" aria-labelledby="sig-t">
-          <p id="sig-t" class="label">Después suena</p>
-          <ol id="siguientes" class="flex flex-col gap-2" aria-live="polite">
-            {[0, 1, 2].map(() => <li class="esqueleto-fila" aria-hidden="true"><span class="esqueleto-t w-5"></span><span class="esqueleto-t flex-1"></span></li>)}
+      <div class="flex min-w-0 flex-col gap-8">
+        <!-- PROGRAMA -->
+        <section class="region flex items-center gap-4 px-4 py-3.5" aria-label="Programa al aire">
+          <span class="text-2xl" aria-hidden="true">📻</span>
+          <div class="min-w-0">
+            <p class="label !text-muted">Programa al aire</p>
+            <p class="truncate text-[15px] leading-5 font-semibold text-hi" data-np="programa" data-no-traducir>{prog ? `${prog.nombre}${prog.conductor ? ` · con ${prog.conductor}` : ' · AutoDJ'}` : 'Música continua con el AutoDJ'}</p>
+            <p class="text-xs text-muted" data-np="programa-hora">{prog ? `${prog.hora_ini.slice(0, 5)} – ${prog.hora_fin.slice(0, 5)}` : ''}</p>
+          </div>
+        </section>
+
+        <!-- A CONTINUACIÓN -->
+        <section aria-labelledby="cola-t">
+          <h2 id="cola-t" class="font-display text-[20px] leading-7 font-bold text-hi">A continuación</h2>
+          <p class="text-[13px] text-muted">Lo que va a sonar en la radio, en este orden.</p>
+          <ol id="siguientes" class="mt-3 flex flex-col gap-1" aria-live="polite">
+            {[0, 1, 2].map(() => <li class="esqueleto-fila" aria-hidden="true"><span class="esqueleto-t h-12 w-12"></span><span class="esqueleto-t flex-1"></span></li>)}
+          </ol>
+        </section>
+
+        <!-- SONÓ HACE POCO -->
+        <section aria-labelledby="hist-t">
+          <h2 id="hist-t" class="font-display text-[20px] leading-7 font-bold text-hi">Sonó hace poco</h2>
+          <ol id="anteriores" class="mt-3 flex flex-col gap-1">
+            {[0, 1, 2].map(() => <li class="esqueleto-fila" aria-hidden="true"><span class="esqueleto-t h-12 w-12"></span><span class="esqueleto-t flex-1"></span></li>)}
           </ol>
         </section>
 
         <!-- SALUDOS Y PEDIDOS -->
-        <section id="saludo" class="card flex flex-col gap-3" aria-labelledby="sal-t">
-          <p id="sal-t" class="label">Envía tu saludo o pide una canción</p>
+        <section id="saludo" class="card flex flex-col gap-3 scroll-mt-24" aria-labelledby="sal-t">
+          <h2 id="sal-t" class="font-display text-[20px] leading-7 font-bold text-hi">Envía tu saludo o pide una canción</h2>
           <form id="f-saludo" class="flex flex-col gap-3" novalidate>
             <div class="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
               <label class="text-xs font-semibold text-muted">Tu nombre<input name="oyente" class="field mt-1.5" autocomplete="given-name" maxlength="60" required data-error="Escribe tu nombre para que el locutor sepa a quién saludar." /></label>
               <label class="text-xs font-semibold text-muted">Ciudad<input name="ciudad" class="field mt-1.5" autocomplete="address-level2" maxlength="40" placeholder="Ej.: Tamburco" /></label>
             </div>
             <label class="text-xs font-semibold text-muted">Tu saludo<textarea name="mensaje" rows="3" class="field mt-1.5 resize-none" maxlength="280" required placeholder="Saludos a mi familia en Curahuasi…" data-error="Escribe tu saludo, por ejemplo: «Saludos a mi familia en Curahuasi»."></textarea></label>
-            <label class="text-xs font-semibold text-muted">Canción que pides (opcional)<input name="cancion" class="field mt-1.5" maxlength="80" placeholder="Ej.: Valicha" /></label>
+            <label class="text-xs font-semibold text-muted">Canción que pides (opcional)<input name="cancion" class="field mt-1.5" maxlength="80" placeholder="Ej.: La ñusta" /></label>
             <button class="btn-primary h-12" data-cargando="Enviando…" data-listo="Enviado">Enviar a la cabina</button>
             <p id="sal-msg" class="text-[13px] leading-5" role="status" aria-live="polite"></p>
           </form>
         </section>
+
+        <!-- Créditos: la música real es de dominio público o Creative Commons (exige citar a los autores) -->
+        <details class="card text-[13px] leading-5">
+          <summary class="cursor-pointer font-semibold text-hi">🎵 Créditos de la música</summary>
+          <p class="mt-2 text-muted">Las grabaciones que suenan son de dominio público o tienen licencia Creative Commons (Wikimedia Commons). Incluyen los primeros discos de música criolla y huaynos, grabados en Lima y Nueva York entre 1911 y 1917.</p>
+          <ul class="mt-3 grid gap-x-6 gap-y-1.5 sm:grid-cols-2" data-no-traducir>
+            {musica.map((m) => <li class="min-w-0"><b class="text-hi">{m.titulo}</b> — {m.artista}{m.anio ? ` (${m.anio})` : ''} · <a class="link" href={m.fuente} target="_blank" rel="noopener">{m.licencia}</a></li>)}
+          </ul>
+        </details>
+        <footer class="text-center text-xs leading-5 text-muted">Radio Sol Andino · La voz de Apurímac · Abancay, Perú · <a href="/login" class="link">Cabina</a></footer>
       </div>
     </main>
-    <!-- Créditos: la música real que suena es de dominio público o Creative Commons (exige citar a los autores) -->
-    <details class="card mx-auto mt-4 max-w-[980px] text-[13px] leading-5">
-      <summary class="cursor-pointer font-semibold text-hi">🎵 Créditos de la música</summary>
-      <p class="mt-2 text-muted">Las grabaciones que suenan son de dominio público o tienen licencia Creative Commons (Wikimedia Commons). Incluyen los primeros discos de música criolla y huaynos, grabados en Lima y Nueva York entre 1911 y 1917.</p>
-      <ul class="mt-3 grid gap-x-6 gap-y-1.5 sm:grid-cols-2" data-no-traducir>
-        {musica.map((m) => <li class="min-w-0"><b class="text-hi">{m.titulo}</b> — {m.artista}{m.anio ? ` (${m.anio})` : ''} · <a class="link" href={m.fuente} target="_blank" rel="noopener">{m.licencia}</a></li>)}
-      </ul>
-    </details>
-    <footer class="mx-auto mt-8 max-w-[980px] text-center text-xs leading-5 text-muted">Radio Sol Andino · La voz de Apurímac · Abancay, Perú</footer>
+
+    <!-- BARRA MINI (como la de Spotify): aparece cuando el reproductor grande ya no se ve -->
+    <div id="barra-mini" class="fixed inset-x-0 bottom-0 z-30 translate-y-full bg-panel/95 px-3 pt-2.5 backdrop-blur-md transition-transform duration-300" aria-hidden="true">
+      <div class="linea !h-[2px] -mx-3 -mt-2.5 mb-2.5 !rounded-none"><i data-np="barra" style="width:0"></i></div>
+      <div class="mx-auto flex max-w-[1100px] items-center gap-3">
+        <span class="mini" data-mini-actual></span>
+        <a href="#reproductor" class="min-w-0 flex-1">
+          <b class="block truncate text-[14px] leading-5 text-hi" data-np="titulo" data-no-traducir>—</b>
+          <span class="block truncate text-[12.5px] leading-4 text-muted" data-np="artista" data-no-traducir>&nbsp;</span>
+        </a>
+        <button id="play-mini" type="button" class="grid h-11 w-11 flex-none place-items-center rounded-full bg-white text-[17px] text-[#05080a]" tabindex="-1" aria-label="Escuchar la radio en vivo"><span id="play-ico-mini" aria-hidden="true">▶</span></button>
+      </div>
+    </div>
 
     <script>
       import { alCambiar, iniciarEmisora, escuchar, escuchando, volumen, actual, segundo } from '../scripts/emisora';
       import { api } from '../scripts/api';
       const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
       const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s) % 60).padStart(2, '0')}`;
+      const hora = (ms: number) => new Date(ms).toLocaleTimeString('es-PE', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Lima' });
       const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
       const set = (k: string, v: string) => document.querySelectorAll(`[data-np="${k}"]`).forEach((e) => { if (e.textContent !== v) e.textContent = v; });
 
+      // Colores de portada por género (las canciones no traen carátula: se dibuja una, como las playlists)
+      const PALETA: Record<string, [string, string]> = {
+        Huayno: ['#ff7a3d', '#6b1d2a'], Criolla: ['#e0577a', '#3a0f2e'], Cumbia: ['#9b6bff', '#1f1a55'],
+        Andina: ['#19b39b', '#0b3a35'], Jingles: ['#ffc24b', '#5a3a00'],
+      };
+      const colores = (g: string) => PALETA[g] ?? PALETA.Huayno;
+      const mini = (p: { titulo: string; genero: string }) => { const [a, b] = colores(p.genero); return `<span class="mini" style="--p1:${a};--p2:${b}" aria-hidden="true">${esc(p.titulo.trim()[0]?.toUpperCase() ?? '♪')}</span>`; };
+      const fila = (p: { titulo: string; artista: string; genero: string; duracion: number; anio?: number | null }, extra: string, ahora = false) => `
+        <li class="fila">${mini(p)}<span class="min-w-0 flex-1">
+          <b class="flex items-center gap-2 truncate text-[14.5px] leading-5 ${ahora ? 'text-mint' : 'text-hi'}" data-no-traducir>${ahora ? '<span class="ecualizador" aria-hidden="true"><i></i><i></i><i></i></span>' : ''}${esc(p.titulo)}</b>
+          <span class="block truncate text-[12.5px] leading-5 text-muted"><span data-no-traducir>${esc(p.artista)}</span> · ${p.genero}${p.anio && p.anio < 1960 ? ` · ${p.anio}` : ''}${extra}</span></span>
+          <span class="flex-none font-mono text-[12px] text-muted tabular-nums">${fmt(p.duracion)}</span></li>`;
+
+      let idActual = 0, firma = '';
       alCambiar((a) => {
         const p = a.actual, s = Math.min(p.duracion, segundo());
-        set('titulo', p.titulo); set('meta-corta', `${p.artista} · ${p.genero}`);
-        set('trans', fmt(s)); set('dur', fmt(p.duracion)); set('oyentes', String(a.oyentes));
-        (document.querySelector('[data-np="barra"]') as HTMLElement).style.width = `${(s / p.duracion) * 100}%`;
-        const html = a.siguientes.map((c, i) => `<li class="flex items-center gap-3 py-1"><b class="w-5 font-mono text-[13px] text-mint">${i + 1}</b><span class="min-w-0 flex-1"><b class="block truncate text-[13.5px] text-hi">${esc(c.titulo)}</b><span class="block truncate text-xs text-muted">${esc(c.artista)}${c.origen === 'pedido' ? ' · pedido de un oyente' : ''}</span></span></li>`).join('');
-        const ol = $('#siguientes'); if (ol.dataset.firma !== html) { ol.dataset.firma = html; ol.innerHTML = html; }
+        set('titulo', p.titulo); set('titulo-portada', p.titulo); set('artista', p.artista);
+        set('genero-mayus', p.genero.toUpperCase()); set('trans', fmt(s)); set('dur', fmt(p.duracion)); set('oyentes', String(a.oyentes));
+        if (a.programa) { set('programa', `${a.programa.nombre}${a.programa.conductor ? ` · con ${a.programa.conductor}` : ' · AutoDJ'}`); set('programa-hora', `${a.programa.hora_ini.slice(0, 5)} – ${a.programa.hora_fin.slice(0, 5)}`); }
+        document.querySelectorAll<HTMLElement>('[data-np="barra"]').forEach((b) => (b.style.width = `${(s / p.duracion) * 100}%`));
+        const f2 = [p.id, ...a.siguientes.map((c) => `${c.id}${c.origen}`), ...(a.anteriores ?? []).map((c) => c.id)].join(',');
+        if (f2 === firma) return;
+        firma = f2;
+        // Cambió la canción o la cola: portada, fondo, listas y la ficha del celular (pantalla bloqueada)
+        idActual = p.id;
+        const [c1, c2] = colores(p.genero);
+        document.body.style.setProperty('--c1', c1); document.body.style.setProperty('--c2', c2);
+        const anio = $('[data-np="anio"]'); anio.hidden = !(p.anio && p.anio < 1960); anio.textContent = p.anio ? `Grabación de ${p.anio}` : '';
+        $('[data-mini-actual]').outerHTML = mini(p).replace('class="mini"', 'class="mini" data-mini-actual');
+        actualizarFav();
+        let t = p.inicio + p.duracion * 1000;
+        $('#siguientes').innerHTML = fila(p, ' · <b class="text-mint">sonando</b>', true) + a.siguientes.map((c) => {
+          const h = fila(c, `${c.origen === 'pedido' ? ' · <b class="text-amber">pedido de un oyente</b>' : ''} · ${hora(t)}`); t += c.duracion * 1000; return h;
+        }).join('');
+        $('#anteriores').innerHTML = (a.anteriores ?? []).map((c) => fila(c, ` · ${hora(c.sono)}`)).join('') || '<li class="text-[13px] text-muted">Aún no hay historial.</li>';
         if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: p.titulo, artist: p.artista, album: 'Radio Sol Andino 98.7 FM', artwork: [{ src: '/iconos/icono-512.png', sizes: '512x512', type: 'image/png' }] });
+        if (escuchando()) $('#estado').textContent = `Escuchando en vivo · «${p.titulo}»`;
       });
       iniciarEmisora();
+
+      // Favoritas (se guardan en este celular)
+      const favs = (): number[] => { try { return JSON.parse(localStorage.getItem('favoritas') ?? '[]'); } catch { return []; } };
+      const fav = $<HTMLButtonElement>('#fav');
+      function actualizarFav() { const on = favs().includes(idActual); fav.textContent = on ? '♥' : '♡'; fav.setAttribute('aria-pressed', String(on)); fav.setAttribute('aria-label', on ? 'Quitar de tus favoritas' : 'Guardar en tus favoritas'); }
+      fav.onclick = () => {
+        const f = favs(), on = f.includes(idActual), nuevo = on ? f.filter((x) => x !== idActual) : [...f, idActual];
+        try { localStorage.setItem('favoritas', JSON.stringify(nuevo)); } catch {}
+        actualizarFav(); $('#estado').textContent = on ? 'Quitada de tus favoritas.' : `«${actual()?.actual.titulo ?? ''}» guardada en tus favoritas.`;
+      };
 
       // En vivo: quién está hablando al aire y qué pauta suena (lo avisa el backend por WebSocket)
       let enVivo: { mic?: boolean; quien?: string | null; pauta?: string | null } = {};
@@ -135,25 +249,35 @@ const prog = await programaEn(Date.now()).catch(() => null);
         av.textContent = txt; av.hidden = !txt;
       });
 
-      // Reproducir y avisar al servidor que hay un oyente (latido cada 30 s)
-      const play = $<HTMLButtonElement>('#play');
+      // Reproducir/pausar (botón grande y el de la barra mini) y avisar al servidor que hay un oyente
       let latido = 0, idEscucha: number | undefined;
       const latir = async () => { try { const r = await api<{ id: number }>('/api/escucha', { metodo: 'POST', datos: { id: idEscucha, movil: matchMedia('(pointer: coarse)').matches } }); idEscucha = r.id; } catch {} };
-      play.onclick = () => {
+      const alternar = () => {
         const on = !escuchando();
         escuchar(on);
-        play.setAttribute('aria-pressed', String(on));
-        play.setAttribute('aria-label', on ? 'Pausar la radio' : 'Escuchar la radio en vivo');
-        $('#play-ico').textContent = on ? '❚❚' : '▶';
+        for (const [b, i] of [['#play', '#play-ico'], ['#play-mini', '#play-ico-mini']]) {
+          $(b).setAttribute('aria-pressed', String(on)); $(b).setAttribute('aria-label', on ? 'Pausar la radio' : 'Escuchar la radio en vivo');
+          $(i).textContent = on ? '❚❚' : '▶';
+        }
         $('#estado').textContent = on ? `Escuchando en vivo${actual() ? ` · «${actual()!.actual.titulo}»` : ''}` : 'En pausa. Al volver a tocar ▶ entras al punto en que va la radio.';
         clearInterval(latido);
         if (on) { latir(); latido = window.setInterval(latir, 30000); }
       };
+      $('#play').onclick = alternar; $('#play-mini').onclick = alternar;
+      if ('mediaSession' in navigator) { navigator.mediaSession.setActionHandler('play', () => { if (!escuchando()) alternar(); }); navigator.mediaSession.setActionHandler('pause', () => { if (escuchando()) alternar(); }); }
       const vol = $<HTMLInputElement>('#vol');
       vol.oninput = () => { volumen(+vol.value / 100); vol.style.setProperty('--p', `${vol.value}%`); };
       volumen(0.85);
 
-      // Saludo: llega a «Mensajes de oyentes» en la cabina (si no hay red, se envía al volver)
+      // Barra mini: visible cuando el reproductor grande sale de la pantalla
+      const barra = $('#barra-mini');
+      new IntersectionObserver(([e]) => {
+        const ver = !e.isIntersecting;
+        barra.classList.toggle('translate-y-full', !ver); barra.setAttribute('aria-hidden', String(!ver));
+        $('#play-mini').tabIndex = ver ? 0 : -1;
+      }, { threshold: 0.05 }).observe($('#play'));
+
+      // Saludo: llega al instante a «Mensajes de oyentes» en la cabina (si no hay red, se envía al volver)
       const f = $<HTMLFormElement>('#f-saludo'), msg = $('#sal-msg');
       f.onsubmit = async (e) => {
         e.preventDefault();

@@ -5,9 +5,9 @@
 import { api } from './api';
 import { iniciarVivo } from './vivo';
 
-export type Pista = { id: number; titulo: string; artista: string; genero: string; tono: string; audio: string; duracion: number; lista?: string | null; inicio?: number };
+export type Pista = { id: number; titulo: string; artista: string; genero: string; tono: string; anio?: number | null; audio: string; duracion: number; lista?: string | null; inicio?: number };
 export type Ahora = {
-  servidor: number; actual: Pista & { inicio: number; transcurrido: number }; siguientes: (Pista & { origen?: string })[];
+  servidor: number; actual: Pista & { inicio: number; transcurrido: number }; siguientes: (Pista & { origen?: string })[]; anteriores?: (Pista & { sono: number })[];
   programa: { nombre: string; conductor: string | null; hora_ini: string; hora_fin: string; tipo: string } | null;
   proximo: { nombre: string; conductor: string | null; hora_ini: string; hora_fin: string } | null;
   oyentes: number; en_silencio: boolean;
