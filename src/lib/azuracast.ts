@@ -15,7 +15,7 @@ async function cargarBase() {
   try {
     const { uno } = await import('./db');
     const f = await uno<{ valor: string }>("SELECT valor FROM ajustes WHERE clave = 'azuracast_url'");
-    if (f?.valor && BASE_ENV) BASE = f.valor;
+    if (f?.valor && /\.trycloudflare\.com/.test(BASE_ENV)) BASE = f.valor; // solo en modo túnel de Cloudflare: una dirección fija (Tailscale) manda siempre
   } catch { /* la tabla aún no existe */ }
 }
 export async function fijarBaseAzura(url: string) {
@@ -133,6 +133,23 @@ export async function subirAzura(nombre: string, datos: Buffer, m: { titulo: str
   const lista = await listaDeGenero(m.genero);
   await pedir(`/station/${ESTACION}/file/${f.id}`, { method: 'PUT', body: JSON.stringify({ title: m.titulo, artist: m.artista, genre: m.genero, playlists: [{ id: lista }] }) });
   olvidarNp();
+  return f.id;
+}
+/** Lista de rotación de AzuraCast («EPIIS · Publicidad», «EPIIS · Identificación»): suena sola cada N canciones,
+ *  como la tanda comercial de una radio real. La crea si no existe y ajusta su frecuencia. */
+async function listaRotacion(nombre: string, cadaCanciones: number) {
+  const ya = (await listasAzura()).find((l) => l.name === nombre);
+  const cuerpo = { name: nombre, type: 'once_per_x_songs', play_per_songs: cadaCanciones, source: 'songs', order: 'shuffle', is_enabled: true, weight: 3 };
+  if (ya) { await pedir(`/station/${ESTACION}/playlist/${ya.id}`, { method: 'PUT', body: JSON.stringify(cuerpo) }); return ya.id; }
+  return (await pedir<{ id: number }>(`/station/${ESTACION}/playlists`, { method: 'POST', body: JSON.stringify(cuerpo) })).id;
+}
+/** Sube una pauta (cuña, aviso o ID) a AzuraCast dentro de su lista de rotación */
+export async function subirPautaAzura(nombre: string, datos: Buffer, m: { titulo: string; lista: string; cada: number }) {
+  exigirKey();
+  const f = await pedir<{ id: number }>(`/station/${ESTACION}/files`,
+    { method: 'POST', body: JSON.stringify({ path: `epiis-pautas/${nombre}`, file: conEtiquetas(datos, { titulo: m.titulo, artista: 'Radio EPIIS', genero: 'Publicidad' }).toString('base64') }) }, 60000);
+  const lista = await listaRotacion(m.lista, m.cada);
+  await pedir(`/station/${ESTACION}/file/${f.id}`, { method: 'PUT', body: JSON.stringify({ title: m.titulo, artist: 'Radio EPIIS', genre: 'Publicidad', playlists: [{ id: lista }] }) });
   return f.id;
 }
 /** Estado para la cabina: ¿está configurado?, ¿responde?, ¿la clave sirve? */

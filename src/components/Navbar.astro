@@ -159,7 +159,7 @@ const niveles = [
   document.addEventListener('click', (e) => { if (!m.hidden && !m.contains(e.target as Node)) poner(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !m.hidden) { poner(false); b.focus(); } });
   document.getElementById('btn-salir')!.addEventListener('click', async () => {
-    try { await fetch('/api/auth/salir', { method: 'POST' }); } catch {}
+    try { await fetch('/api/auth/salir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); } catch {}
     location.replace('/login');
   });
 </script>

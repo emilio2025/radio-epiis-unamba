@@ -45,7 +45,7 @@ export async function enviarPendientes() {
   try {
     for (const p of await pendientes()) {
       try {
-        const r = await fetch(p.ruta, { method: p.metodo, headers: { 'Content-Type': 'application/json' }, body: p.datos === undefined ? undefined : JSON.stringify(p.datos) });
+        const r = await fetch(p.ruta, { method: p.metodo, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p.datos ?? {}) });
         if (r.status === 401) break; // sin sesión: se queda en la cola hasta que vuelva a ingresar
         if (!r.ok) { const d = await r.json().catch(() => ({})); rechazados.push(`${p.descripcion}: ${d.error ?? 'rechazado'}`); }
         else enviados.push(p.descripcion);
@@ -65,7 +65,9 @@ export async function api<T = any>(ruta: string, { metodo = 'GET', datos, pendie
   }
   let r: Response;
   try {
-    r = await fetch(ruta, { method: metodo, signal: senal, headers: datos === undefined ? undefined : { 'Content-Type': 'application/json' }, body: datos === undefined ? undefined : JSON.stringify(datos) });
+    // Toda escritura va como JSON (aunque no lleve datos): detrás del proxy https de Railway, Astro bloquea como
+    // «cross-site» los POST sin tipo de contenido.
+    r = await fetch(ruta, { method: metodo, signal: senal, headers: escribir ? { 'Content-Type': 'application/json' } : undefined, body: escribir ? JSON.stringify(datos ?? {}) : undefined });
   } catch (e: any) {
     if (e?.name === 'AbortError') throw e;
     if (escribir && pendiente) return encolar({ ruta, metodo, datos, descripcion: pendiente, creado: Date.now() });

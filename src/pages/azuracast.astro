@@ -58,6 +58,11 @@ const ejemplo = 'AZURACAST_URL=http://localhost:8080\nAZURACAST_ESTACION=radio_e
           </div>
           {esAdmin && <button id="jamendo" type="button" class="btn-primary h-10 py-0">Traer música de Jamendo</button>}
         </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
+          <p class="min-w-0 max-w-[70ch] text-[13px] leading-5 text-muted"><b class="text-soft">Tanda comercial en el stream:</b> las cuñas y avisos vigentes suenan solos cada 4 canciones y el ID de la emisora cada 6, aunque nadie esté en la cabina.</p>
+          {esAdmin && <button id="tanda" type="button" class="btn-ghost h-10 py-0">Programar tanda comercial</button>}
+        </div>
+        <p id="tanda-estado" class="text-[13px] text-muted" role="status" aria-live="polite"></p>
         <p id="jam-estado" class="text-[13px] text-muted" role="status" aria-live="polite"></p>
         <details class="text-sm"><summary class="cursor-pointer text-soft">Créditos y licencias (<span id="jam-n">0</span>)</summary>
           <ul id="jam-creditos" class="mt-2 flex max-h-72 flex-col gap-1 overflow-y-auto text-[12.5px] text-muted"></ul>
@@ -91,5 +96,12 @@ const ejemplo = 'AZURACAST_URL=http://localhost:8080\nAZURACAST_ESTACION=radio_e
     if (a.corriendo) setTimeout(seguirJam, 2500); else { if (jbtn) jbtn.disabled = false; if (a.fase) cargarListas(); }
   }
   if ((window as any).AZ_CONF) seguirJam();
+  const tbtn = $('#tanda') as HTMLButtonElement | null;
+  if (tbtn) tbtn.onclick = async () => {
+    tbtn.disabled = true; $('#tanda-estado')!.textContent = 'Subiendo las pautas a AzuraCast…';
+    try { const r = await api<{ subidas: number; fallos: string[] }>('/api/azuracast/pautas', { metodo: 'POST' }); $('#tanda-estado')!.textContent = `Listo: ${r.subidas} pautas en la tanda comercial${r.fallos.length ? ` · ${r.fallos.length} con error: ${r.fallos[0]}` : ''}.`; cargarListas(); }
+    catch (e) { $('#tanda-estado')!.textContent = (e as Error).message; }
+    tbtn.disabled = false;
+  };
   if (jbtn) jbtn.onclick = async () => { jbtn.disabled = true; try { await api('/api/azuracast/jamendo', { metodo: 'POST' }); seguirJam(); } catch (e) { $('#jam-estado')!.textContent = (e as Error).message; jbtn.disabled = false; } };
 </script>
