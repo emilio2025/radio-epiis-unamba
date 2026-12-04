@@ -46,6 +46,8 @@ async function actualizar() {
     await c.query('UPDATE canciones SET titulo = ? WHERE titulo = ?', [nuevo, viejo]);
     await c.query('UPDATE pautas SET nombre = ? WHERE nombre = ?', [nuevo, viejo]);
   }
+  // ID nuevo con voz de locutor: «¡Radio EPIIS! La voz de Ingeniería Informática y Sistemas… ¡de la UNAMBA!»
+  await c.query("UPDATE pautas SET nombre = 'ID «Radio EPIIS»' WHERE audio = 'pautas/p03.mp3' AND nombre <> 'ID «Radio EPIIS»'");
   await c.query("UPDATE usuarios SET correo = REPLACE(correo, '@solandino.pe', '@epiis.pe') WHERE correo LIKE '%@solandino.pe'");
   // Las grabaciones antiguas de Wikimedia se retiraron (no se entendían las voces): quedan desactivadas
   await c.query("UPDATE canciones c JOIN audios au ON au.id = c.audio_id SET c.activa = 0 WHERE au.archivo LIKE 'libre/%'");

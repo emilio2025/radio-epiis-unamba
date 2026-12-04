@@ -134,7 +134,7 @@ insertar('horarios', ['programa_id', 'dia', 'hora_ini', 'hora_fin', 'conductor_i
 const ANUNCIANTES = ['Ferretería El Sol', 'Pollería Don Lucho', 'Municipalidad de Abancay', 'Farmacia Salud+', 'Botica Santa Rosa', 'Panadería La Abanquina', 'Transportes Señor de Animas', 'Ópticas Visión Andina', 'Cooperativa Los Andes', 'Mueblería El Carpintero', 'Academia Pre UNAMBA', 'Restaurante El Mirador del Ampay', 'Agroveterinaria Pachachaca', 'Hostal Imperial Abancay', 'Librería El Estudiante', 'Grifo Santa Catalina'];
 insertar('anunciantes', ['id', 'nombre', 'contacto'], ANUNCIANTES.map((a, i) => [i + 1, a, `${uno(NOMBRES)} ${uno(APELLIDOS)} · 9${ent(10000000, 99999999)}`]));
 const PAUTAS = [
-  [1, 'Ferretería El Sol', 'CUÑA', 30, 70], [2, 'Pollería Don Lucho', 'CUÑA', 20, 50], [null, 'ID «La radio de la EPIIS»', 'JINGLE', 10, 0], [3, 'Municipalidad de Abancay', 'AVISO', 45, 0],
+  [1, 'Ferretería El Sol', 'CUÑA', 30, 70], [2, 'Pollería Don Lucho', 'CUÑA', 20, 50], [null, 'ID «Radio EPIIS»', 'JINGLE', 6, 0], [3, 'Municipalidad de Abancay', 'AVISO', 45, 0],
   [4, 'Farmacia Salud+', 'CUÑA', 30, 70], [null, 'Hora exacta', 'AUTO', 10, 0],
   ...ANUNCIANTES.slice(4).map((a, i) => [i + 5, a, 'CUÑA', uno([20, 30, 30, 45]), uno([50, 60, 70, 80])]),
 ];
