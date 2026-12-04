@@ -50,10 +50,33 @@ async function actualizar() {
   // Las grabaciones antiguas de Wikimedia se retiraron (no se entendían las voces): quedan desactivadas
   await c.query("UPDATE canciones c JOIN audios au ON au.id = c.audio_id SET c.activa = 0 WHERE au.archivo LIKE 'libre/%'");
   await registrarMusicaReal();
+  await registrarJamendoLocal();
 }
 
 // Música real y legal (database/musica_libre.json, bajada a public/audio/libre por descargar_musica.mjs):
 // cada pieza descargada entra como canción con su audio propio y en las listas de su género.
+/** Música de respaldo bajada de Jamendo al construir (Railway): public/audio/jamendo/catalogo.json */
+async function registrarJamendoLocal() {
+  const cat = path.join(DIR, '..', 'public', 'audio', 'jamendo', 'catalogo.json');
+  if (!fs.existsSync(cat)) return;
+  let n = 0;
+  for (const p of JSON.parse(fs.readFileSync(cat, 'utf8'))) {
+    const archivo = `jamendo/${p.id}.mp3`;
+    const [[ya]] = await c.query('SELECT id FROM audios WHERE archivo = ?', [archivo]); if (ya) continue;
+    await c.query('INSERT IGNORE INTO generos (nombre) VALUES (?)', [p.genero]);
+    const [[g]] = await c.query('SELECT id FROM generos WHERE nombre = ?', [p.genero]);
+    await c.query('INSERT IGNORE INTO artistas (nombre) VALUES (?)', [p.artista]);
+    const [[a]] = await c.query('SELECT id FROM artistas WHERE nombre = ?', [p.artista]);
+    const [au] = await c.query('INSERT INTO audios (archivo, duracion_s, bpm, lufs) VALUES (?, ?, 0, -14)', [archivo, p.duracion]);
+    const [can] = await c.query('INSERT INTO canciones (titulo, artista_id, genero_id, audio_id) VALUES (?, ?, ?, ?)', [p.titulo, a.id, g.id, au.insertId]);
+    await c.query("INSERT IGNORE INTO listas (nombre, tono, hora_ini, hora_fin, activa) VALUES (?, 'violet', '00:00', '23:59:59', 1)", [`${p.genero} EPIIS`]);
+    const [[l]] = await c.query('SELECT id FROM listas WHERE nombre = ?', [`${p.genero} EPIIS`]);
+    await c.query('INSERT IGNORE INTO lista_canciones (lista_id, cancion_id, orden) SELECT ?, ?, COALESCE(MAX(orden), 0) + 1 FROM lista_canciones WHERE lista_id = ?', [l.id, can.insertId, l.id]);
+    n++;
+  }
+  if (n) console.log(`· Música de respaldo (Jamendo): ${n} canciones registradas`);
+}
+
 async function registrarMusicaReal() {
   const lista = JSON.parse(fs.readFileSync(path.join(DIR, 'musica_libre.json'), 'utf8'));
   let n = 0;
@@ -113,6 +136,7 @@ if (fs.existsSync(cat)) {
   if (n) console.log(`· ${n} ${n === 1 ? 'canción subida' : 'canciones subidas'} en esta laptop se volvieron a registrar`);
 }
 await registrarMusicaReal();
+await registrarJamendoLocal();
 const [r] = await c.query(`SELECT (SELECT COUNT(*) FROM canciones) AS canciones, (SELECT COUNT(*) FROM emisiones) AS emisiones,
   (SELECT COUNT(*) FROM pedidos) AS pedidos, (SELECT COUNT(*) FROM escuchas) AS escuchas, (SELECT COUNT(*) FROM usuarios) AS usuarios`);
 console.log(`\n✓ Base «${base}» lista en ${((Date.now() - t0) / 1000).toFixed(1)} s:`, r[0]);

@@ -61,7 +61,7 @@ const prog = await programaEn(Date.now()).catch(() => null);
           <Logo size={34} />
           <div class="min-w-0">
             <p class="font-display text-[16px] leading-5 font-bold tracking-[.04em] text-hi">RADIO EPIIS <span class="font-mono text-[11px] font-semibold tracking-[.1em] text-muted">UNAMBA</span></p>
-            <p class="flex items-center gap-1.5 text-[11.5px] text-muted"><span class="inline-block h-2 w-2 rounded-full bg-onair"></span>EN VIVO · <b class="font-mono text-soft" data-np="oyentes">—</b> escuchando</p>
+            <p class="flex items-center gap-1.5 text-[11.5px] text-muted"><span id="pill-punto" class="inline-block h-2 w-2 rounded-full bg-onair"></span><span id="pill-vivo">EN VIVO · <b class="font-mono text-soft" data-np="oyentes">—</b> escuchando</span><span id="pill-sinred" hidden>SIN CONEXIÓN · canciones guardadas</span></p>
           </div>
         </div>
         <div class="flex flex-none items-center gap-1.5">
@@ -110,6 +110,17 @@ const prog = await programaEn(Date.now()).catch(() => null);
 
         <p id="vivo-aviso" class="region px-4 py-2.5 text-[13.5px] leading-5 font-semibold text-coral" role="status" aria-live="polite" hidden></p>
         <p id="estado" class="text-center text-[13px] leading-5 text-muted" role="status" aria-live="polite">Toca ▶ para escuchar. Es radio en vivo: todos escuchan lo mismo al mismo tiempo.</p>
+        <!-- SIN CONEXIÓN -->
+        <div class="region flex flex-col gap-2 px-4 py-3" aria-labelledby="sr-t">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p id="sr-t" class="text-[14px] leading-5 font-semibold text-hi">Escuchar sin conexión</p>
+              <p id="sr-info" class="text-[12.5px] leading-5 text-muted">Guarda canciones en este equipo para cuando no tengas internet.</p>
+            </div>
+            <button id="sr-guardar" type="button" class="btn-ghost h-10 flex-none py-0 text-[13px]">⬇ Guardar 10 canciones</button>
+          </div>
+          <p id="sr-avance" class="text-[12.5px] leading-5 text-soft" role="status" aria-live="polite"></p>
+        </div>
       </section>
 
       <div class="flex min-w-0 flex-col gap-8">
@@ -181,7 +192,7 @@ const prog = await programaEn(Date.now()).catch(() => null);
     </div>
 
     <script>
-      import { alCambiar, iniciarEmisora, escuchar, escuchando, volumen, actual, segundo } from '../scripts/emisora';
+      import { alCambiar, iniciarEmisora, escuchar, escuchando, volumen, actual, segundo, guardarParaSinRed, disponiblesSinRed } from '../scripts/emisora';
       import { api } from '../scripts/api';
       const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
       const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s) % 60).padStart(2, '0')}`;
@@ -228,7 +239,23 @@ const prog = await programaEn(Date.now()).catch(() => null);
         }).join('');
         $('#anteriores').innerHTML = (a.anteriores ?? []).map((c) => fila(c, ` · ${hora(c.sono)}`)).join('') || '<li class="text-[13px] text-muted">Aún no hay historial.</li>';
         if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: p.titulo, artist: p.artista, album: 'Radio EPIIS', artwork: [{ src: '/iconos/icono-512.png', sizes: '512x512', type: 'image/png' }] });
-        if (escuchando()) $('#estado').textContent = `Escuchando en vivo · «${p.titulo}»`;
+        $('#pill-vivo').hidden = a.motor === 'sin-red'; $('#pill-sinred').hidden = a.motor !== 'sin-red'; $('#pill-punto').classList.toggle('bg-onair', a.motor !== 'sin-red'); $('#pill-punto').classList.toggle('bg-amber', a.motor === 'sin-red');
+        if (a.motor === 'sin-red') $('#estado').textContent = a.en_silencio ? 'Sin conexión y sin canciones guardadas. Cuando vuelvas a tener internet, toca «Guardar 10 canciones».' : `Sin conexión · escuchando tus canciones guardadas · «${p.titulo}»`;
+        else if (escuchando()) $('#estado').textContent = `Escuchando en vivo · «${p.titulo}»`;
+      });
+
+      // Escuchar sin conexión: guarda canciones de música real en este equipo
+      const infoSinRed = async () => { const n = (await disponiblesSinRed().catch(() => [])).length; $('#sr-info').textContent = n ? `Tienes ${n} canciones guardadas: suenan solas si te quedas sin internet.` : 'Guarda canciones en este equipo para cuando no tengas internet.'; };
+      infoSinRed();
+      $('#sr-guardar').addEventListener('click', async () => {
+        const b = $('#sr-guardar') as HTMLButtonElement;
+        if (!navigator.onLine) { $('#sr-avance').textContent = 'Necesitas internet para guardar canciones.'; return; }
+        b.disabled = true; $('#sr-avance').textContent = 'Preparando… (usa unos 50 MB; mejor con WiFi)';
+        try {
+          const total = await guardarParaSinRed(10, (k, n) => ($('#sr-avance').textContent = `Guardando ${k} de ${n}…`));
+          $('#sr-avance').textContent = total ? `Listo: ${total} canciones disponibles sin conexión.` : 'Todavía no hay música para guardar en este servidor.';
+        } catch { $('#sr-avance').textContent = 'No se pudo guardar. Revisa tu conexión e inténtalo otra vez.'; }
+        b.disabled = false; infoSinRed();
       });
       iniciarEmisora();
 
@@ -262,7 +289,7 @@ const prog = await programaEn(Date.now()).catch(() => null);
           $(b).setAttribute('aria-pressed', String(on)); $(b).setAttribute('aria-label', on ? 'Pausar la radio' : 'Escuchar la radio en vivo');
           $(i).textContent = on ? '❚❚' : '▶';
         }
-        $('#estado').textContent = on ? `Escuchando en vivo${actual() ? ` · «${actual()!.actual.titulo}»` : ''}` : 'En pausa. Al volver a tocar ▶ entras al punto en que va la radio.';
+        $('#estado').textContent = !on ? 'En pausa. Al volver a tocar ▶ entras al punto en que va la radio.' : actual()?.motor === 'sin-red' ? `Sin conexión · escuchando tus canciones guardadas${actual()!.en_silencio ? '' : ` · «${actual()!.actual.titulo}»`}` : `Escuchando en vivo${actual() ? ` · «${actual()!.actual.titulo}»` : ''}`;
         clearInterval(latido);
         if (on) { latir(); latido = window.setInterval(latir, 30000); }
       };

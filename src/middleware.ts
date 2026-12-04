@@ -5,7 +5,7 @@ import { defineMiddleware } from 'astro:middleware';
 import { usuarioDe, COOKIE } from './lib/auth';
 
 const PUBLICAS = ['/login', '/escuchar', '/404', '/500', '/sin-red', '/offline.html'];
-const API_PUBLICA = ['/api/auth/login', '/api/ahora', '/api/escucha', '/api/salud', '/api/canciones/buscar'];
+const API_PUBLICA = ['/api/auth/login', '/api/ahora', '/api/sin-red/paquete', '/api/escucha', '/api/salud', '/api/canciones/buscar'];
 const esPublica = (p: string, m: string) =>
   PUBLICAS.includes(p) || API_PUBLICA.includes(p) || (p === '/api/pedidos' && m === 'POST') || !p.startsWith('/api') && /\.[a-z0-9]+$/i.test(p);
 const SOLO_ADMIN: [RegExp, string[]][] = [
