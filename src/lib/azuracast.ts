@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 // Conector con AzuraCast (https://www.azuracast.com), el servidor de radio open source que la interfaz
 // de Radio EPIIS hace usable. Cuando está configurado (.env: AZURACAST_URL, AZURACAST_KEY,
 // AZURACAST_ESTACION), AzuraCast es el MOTOR de la radio:
@@ -32,6 +33,8 @@ const ESTACION = env('AZURACAST_ESTACION') ?? 'radio_epiis';
 const PUBLICA = (env('AZURACAST_PUBLICO') ?? '').replace(/\/$/, '');
 
 export const azuraConfigurado = () => !!BASE;
+/** Error con mensaje para mostrar tal cual en la cabina */
+const claro = (m: string, detalle?: string) => Object.assign(new Error(m), { claro: true, detalle });
 
 let caidaHasta = 0;
 async function pedir<T>(ruta: string, opciones: RequestInit = {}, ms = 2500): Promise<T> {
@@ -44,7 +47,7 @@ async function pedir<T>(ruta: string, opciones: RequestInit = {}, ms = 2500): Pr
       headers: { Accept: 'application/json', ...(KEY ? { 'X-API-Key': KEY } : {}), ...(opciones.body ? { 'Content-Type': 'application/json' } : {}), ...opciones.headers },
       signal: AbortSignal.timeout(ms),
     });
-    if (!r.ok) throw new Error(`AzuraCast respondió ${r.status} en ${ruta}`);
+    if (!r.ok) throw claro(`AzuraCast respondió ${r.status} (${ruta.split('?')[0]})`, r.status === 403 ? 'La clave API no tiene permiso: créala con una cuenta administradora de AzuraCast.' : undefined);
     return (await r.json()) as T;
   } catch (e) {
     if ((e as Error).name === 'TimeoutError' || /fetch failed|ECONNREFUSED/.test(String((e as Error).cause ?? e))) caidaHasta = Date.now() + 15000;
@@ -152,6 +155,79 @@ export async function subirPautaAzura(nombre: string, datos: Buffer, m: { titulo
   await pedir(`/station/${ESTACION}/file/${f.id}`, { method: 'PUT', body: JSON.stringify({ title: m.titulo, artist: 'Radio EPIIS', genre: 'Publicidad', playlists: [{ id: lista }] }) });
   return f.id;
 }
+/* ---------- Preparar la estación: pedidos de oyentes y locutor en vivo (Web DJ) ---------- */
+export const DJ_USUARIO = 'cabina';
+/** Clave del locutor en AzuraCast: se deriva de la clave API, así la tienen igual la laptop y Railway */
+export const claveDj = () => createHash('sha256').update(`${KEY}·dj-epiis`).digest('hex').slice(0, 20);
+type Lista<T> = T[] | { rows: T[] };
+const filas = <T>(x: Lista<T>) => (Array.isArray(x) ? x : x?.rows ?? []);
+export async function prepararAzura() {
+  exigirKey();
+  const np = await npAzura();
+  if (!np) throw claro('AzuraCast no responde', 'Revisa que Docker esté encendido en la laptop.');
+  const id = np.station.id;
+  await pedir(`/admin/station/${id}`, { method: 'PUT', body: JSON.stringify({ enable_requests: true, request_delay: 0, request_threshold: 15, enable_streamers: true }) }, 15000);
+  const djs = filas(await pedir<Lista<{ id: number; streamer_username: string }>>(`/station/${ESTACION}/streamers`));
+  const cuerpo = { streamer_username: DJ_USUARIO, streamer_password: claveDj(), display_name: 'Cabina Radio EPIIS', is_active: true, enforce_schedule: false };
+  const ya = djs.find((d) => d.streamer_username === DJ_USUARIO);
+  if (ya) await pedir(`/station/${ESTACION}/streamer/${ya.id}`, { method: 'PUT', body: JSON.stringify(cuerpo) });
+  else await pedir(`/station/${ESTACION}/streamers`, { method: 'POST', body: JSON.stringify(cuerpo) });
+  await pedir(`/station/${ESTACION}/restart`, { method: 'POST' }, 30000);
+  olvidarNp();
+  return { pedidos: true, locutor: DJ_USUARIO };
+}
+/** Datos para que la cabina transmita su micrófono al stream (protocolo «webcast» del Web DJ de AzuraCast) */
+export function djAzura() {
+  const base = PUBLICA || BASE;
+  return { url: `${base.replace(/^http/, 'ws')}/webdj/${ESTACION}/`, usuario: DJ_USUARIO, clave: claveDj() };
+}
+
+/* ---------- Pedidos: la canción entra a la cola de AzuraCast (suena después de la actual) ---------- */
+type Archivo = { id: number; path: string; song_id?: string; unique_id?: string; genre?: string; title?: string; artist?: string; playlists?: { id: number; name: string }[] };
+let cacheArchivos: { t: number; a: Archivo[] } | null = null;
+export async function archivosAzura(fresco = false) {
+  if (!fresco && cacheArchivos && Date.now() - cacheArchivos.t < 60000) return cacheArchivos.a;
+  const a = filas(await pedir<Lista<Archivo>>(`/station/${ESTACION}/files?rowCount=1000&flat=true`, {}, 15000)).filter((f) => f.path && !(f as any).is_dir);
+  cacheArchivos = { t: Date.now(), a };
+  return a;
+}
+/** archivo del catálogo propio → canción de AzuraCast → su request_id → la pide */
+export async function pedirEnAzura(archivo: string, titulo: string, artista: string) {
+  exigirKey();
+  let songId: string | undefined;
+  if (archivo.startsWith('azuracast/')) songId = archivo.slice(10);
+  else {
+    const nombre = archivo.split('/').pop()!;
+    const f = (await archivosAzura()).find((x) => x.path.endsWith(`/${nombre}`) || x.path === nombre)
+      ?? (await archivosAzura()).find((x) => x.title?.toLowerCase() === titulo.toLowerCase() && x.artist?.toLowerCase() === artista.toLowerCase());
+    songId = f?.song_id;
+  }
+  if (!songId) throw claro(`«${titulo}» no está en la biblioteca de AzuraCast`);
+  const pedibles = filas(await pedir<Lista<{ request_id: string; song: { id: string } }>>(`/station/${ESTACION}/requests?rowCount=1000`, {}, 15000));
+  const r = pedibles.find((x) => x.song?.id === songId);
+  if (!r) throw claro(`«${titulo}» no se puede pedir ahora (AzuraCast no la ofrece para pedidos o sonó hace poco)`);
+  const res = await fetch(`${BASE}/api/station/${ESTACION}/request/${r.request_id}`, { method: 'POST', headers: { 'X-API-Key': KEY, Accept: 'application/json' }, signal: AbortSignal.timeout(10000) });
+  const d = (await res.json().catch(() => ({}))) as { success?: boolean; message?: string };
+  if (!res.ok || d.success === false) throw claro(d.message || `AzuraCast no aceptó el pedido (${res.status})`);
+  olvidarNp();
+  return true;
+}
+
+/* ---------- Parrilla: cada programa es una lista con horario en AzuraCast ---------- */
+export async function listaProgramada(nombre: string, horarios: { ini: number; fin: number; dias: number[] }[]) {
+  const cuerpo = {
+    name: nombre, type: 'default', source: 'songs', order: 'shuffle', is_enabled: true, weight: 5,
+    schedule_items: horarios.map((h) => ({ start_time: h.ini, end_time: h.fin, days: h.dias, start_date: null, end_date: null, loop_once: false })),
+  };
+  const ya = (await listasAzura()).find((l) => l.name === nombre);
+  if (ya) { await pedir(`/station/${ESTACION}/playlist/${ya.id}`, { method: 'PUT', body: JSON.stringify(cuerpo) }); return ya.id; }
+  return (await pedir<{ id: number }>(`/station/${ESTACION}/playlists`, { method: 'POST', body: JSON.stringify(cuerpo) })).id;
+}
+export async function fijarListasArchivo(fileId: number, listas: number[]) {
+  await pedir(`/station/${ESTACION}/file/${fileId}`, { method: 'PUT', body: JSON.stringify({ playlists: listas.map((id) => ({ id })) }) });
+}
+export async function reiniciarAzura() { exigirKey(); await pedir(`/station/${ESTACION}/restart`, { method: 'POST' }, 30000); olvidarNp(); }
+
 /** Estado para la cabina: ¿está configurado?, ¿responde?, ¿la clave sirve? */
 export async function estadoAzura() {
   if (!BASE) return { configurado: false } as const;

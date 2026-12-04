@@ -3,18 +3,21 @@
 //  · Oyentes (/escuchar y el monitor de la cabina): reciben esa voz y la reproducen encima de la música,
 //    que baja de volumen mientras el micrófono está abierto (como la consola de una radio).
 //  · Pautas: cuando la cabina lanza una cuña, el backend avisa a todos y cada oyente la reproduce.
-import { atenuar, escuchando } from './emisora';
+import { atenuar, escuchando, actual } from './emisora';
+import { api } from './api';
 
 type Pieza = string;
 type Mensaje =
-  | { t: 'estado'; mic: boolean; quien: string | null; pauta: { piezas: Pieza[]; nombre: string; inicio: number; dur: number } | null }
-  | { t: 'mic'; on: boolean; quien: string | null }
+  | { t: 'estado'; mic: boolean; quien: string | null; stream?: boolean; pauta: { piezas: Pieza[]; nombre: string; inicio: number; dur: number } | null }
+  | { t: 'mic'; on: boolean; quien: string | null; stream?: boolean }
   | { t: 'pauta'; piezas: Pieza[]; nombre: string; inicio: number; dur: number }
   | { t: 'saludo'; id: number; oyente: string; ciudad: string | null; canal: string; mensaje: string; cancion_id: number | null };
 
 const TASA = 16000;
 let ws: WebSocket | null = null, abierto = false, reintento = 0;
 let micAlAire = false, quienHabla: string | null = null, hablandoYo = false;
+/** true = la voz del locutor va DENTRO del stream de AzuraCast (Web DJ): no se reproduce aparte ni se baja la música */
+let micEnStream = false;
 const avisar = (detalle: Record<string, unknown>) => document.dispatchEvent(new CustomEvent('vivo', { detail: detalle }));
 
 /* ---------- Conexión (se reconecta sola) ---------- */
@@ -35,7 +38,7 @@ export function iniciarVivo() {
     const m = JSON.parse(e.data) as Mensaje;
     if (m.t === 'saludo') { document.dispatchEvent(new CustomEvent('saludo', { detail: m })); return; }
     if (m.t === 'estado' || m.t === 'mic') {
-      micAlAire = m.t === 'estado' ? m.mic : m.on; quienHabla = m.quien;
+      micAlAire = m.t === 'estado' ? m.mic : m.on; quienHabla = m.quien; micEnStream = !!m.stream;
       if (!micAlAire) nextT = 0;
       atenuarSegun(); avisar({ mic: micAlAire, quien: quienHabla });
     }
@@ -48,7 +51,7 @@ export function iniciarVivo() {
 
 /* ---------- Volumen de la música: baja con el micrófono y casi desaparece con una pauta ---------- */
 let pautaSonando = false;
-function atenuarSegun() { atenuar(pautaSonando ? 0.06 : micAlAire && !hablandoYo ? 0.25 : micAlAire ? 0.35 : 1); }
+function atenuarSegun() { atenuar(pautaSonando ? 0.06 : micAlAire && !micEnStream && !hablandoYo ? 0.25 : micAlAire && !micEnStream ? 0.35 : 1); }
 
 /* ---------- Oyente: reproduce la voz del locutor ---------- */
 let ctxSalida: AudioContext | null = null, nextT = 0;
@@ -59,7 +62,7 @@ function salida() {
 }
 document.addEventListener('escuchando', (e) => { if ((e as CustomEvent).detail) salida(); }); // se crea con el toque del usuario
 function reproducirVoz(buf: ArrayBuffer) {
-  if (!escuchando() || hablandoYo) return;          // el propio locutor no se escucha (evita el eco)
+  if (!escuchando() || hablandoYo || micEnStream) return; // el propio locutor no se escucha (evita el eco); con Web DJ la voz ya viene en el stream
   const ctx = salida(), pcm = new Int16Array(buf);
   const b = ctx.createBuffer(1, pcm.length, TASA), d = b.getChannelData(0);
   for (let i = 0; i < pcm.length; i++) d[i] = pcm[i] / 32768;
@@ -110,6 +113,35 @@ class Captura extends AudioWorkletProcessor {
 registerProcessor('captura', Captura);`;
 
 let flujo: MediaStream | null = null, ctxMic: AudioContext | null = null;
+
+/* ---------- Locutor → stream de AzuraCast (Web DJ, protocolo «webcast» de Liquidsoap) ----------
+   Mientras el locutor habla, AzuraCast pone su voz al aire en lugar del AutoDJ (como en una radio real:
+   se abre el micrófono y la música se detiene); al cerrarlo, vuelve la música. */
+let webcast: WebSocket | null = null, grabador: MediaRecorder | null = null;
+async function iniciarWebcast(m: MediaStream) {
+  const dj = await api<{ url: string; usuario: string; clave: string }>('/api/azuracast/dj');
+  const mime = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/webm'].find((x) => MediaRecorder.isTypeSupported(x));
+  if (!mime) throw new Error('Este navegador no puede codificar audio para el stream');
+  const s = new WebSocket(dj.url, 'webcast');
+  s.binaryType = 'arraybuffer';
+  await new Promise<void>((ok, mal) => {
+    const t = setTimeout(() => mal(new Error('AzuraCast no respondió al Web DJ')), 6000);
+    s.onopen = () => { clearTimeout(t); ok(); };
+    s.onerror = () => { clearTimeout(t); mal(new Error('No se pudo conectar al Web DJ de AzuraCast')); };
+  });
+  s.send(JSON.stringify({ type: 'hello', data: { mime, user: dj.usuario, password: dj.clave } }));
+  s.send(JSON.stringify({ type: 'metadata', data: { title: 'En vivo', artist: 'Radio EPIIS' } }));
+  const g = new MediaRecorder(m, { mimeType: mime, audioBitsPerSecond: 128000 });
+  g.ondataavailable = async (e) => { if (e.data.size && s.readyState === WebSocket.OPEN) s.send(await e.data.arrayBuffer()); };
+  g.start(250);
+  s.onclose = () => { if (hablandoYo && webcast === s) avisar({ error: 'Se cortó la transmisión al stream de AzuraCast' }); };
+  webcast = s; grabador = g;
+}
+function cerrarWebcast() {
+  try { grabador?.stop(); } catch { /* ya detenido */ }
+  try { webcast?.close(); } catch { /* ya cerrado */ }
+  grabador = null; webcast = null;
+}
 /** Abre el micrófono y empieza a transmitir. Lanza un Error con un mensaje claro si no se puede. */
 export async function abrirMic() {
   if (!navigator.mediaDevices?.getUserMedia) throw new Error('Este navegador no permite usar el micrófono. Abre la cabina en Chrome o Edge (con https o en localhost).');
@@ -129,14 +161,19 @@ export async function abrirMic() {
   ctxMic.createMediaStreamSource(flujo).connect(nodo).connect(mudo).connect(ctxMic.destination);
   nodo.port.onmessage = (e) => {
     const { pcm, nivel } = e.data as { pcm: ArrayBuffer; nivel: number };
-    if (ws?.readyState === WebSocket.OPEN) ws.send(pcm);
+    if (!enStream && ws?.readyState === WebSocket.OPEN) ws.send(pcm); // con Web DJ la voz va por AzuraCast
     document.dispatchEvent(new CustomEvent('nivel-mic', { detail: nivel }));
   };
   hablandoYo = true;
-  ws.send(JSON.stringify({ t: 'mic', on: true }));
+  // Con AzuraCast al aire, la voz entra al stream (Web DJ); si no se puede, va por el WebSocket de la app como antes
+  enStream = false;
+  if (actual()?.motor === 'azuracast') { try { await iniciarWebcast(flujo); enStream = true; } catch (e) { console.warn('[Web DJ]', (e as Error).message); } }
+  ws.send(JSON.stringify({ t: 'mic', on: true, stream: enStream }));
 }
+let enStream = false;
 export function cerrarMic() {
   hablandoYo = false;
+  cerrarWebcast(); enStream = false;
   flujo?.getTracks().forEach((t) => t.stop()); flujo = null;
   ctxMic?.close().catch(() => {}); ctxMic = null;
   if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ t: 'mic', on: false }));

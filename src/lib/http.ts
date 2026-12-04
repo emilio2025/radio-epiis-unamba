@@ -15,6 +15,7 @@ export const seguro = (fn: (ctx: any) => Promise<Response>) => async (ctx: any) 
     console.error('[API]', ctx.request.method, new URL(ctx.request.url).pathname, e?.code ?? '', e?.message);
     if (['ECONNREFUSED', 'PROTOCOL_CONNECTION_LOST', 'ER_ACCESS_DENIED_ERROR', 'ER_BAD_DB_ERROR', 'ETIMEDOUT'].includes(e?.code))
       return error(503, 'La base de datos no responde', 'Revisa que MySQL esté encendido y que la configuración (.env) sea correcta.');
+    if (e?.claro) return error(409, e.message, e.detalle ?? 'Revisa el panel de AzuraCast o inténtalo otra vez.');
     return error(500, 'Algo falló en el servidor', 'El error quedó registrado. Intenta de nuevo en unos segundos.');
   }
 };

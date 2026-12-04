@@ -61,7 +61,7 @@ api.use((req, res) => res.status(404).json({ error: 'Este puerto es el backend: 
 
 // ── Backend: transmisión en vivo por WebSocket (/api/vivo) ───────────────────
 const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 });
-const vivo = { mic: false, quien: null, locutor: null, pauta: null };
+const vivo = { mic: false, quien: null, locutor: null, pauta: null, stream: false };
 function difundir(dato, excepto) {
   const binario = Buffer.isBuffer(dato) || dato instanceof ArrayBuffer;
   const carga = binario ? dato : JSON.stringify(dato);
@@ -89,18 +89,18 @@ async function alConectarVivo(req, socket, head) {
     ws.usuario = usuario; ws.vivo = true;
     ws.on('pong', () => (ws.vivo = true));
     const p = vivo.pauta && Date.now() - vivo.pauta.inicio < vivo.pauta.dur * 1000 ? vivo.pauta : null;
-    ws.send(JSON.stringify({ t: 'estado', mic: vivo.mic, quien: vivo.quien, pauta: p }));
+    ws.send(JSON.stringify({ t: 'estado', mic: vivo.mic, quien: vivo.quien, stream: vivo.stream, pauta: p }));
     ws.on('message', (dato, binario) => {
       if (!ws.usuario) return;                               // los oyentes no transmiten
       if (binario) { if (vivo.mic && vivo.locutor === ws) difundir(dato, ws); return; }
       let m; try { m = JSON.parse(dato.toString()); } catch { return; }
       if (m.t === 'mic') {
-        vivo.mic = !!m.on; vivo.locutor = m.on ? ws : null; vivo.quien = m.on ? ws.usuario.nombre : null;
-        difundir({ t: 'mic', on: vivo.mic, quien: vivo.quien });
+        vivo.mic = !!m.on; vivo.locutor = m.on ? ws : null; vivo.quien = m.on ? ws.usuario.nombre : null; vivo.stream = !!(m.on && m.stream);
+        difundir({ t: 'mic', on: vivo.mic, quien: vivo.quien, stream: vivo.stream });
       }
     });
     ws.on('close', () => {
-      if (vivo.locutor === ws) { vivo.mic = false; vivo.locutor = null; vivo.quien = null; difundir({ t: 'mic', on: false, quien: null }); }
+      if (vivo.locutor === ws) { vivo.mic = false; vivo.locutor = null; vivo.quien = null; vivo.stream = false; difundir({ t: 'mic', on: false, quien: null, stream: false }); }
     });
   });
 }

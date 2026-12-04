@@ -14,6 +14,7 @@ export const GENEROS_JAMENDO: [string, string, number][] = [
   ['Pop', 'pop', 12], ['Rock', 'rock', 10], ['Latina', 'latin', 8], ['Cumbia', 'cumbia', 8], ['Salsa', 'salsa', 6],
   ['Reggaetón', 'reggaeton', 6], ['Balada', 'ballad', 6], ['Reggae', 'reggae', 4], ['Hip hop', 'hiphop', 4], ['Electrónica', 'electronic', 4],
 ];
+const sinEntidades = (t: string) => t.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 const NO = /\b(sex|porn|anal|fuck|puta|mierda|droga|coca[ií]na|marihuana)/i;
 
 export type PistaJamendo = { id: string; titulo: string; artista: string; genero: string; duracion: number; licencia: string; url: string; fuente: string };
@@ -31,7 +32,7 @@ export async function buscarJamendo(): Promise<PistaJamendo[]> {
     let n = 0;
     for (const t of j.results) {
       if (n >= cuantas) break;
-      const artista = String(t.artist_name).trim(), titulo = String(t.name).replace(/\s*-\s*$/, '').trim();
+      const artista = sinEntidades(String(t.artist_name)).trim(), titulo = sinEntidades(String(t.name)).replace(/\s*-\s*$/, '').trim();
       if (vistos.has(t.id) || !t.audiodownload_allowed || !t.audiodownload || NO.test(`${titulo} ${artista}`)) continue;
       if (t.duration < 100 || t.duration > 420 || (porArtista.get(artista) ?? 0) >= 2) continue;
       vistos.add(t.id); porArtista.set(artista, (porArtista.get(artista) ?? 0) + 1); n++;

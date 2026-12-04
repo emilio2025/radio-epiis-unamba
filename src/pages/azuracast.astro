@@ -50,6 +50,21 @@ const ejemplo = 'AZURACAST_URL=http://localhost:8080\nAZURACAST_ESTACION=radio_e
         </section>
     )}
     {conf && (
+      <section class="card flex flex-col gap-3" aria-labelledby="r-t">
+        <h2 id="r-t" class="font-display text-[19px] font-bold text-hi">Radio real: pedidos, locutor en vivo y parrilla</h2>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="min-w-0 max-w-[70ch] text-[13px] leading-5 text-muted"><b class="text-soft">1. Preparar AzuraCast:</b> activa los pedidos (la canción pedida suena después de la actual) y crea la cuenta del locutor para que el micrófono de la cabina salga en el stream. Se hace una sola vez.</p>
+          {esAdmin && <button id="preparar" type="button" class="btn-ghost h-10 py-0">Preparar AzuraCast</button>}
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
+          <p class="min-w-0 max-w-[70ch] text-[13px] leading-5 text-muted"><b class="text-soft">2. Parrilla en AzuraCast:</b> cada programa suena en su horario y días con los géneros que le tocan. Vuelve a aplicarla si cambias la parrilla.</p>
+          {esAdmin && <button id="parrilla" type="button" class="btn-ghost h-10 py-0">Aplicar parrilla</button>}
+        </div>
+        <p id="radio-estado" class="text-[13px] text-muted" role="status" aria-live="polite"></p>
+        <ul id="parrilla-res" class="flex flex-col gap-1 text-[12.5px] text-muted"></ul>
+      </section>
+    )}
+    {conf && (
       <section class="card flex flex-col gap-3" aria-labelledby="j-t">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="min-w-0">
@@ -96,6 +111,23 @@ const ejemplo = 'AZURACAST_URL=http://localhost:8080\nAZURACAST_ESTACION=radio_e
     if (a.corriendo) setTimeout(seguirJam, 2500); else { if (jbtn) jbtn.disabled = false; if (a.fase) cargarListas(); }
   }
   if ((window as any).AZ_CONF) seguirJam();
+  const pbtn = $('#preparar') as HTMLButtonElement | null, gbtn = $('#parrilla') as HTMLButtonElement | null;
+  if (pbtn) pbtn.onclick = async () => {
+    pbtn.disabled = true; $('#radio-estado')!.textContent = 'Preparando AzuraCast (se reinicia la estación unos segundos)…';
+    try { await api('/api/azuracast/preparar', { metodo: 'POST' }); $('#radio-estado')!.textContent = 'Listo: AzuraCast acepta pedidos y el micrófono de la cabina sale en el stream.'; }
+    catch (e) { $('#radio-estado')!.textContent = (e as Error).message; }
+    pbtn.disabled = false;
+  };
+  if (gbtn) gbtn.onclick = async () => {
+    gbtn.disabled = true; $('#radio-estado')!.textContent = 'Programando la parrilla en AzuraCast… (puede tardar un minuto)';
+    try {
+      const r = await api<{ programas: { programa: string; generos: string[]; horarios: string[]; canciones: number }[] }>('/api/azuracast/parrilla', { metodo: 'POST' });
+      $('#radio-estado')!.textContent = `Listo: ${r.programas.length} programas con horario en AzuraCast.`;
+      $('#parrilla-res')!.innerHTML = r.programas.map((p) => `<li data-no-traducir><b class="text-soft">${esc(p.programa)}</b> · ${esc(p.horarios.join(', '))} · ${esc(p.generos.join(', '))} (${p.canciones} canciones)</li>`).join('');
+      cargarListas();
+    } catch (e) { $('#radio-estado')!.textContent = (e as Error).message; }
+    gbtn.disabled = false;
+  };
   const tbtn = $('#tanda') as HTMLButtonElement | null;
   if (tbtn) tbtn.onclick = async () => {
     tbtn.disabled = true; $('#tanda-estado')!.textContent = 'Subiendo las pautas a AzuraCast…';

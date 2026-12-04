@@ -14,6 +14,7 @@ if (!CID || !(process.env.RAILWAY_ENVIRONMENT || process.env.RAILWAY_PROJECT_ID 
   process.exit(0);
 }
 const GENEROS = [['Pop', 'pop', 6], ['Rock', 'rock', 4], ['Latina', 'latin', 4], ['Cumbia', 'cumbia', 4], ['Salsa', 'salsa', 3], ['Balada', 'ballad', 3], ['Reggaetón', 'reggaeton', 3], ['Reggae', 'reggae', 3]];
+const sinEntidades = (t) => t.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'");
 const NO = /\b(sex|porn|anal|fuck|puta|mierda|droga|coca[ií]na|marihuana)/i;
 fs.mkdirSync(DEST, { recursive: true });
 const CAT = path.join(DEST, 'catalogo.json');
@@ -27,7 +28,7 @@ for (const [genero, tag, cuantas] of GENEROS) {
     let n = 0;
     for (const t of j.results ?? []) {
       if (n >= cuantas) break;
-      const artista = String(t.artist_name).trim(), titulo = String(t.name).replace(/\s*-\s*$/, '').trim();
+      const artista = sinEntidades(String(t.artist_name)).trim(), titulo = sinEntidades(String(t.name)).replace(/\s*-\s*$/, '').trim();
       if (!t.audiodownload_allowed || !t.audiodownload || NO.test(`${titulo} ${artista}`) || t.duration < 100 || t.duration > 420 || (porArtista.get(artista) ?? 0) >= 2) continue;
       porArtista.set(artista, (porArtista.get(artista) ?? 0) + 1); n++;
       const id = `jamendo-${t.id}`;

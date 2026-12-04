@@ -4,7 +4,7 @@
 //  · Cada canción que empieza se anota en emisiones (registro de emisión real).
 //  · La lista que se usa depende del programa de la parrilla que está al aire (hora de Perú, UTC−5).
 import { sql, uno, ejecutar, pool } from './db';
-import { npAzura, streamDe, idDe, saltarAzura, olvidarNp, type NowPlaying } from './azuracast';
+import { npAzura, streamDe, idDe, saltarAzura, olvidarNp, azuraConfigurado, pedirEnAzura, type NowPlaying } from './azuracast';
 
 export type Pista = { id: number; titulo: string; artista: string; genero: string; tono: string; audio: string; duracion: number };
 const PISTA = `SELECT c.id, c.titulo, a.nombre AS artista, g.nombre AS genero, g.tono, c.anio, au.archivo AS audio, au.duracion_s AS duracion
@@ -114,7 +114,8 @@ async function cancionDeAzura(p: Pasada | NowPlaying['song_history'][number]) {
   const genero = (s.genre?.trim() || GENEROS_CONOCIDOS.find((g) => pista.includes(g.toLowerCase())) || deLista || 'Variado').slice(0, 40);
   await ejecutar('INSERT IGNORE INTO generos (nombre) VALUES (?)', [genero]);
   const g = await uno<{ id: number }>('SELECT id FROM generos WHERE nombre = ?', [genero]);
-  const artista = (s.artist || 'Radio EPIIS').slice(0, 80), titulo = (s.title || s.text || 'Sin título').slice(0, 90);
+  const deco = (t: string) => t.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, "'");
+  const artista = deco(s.artist || 'Radio EPIIS').slice(0, 80), titulo = deco(s.title || s.text || 'Sin título').slice(0, 90);
   await ejecutar('INSERT IGNORE INTO artistas (nombre) VALUES (?)', [artista]);
   const a = await uno<{ id: number }>('SELECT id FROM artistas WHERE nombre = ?', [artista]);
   let c = await uno<{ id: number }>('SELECT c.id FROM canciones c JOIN audios au ON au.id = c.audio_id WHERE au.archivo = ?', [archivo]);
@@ -201,6 +202,14 @@ export async function saltar(usuarioId: number) {
 
 /** Pone una canción al frente de la cola (pedido de un oyente o decisión del operador). */
 export async function encolar(cancionId: number, origen: 'pedido' | 'operador', pedidoId: number | null = null, alFinal = false) {
+  // Con AzuraCast al aire, el pedido va a SU cola (suena después de la canción actual, dentro del stream)
+  if (azuraConfigurado() && (await npAzura())) {
+    const can = await uno<{ titulo: string; artista: string; archivo: string }>(
+      'SELECT c.titulo, a.nombre AS artista, au.archivo FROM canciones c JOIN artistas a ON a.id = c.artista_id JOIN audios au ON au.id = c.audio_id WHERE c.id = ?', [cancionId]);
+    if (!can) throw new Error('Esa canción ya no existe');
+    await pedirEnAzura(can.archivo, can.titulo, can.artista);
+    return;
+  }
   const c = await pool.getConnection();
   try {
     await c.beginTransaction();
