@@ -6,7 +6,26 @@
 //   · la cabina le da órdenes: saltar canción, activar/desactivar listas, subir canciones.
 // Si no está configurado o no responde (p. ej. en Railway), la radio sigue con el motor propio (radio.ts).
 const env = (k: string) => (import.meta.env?.[k] as string | undefined) ?? process.env[k];
-const BASE = (env('AZURACAST_URL') ?? '').replace(/\/$/, '');
+const BASE_ENV = (env('AZURACAST_URL') ?? '').replace(/\/$/, '');
+/** Dirección vigente de AzuraCast. En el servidor público (Railway) la actualiza sola la laptop que tiene
+ *  AzuraCast cuando cambia su túnel de Cloudflare (ver /api/azuracast/tunel y server.mjs). */
+let BASE = BASE_ENV, cargadaDeBd = false;
+async function cargarBase() {
+  if (cargadaDeBd) return; cargadaDeBd = true;
+  try {
+    const { uno } = await import('./db');
+    const f = await uno<{ valor: string }>("SELECT valor FROM ajustes WHERE clave = 'azuracast_url'");
+    if (f?.valor && BASE_ENV) BASE = f.valor;
+  } catch { /* la tabla aún no existe */ }
+}
+export async function fijarBaseAzura(url: string) {
+  BASE = url.replace(/\/$/, ''); cargadaDeBd = true; caidaHasta = 0; cacheNp = null;
+  const { ejecutar } = await import('./db');
+  await ejecutar('CREATE TABLE IF NOT EXISTS ajustes (clave VARCHAR(60) PRIMARY KEY, valor VARCHAR(500) NOT NULL)');
+  await ejecutar('INSERT INTO ajustes (clave, valor) VALUES (?, ?) ON DUPLICATE KEY UPDATE valor = VALUES(valor)', ['azuracast_url', BASE]);
+}
+export const baseAzura = () => BASE;
+export const claveAzura = () => KEY;
 const KEY = env('AZURACAST_KEY') ?? '';
 const ESTACION = env('AZURACAST_ESTACION') ?? 'radio_epiis';
 /** Dirección del stream que verán los navegadores (si AzuraCast está en otra máquina, p. ej. http://192.168.1.5:8080) */
@@ -16,6 +35,7 @@ export const azuraConfigurado = () => !!BASE;
 
 let caidaHasta = 0;
 async function pedir<T>(ruta: string, opciones: RequestInit = {}, ms = 2500): Promise<T> {
+  await cargarBase();
   if (!BASE) throw new Error('AzuraCast no está configurado');
   if (Date.now() < caidaHasta) throw new Error('AzuraCast no responde');
   try {

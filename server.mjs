@@ -156,3 +156,26 @@ const servidorApi = api.listen(API_PORT, HOST, () => {
   servidorWeb.on('upgrade', tunelVivo);
 }).on('error', fallo(API_PORT));
 servidorApi.on('upgrade', alConectarVivo);
+
+// Túnel público de AzuraCast: el contenedor «tunel-epiis» (cloudflared) publica su dirección en
+// http://127.0.0.1:20241/quicktunnel. Si cambia (reinicio, suspensión, corte), esta laptop se la avisa
+// sola al servidor público (Railway) para que la radio en internet siga conectada a AzuraCast.
+const SERVIDOR_PUBLICO = (process.env.SERVIDOR_PUBLICO ?? 'https://radio-epiis-unamba.up.railway.app').replace(/\/$/, '');
+if (!process.env.RAILWAY_ENVIRONMENT && process.env.AZURACAST_KEY && process.env.AVISAR_TUNEL !== 'no') {
+  let avisada = '', ultimo = 0;
+  const avisarTunel = async () => {
+    try {
+      const r = await fetch(process.env.TUNEL_METRICAS ?? 'http://127.0.0.1:20241/quicktunnel', { signal: AbortSignal.timeout(3000) });
+      const { hostname } = await r.json();
+      if (!hostname) return;
+      const url = `https://${hostname}`;
+      if (url === avisada && Date.now() - ultimo < 10 * 60e3) return;
+      const a = await fetch(`${SERVIDOR_PUBLICO}/api/azuracast/tunel`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Tunel-Clave': process.env.AZURACAST_KEY }, body: JSON.stringify({ url }), signal: AbortSignal.timeout(10000),
+      });
+      if (a.ok) { if (url !== avisada) console.log(`  · Túnel público de AzuraCast: ${url} (avisado a ${SERVIDOR_PUBLICO})`); avisada = url; ultimo = Date.now(); }
+    } catch { /* sin túnel o sin internet: se reintenta */ }
+  };
+  setTimeout(avisarTunel, 5000);
+  setInterval(avisarTunel, 60e3).unref();
+}
