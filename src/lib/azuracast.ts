@@ -101,7 +101,7 @@ export function conEtiquetas(mp3: Buffer, m: { titulo: string; artista: string; 
     const cab = Buffer.alloc(10); cab.write(id, 0, 'latin1'); cab.writeUInt32BE(datos.length, 4);
     return Buffer.concat([cab, datos]);
   };
-  const cuerpo = Buffer.concat([marco('TIT2', m.titulo), marco('TPE1', m.artista), marco('TCON', m.genero), marco('TALB', 'Radio EPIIS')]);
+  const cuerpo = Buffer.concat([marco('TIT2', m.titulo), marco('TPE1', m.artista), marco('TCON', m.genero)]);
   const n = cuerpo.length, cab = Buffer.from([0x49, 0x44, 0x33, 3, 0, 0, (n >> 21) & 127, (n >> 14) & 127, (n >> 7) & 127, n & 127]);
   return Buffer.concat([cab, cuerpo, audio]);
 }
