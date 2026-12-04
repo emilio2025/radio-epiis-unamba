@@ -61,7 +61,10 @@ export const olvidarNp = () => { cacheNp = null; };
 /** URL del stream de Icecast que deben abrir los oyentes */
 export function streamDe(np: NowPlaying) {
   const u = np.station.listen_url;
-  return PUBLICA ? u.replace(/^https?:\/\/[^/]+/, PUBLICA) : u;
+  // Detrás de un túnel https (Cloudflare) AzuraCast cree que lo visitan por http: el stream se sirve por la
+  // misma dirección pública con la que la app le habla (si no, el navegador lo bloquearía por contenido mixto).
+  const publica = PUBLICA || (BASE.startsWith('https://') ? BASE : '');
+  return publica ? u.replace(/^https?:\/\/[^/]+/, publica) : u;
 }
 
 /** Id numérico estable para una canción de AzuraCast (su id es un hash hexadecimal) */
