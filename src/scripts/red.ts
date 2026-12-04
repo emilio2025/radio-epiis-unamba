@@ -43,7 +43,7 @@ function mostrarFallo(detalle: string) {
   const f = document.getElementById('fallo-app') as HTMLDialogElement | null;
   if (!f || f.open) return;
   try { sessionStorage.setItem('ruta-fallida', location.pathname); } catch {}
-  f.querySelector('[data-fallo="codigo"]')!.textContent = `RSA-${Date.now().toString(36).toUpperCase()}`;
+  f.querySelector('[data-fallo="codigo"]')!.textContent = `EPIIS-${Date.now().toString(36).toUpperCase()}`;
   f.querySelector('[data-fallo="tecnico"]')!.textContent = detalle.slice(0, 300);
   f.showModal();
   emitir('error');

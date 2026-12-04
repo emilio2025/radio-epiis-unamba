@@ -16,7 +16,7 @@ import Recuperacion from '../components/Recuperacion.astro';
 </App>
 <script>
   import { conCarga } from '../scripts/comun';
-  const cod = `RSA-${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')}`;
+  const cod = `EPIIS-${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')}`;
   document.getElementById('codigo-500')!.textContent = cod;
   // Reintenta la página donde ocurrió el fallo (se guarda al fallar) o, si no hay, recarga esta
   const b = document.getElementById('reintentar-500') as HTMLButtonElement;

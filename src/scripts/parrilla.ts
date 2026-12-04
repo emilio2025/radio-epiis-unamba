@@ -334,7 +334,7 @@ $$<HTMLButtonElement>('[data-exportar]').forEach((b) => b.addEventListener('clic
   const lista = [...progs].sort((a, b) => a.dia - b.dia || min(a.ini) - min(b.ini));
   if (b.dataset.exportar === 'CSV') {
     const q = (v: string) => `"${v.replace(/"/g, '""')}"`;
-    bajar('parrilla-radio-sol-andino.csv', 'text/csv;charset=utf-8', '﻿' + ['dia,inicio,fin,programa,conductor,tipo',
+    bajar('parrilla-radio-epiis.csv', 'text/csv;charset=utf-8', '﻿' + ['dia,inicio,fin,programa,conductor,tipo',
       ...lista.map((p) => [DIAS[p.dia], p.ini, p.fin, p.programa, p.conductor || 'sin conductor', p.tipo].map(q).join(','))].join('\r\n'));
   } else {
     const t = (d: number, h: string) => `${fechaDia(d)}T${h.replace(':', '')}00`;

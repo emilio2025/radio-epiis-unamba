@@ -167,7 +167,7 @@ La app es la interfaz de cabina de **AzuraCast** (servidor de radio open source)
 
 ```
 AZURACAST_URL=http://localhost:8080
-AZURACAST_ESTACION=radio_sol_andino
+AZURACAST_ESTACION=radio_epiis
 AZURACAST_KEY=<clave API creada en AzuraCast → Mi cuenta → Claves API>
 ```
 

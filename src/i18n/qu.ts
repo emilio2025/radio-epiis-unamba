@@ -404,7 +404,7 @@ export const QU: Record<string, string> = {
   'Revisa las fechas': 'Punchawkunata qaway',
   '«Hasta» debe ser igual o posterior a «Desde»': '«Kaykama» «Kaymanta»-wan kaqlla utaq qipaman kanan',
   'Reporte descargado': 'Reporte uraqachisqa',
-  'reporte-oyentes-sol-andino.csv · se abre con Excel': 'reporte-oyentes-sol-andino.csv · Excel-wan kichakun',
+  'reporte-oyentes-radio-epiis.csv · se abre con Excel': 'reporte-oyentes-radio-epiis.csv · Excel-wan kichakun',
   // Oyentes básico
   'Te escuchan ahora': 'Kunan uyarisunki',
   'personas': 'runakuna',

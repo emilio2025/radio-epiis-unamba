@@ -48,7 +48,7 @@ export async function sincronizar() {
    propio); el service worker conserva el audio. Sin red, el reproductor las toca en orden aleatorio y,
    al volver la red, regresa solo a la radio en vivo. */
 export type Guardada = Pista;
-const CLAVE_SIN_RED = 'epiis-sin-red', CACHE_AUDIO = 'rsa-audio';
+const CLAVE_SIN_RED = 'epiis-sin-red', CACHE_AUDIO = 'epiis-audio';
 export const guardadas = (): Guardada[] => { try { return JSON.parse(localStorage.getItem(CLAVE_SIN_RED) || '[]'); } catch { return []; } };
 const fijarGuardadas = (l: Guardada[]) => { try { localStorage.setItem(CLAVE_SIN_RED, JSON.stringify(l.slice(-40))); } catch { /* sin espacio */ } };
 const urlAudio = (a: string) => new URL(`/audio/${a}`, location.href).href;

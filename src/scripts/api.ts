@@ -9,7 +9,7 @@ export class ErrorApi extends Error {
 
 /* ---------- Cola de envíos pendientes (IndexedDB) ---------- */
 type Pendiente = { id?: number; ruta: string; metodo: string; datos?: unknown; descripcion: string; creado: number };
-const BD = 'sol-andino', ALMACEN = 'pendientes';
+const BD = 'radio-epiis', ALMACEN = 'pendientes';
 function abrirBD(): Promise<IDBDatabase> {
   return new Promise((ok, mal) => {
     const r = indexedDB.open(BD, 1);

@@ -2,7 +2,7 @@
 # La base MySQL va aparte (Aiven, plan gratuito): pega su Service URI en MYSQL_URL.
 services:
   - type: web
-    name: radio-sol-andino
+    name: radio-epiis
     runtime: node
     plan: free
     buildCommand: npm ci && npm run build

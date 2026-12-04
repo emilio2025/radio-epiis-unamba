@@ -109,10 +109,10 @@ bEx.onclick = () => conCarga(bEx, 800, () => {
   const csv = '﻿' + filas.map((r) => r.join(';')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  a.download = 'reporte-oyentes-sol-andino.csv';
+  a.download = 'reporte-oyentes-radio-epiis.csv';
   a.click();
   URL.revokeObjectURL(a.href);
-  toast('Reporte descargado', 'reporte-oyentes-sol-andino.csv · se abre con Excel');
+  toast('Reporte descargado', 'reporte-oyentes-radio-epiis.csv · se abre con Excel');
 });
 
 cargar('7d');

@@ -8,7 +8,7 @@
 const env = (k: string) => (import.meta.env?.[k] as string | undefined) ?? process.env[k];
 const BASE = (env('AZURACAST_URL') ?? '').replace(/\/$/, '');
 const KEY = env('AZURACAST_KEY') ?? '';
-const ESTACION = env('AZURACAST_ESTACION') ?? 'radio_sol_andino';
+const ESTACION = env('AZURACAST_ESTACION') ?? 'radio_epiis';
 /** Dirección del stream que verán los navegadores (si AzuraCast está en otra máquina, p. ej. http://192.168.1.5:8080) */
 const PUBLICA = (env('AZURACAST_PUBLICO') ?? '').replace(/\/$/, '');
 
@@ -109,7 +109,7 @@ export function conEtiquetas(mp3: Buffer, m: { titulo: string; artista: string; 
 export async function subirAzura(nombre: string, datos: Buffer, m: { titulo: string; artista: string; genero: string }) {
   exigirKey();
   const f = await pedir<{ id: number }>(`/station/${ESTACION}/files`,
-    { method: 'POST', body: JSON.stringify({ path: `sol-andino/${nombre}`, file: conEtiquetas(datos, m).toString('base64') }) }, 180000);
+    { method: 'POST', body: JSON.stringify({ path: `epiis/${nombre}`, file: conEtiquetas(datos, m).toString('base64') }) }, 180000);
   const lista = await listaDeGenero(m.genero);
   await pedir(`/station/${ESTACION}/file/${f.id}`, { method: 'PUT', body: JSON.stringify({ title: m.titulo, artist: m.artista, genre: m.genero, playlists: [{ id: lista }] }) });
   olvidarNp();

@@ -10,7 +10,7 @@ const DEST = path.join(DIR, '..', 'public', 'audio', 'libre');
 const lista = JSON.parse(fs.readFileSync(path.join(DIR, 'musica_libre.json'), 'utf8'));
 fs.mkdirSync(DEST, { recursive: true });
 
-const UA = 'RadioSolAndino/2.0 (proyecto academico UNAMBA IHC; https://github.com/emilio2025/radio-sol-andino) node-fetch';
+const UA = 'RadioEPIIS/2.0 (proyecto academico UNAMBA IHC; https://github.com/emilio2025/radio-epiis) node-fetch';
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 // Una canción a la vez, con pausa entre cada una. Si Wikimedia responde 429 (demasiadas peticiones)
 // se espera lo que pida (Retry-After) o cada vez más (5 s, 15 s, 30 s, 60 s) y se reintenta.

@@ -5,8 +5,8 @@
 //  · Archivos con versión (/_astro, /iconos, fuentes): primero la caché.
 //  · Audio (/audio/*.mp3): se guarda completo la primera vez que suena y se sirve por rangos sin red.
 // Control de actualizaciones: la versión nueva espera hasta que la página pide «SALTAR_ESPERA».
-const VERSION = 'epiis-v2';
-const ESTATICOS = `${VERSION}-estaticos`, PAGINAS = `${VERSION}-paginas`, API = `${VERSION}-api`, AUDIO = 'rsa-audio';
+const VERSION = 'epiis-v3';
+const ESTATICOS = `${VERSION}-estaticos`, PAGINAS = `${VERSION}-paginas`, API = `${VERSION}-api`, AUDIO = 'epiis-audio';
 const PRECARGA = ['/escuchar', '/login', '/sin-red', '/404', '/500', '/manifest.webmanifest', '/favicon.svg', '/iconos/icono-192.png', '/iconos/icono-512.png'];
 
 // Se guarda una por una: /404 y /500 responden con su código de error y addAll() las rechazaría
