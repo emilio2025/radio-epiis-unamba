@@ -89,6 +89,18 @@ export const cerrar = (id: string) => {
 
 /* ---------- Botón con estado de carga: ver conCarga en retro.ts (bucle de 4 fases + sonido de carga) ---------- */
 
+/* ---------- ¿Qué está sonando y por qué? (programa de la parrilla, tanda, locutor en vivo o rotación) ---------- */
+export function fuenteAlAire(a: Ahora) {
+  const motor = a.motor === 'azuracast' ? 'AzuraCast' : a.motor === 'sin-red' ? '' : 'AutoDJ propio';
+  if (a.motor === 'sin-red') return 'Sin conexión · tus canciones guardadas';
+  if (a.vivo_azura) return `🎙 EN VIVO: ${a.vivo_azura} · ${motor}`;
+  const l = a.actual.lista ?? '';
+  if (/Publicidad|Identificación/.test(l)) return `Tanda comercial (${l.replace('EPIIS · ', '')}) · ${motor}`;
+  const p = a.programa;
+  if (p) return `Programa «${p.nombre}» ${p.hora_ini.slice(0, 5)}–${p.hora_fin.slice(0, 5)} · ${p.conductor ? `con ${p.conductor}` : 'AutoDJ'} · ${motor}`;
+  return `Sin programa en la parrilla · rotación general${l ? ` (${l.replace('EPIIS · ', '')})` : ''} · ${motor}`;
+}
+
 /* ---------- Reproductor (canción al aire): datos reales del AutoDJ del servidor ---------- */
 function pintarPista(a: Ahora) {
   const p = a.actual, sig = a.siguientes[0], seg = Math.min(p.duracion, Math.floor(segundo())), resta = Math.max(0, p.duracion - seg);
@@ -106,6 +118,7 @@ function pintarPista(a: Ahora) {
   set('luego', sig ? `luego: «${sig.titulo}»` : '');
   set('siguiente', sig ? `Siguiente: «${sig.titulo}» · ${fmt(sig.duracion)}` : '');
   set('oyentes', String(a.oyentes));
+  set('fuente', fuenteAlAire(a));
   $$('[data-np="barra"]').forEach((e) => (e.style.width = `${(seg / p.duracion) * 100}%`));
 }
 /** Act. 22: cambios grandes de vista (nivel, tema) con fundido cruzado de 240 ms en lugar de un salto. */

@@ -221,7 +221,10 @@ const prog = await programaEn(Date.now()).catch(() => null);
         const p = a.actual, s = Math.min(p.duracion, segundo());
         set('titulo', p.titulo); set('titulo-portada', p.titulo); set('artista', p.artista);
         set('genero-mayus', p.genero.toUpperCase()); set('trans', fmt(s)); set('dur', fmt(p.duracion)); set('oyentes', String(a.oyentes));
-        if (a.programa) { set('programa', `${a.programa.nombre}${a.programa.conductor ? ` · con ${a.programa.conductor}` : ' · AutoDJ'}`); set('programa-hora', `${a.programa.hora_ini.slice(0, 5)} – ${a.programa.hora_fin.slice(0, 5)}`); }
+        // Qué está sonando y por qué: locutor en vivo, programa de la parrilla o música continua
+        if (a.vivo_azura) { set('programa', `🎙 En vivo: ${a.vivo_azura}`); set('programa-hora', a.programa ? `${a.programa.nombre} · ${a.programa.hora_ini.slice(0, 5)} – ${a.programa.hora_fin.slice(0, 5)}` : 'Transmisión en vivo'); }
+        else if (a.programa) { set('programa', `${a.programa.nombre}${a.programa.conductor ? ` · con ${a.programa.conductor}` : ' · AutoDJ'}`); set('programa-hora', `${a.programa.hora_ini.slice(0, 5)} – ${a.programa.hora_fin.slice(0, 5)}`); }
+        else { set('programa', 'Música continua'); set('programa-hora', a.proximo ? `Próximo programa: ${a.proximo.nombre} · ${a.proximo.hora_ini.slice(0, 5)}` : 'Sin programa en este horario'); }
         document.querySelectorAll<HTMLElement>('[data-np="barra"]').forEach((b) => (b.style.width = `${(s / p.duracion) * 100}%`));
         const f2 = [p.id, ...a.siguientes.map((c) => `${c.id}${c.origen}`), ...(a.anteriores ?? []).map((c) => c.id)].join(',');
         if (f2 === firma) return;

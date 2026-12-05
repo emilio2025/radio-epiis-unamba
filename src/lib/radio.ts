@@ -22,6 +22,14 @@ export async function programaEn(ms: number) {
       WHERE h.dia = ? AND h.hora_ini <= ? AND h.hora_fin > ? ORDER BY h.hora_ini DESC LIMIT 1`, [dia, hora, hora])) ?? null;
 }
 
+/** Próximo programa de hoy (para «Próximo programa: … 22:00» cuando no hay ninguno al aire) */
+export async function proximoPrograma(ms: number) {
+  const l = peru(ms), dia = (l.getUTCDay() + 6) % 7, hora = l.toISOString().slice(11, 19);
+  return (await uno<{ horario_id: number; nombre: string; conductor: string | null; hora_ini: string; hora_fin: string }>(
+    `SELECT h.id AS horario_id, p.nombre, c.nombre AS conductor, h.hora_ini, h.hora_fin FROM horarios h JOIN programas p ON p.id = h.programa_id
+       LEFT JOIN conductores c ON c.id = h.conductor_id WHERE h.dia = ? AND h.hora_ini > ? ORDER BY h.hora_ini LIMIT 1`, [dia, hora])) ?? null;
+}
+
 async function elegir(ms: number, excluir: number[]): Promise<number> {
   const prog = await programaEn(ms);
   const listaId = prog?.lista_id ?? (await uno<{ id: number }>('SELECT id FROM listas WHERE activa = 1 ORDER BY id LIMIT 1'))?.id;
@@ -151,7 +159,7 @@ async function ahoraAzura(np: NowPlaying) {
   return {
     servidor: ms, motor: 'azuracast' as const, stream: streamDe(np),
     actual: { ...actual, duracion: Math.round(n.duration) || actual.duracion, lista: n.playlist ?? null, inicio: n.played_at * 1000, transcurrido: n.elapsed },
-    siguientes, anteriores, programa: prog, proximo: null,
+    siguientes, anteriores, programa: prog, proximo: prog ? null : await proximoPrograma(ms),
     oyentes: np.listeners.current, en_silencio: !np.is_online,
     vivo_azura: np.live?.is_live ? np.live.streamer_name : null,
   };
