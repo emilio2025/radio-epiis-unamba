@@ -4,6 +4,7 @@
 //  · Cada canción que empieza se anota en emisiones (registro de emisión real).
 //  · La lista que se usa depende del programa de la parrilla que está al aire (hora de Perú, UTC−5).
 import { sql, uno, ejecutar, pool } from './db';
+import { audioDisponible } from './audios';
 import { npAzura, streamDe, idDe, saltarAzura, olvidarNp, azuraConfigurado, pedirEnAzura, type NowPlaying } from './azuracast';
 
 export type Pista = { id: number; titulo: string; artista: string; genero: string; tono: string; audio: string; duracion: number };
@@ -39,19 +40,22 @@ async function elegir(ms: number, excluir: number[]): Promise<number> {
   // preferentemente del mismo género que la lista del programa al aire. Las pistas generadas del catálogo
   // de prueba ya no suenan mientras haya música real (si se agotan, se repite antes que usarlas).
   for (const evitar of [fuera, [...new Set([...excluir, ...recientes.slice(0, 3), 0])]]) {
-    const real = await uno<{ id: number }>(
-      `SELECT c.id FROM canciones c JOIN audios au ON au.id = c.audio_id
+    // Solo canciones cuyo .mp3 existe en este servidor (en Railway el disco se borra en cada despliegue)
+    const reales = await sql<{ id: number; archivo: string }>(
+      `SELECT c.id, au.archivo FROM canciones c JOIN audios au ON au.id = c.audio_id
         WHERE c.activa = 1 AND (au.archivo LIKE 'jamendo/%' OR au.archivo LIKE 'subidas/%') AND c.id NOT IN (?)
-        ORDER BY c.genero_id IN (SELECT x.genero_id FROM lista_canciones lc JOIN canciones x ON x.id = lc.cancion_id WHERE lc.lista_id = ?) DESC, RAND() LIMIT 1`,
+        ORDER BY c.genero_id IN (SELECT x.genero_id FROM lista_canciones lc JOIN canciones x ON x.id = lc.cancion_id WHERE lc.lista_id = ?) DESC, RAND() LIMIT 200`,
       [evitar, listaId ?? 0]);
+    const real = reales.find((f) => audioDisponible(f.archivo));
     if (real) return real.id;
   }
-  const r = await uno<{ id: number }>(
-    `SELECT c.id FROM lista_canciones lc JOIN canciones c ON c.id = lc.cancion_id
+  const r = (await sql<{ id: number; archivo: string }>(
+    `SELECT c.id, au.archivo FROM lista_canciones lc JOIN canciones c ON c.id = lc.cancion_id JOIN audios au ON au.id = c.audio_id
       WHERE lc.lista_id = ? AND c.activa = 1 AND c.genero_id <> (SELECT id FROM generos WHERE nombre = 'Jingles') AND c.id NOT IN (?)
-      ORDER BY RAND() LIMIT 1`, [listaId ?? 0, fuera]);
+      ORDER BY RAND() LIMIT 100`, [listaId ?? 0, fuera])).find((f) => audioDisponible(f.archivo));
   if (r) return r.id;
-  return (await uno<{ id: number }>("SELECT c.id FROM canciones c JOIN generos g ON g.id = c.genero_id WHERE c.activa = 1 AND g.nombre <> 'Jingles' ORDER BY RAND() LIMIT 1"))!.id;
+  const todas = await sql<{ id: number; archivo: string }>("SELECT c.id, au.archivo FROM canciones c JOIN generos g ON g.id = c.genero_id JOIN audios au ON au.id = c.audio_id WHERE c.activa = 1 AND g.nombre <> 'Jingles' ORDER BY RAND() LIMIT 300");
+  return (todas.find((f) => audioDisponible(f.archivo)) ?? todas[0])!.id;
 }
 
 async function rellenarCola(desdeMs: number) {
@@ -74,10 +78,14 @@ async function empezar(cancionId: number, inicioMs: number, usuarioId: number | 
 }
 
 async function sacarDeCola(ms: number) {
-  const s = await uno<{ id: number; cancion_id: number; pedido_id: number | null }>('SELECT id, cancion_id, pedido_id FROM cola ORDER BY id LIMIT 1');
-  if (!s) return elegir(ms, []);
-  await ejecutar('DELETE FROM cola WHERE id = ?', [s.id]);
-  return s.cancion_id;
+  // Lo que está en la cola sin archivo en este servidor se descarta (si no, el oyente no escucharía nada)
+  for (;;) {
+    const s = await uno<{ id: number; cancion_id: number; archivo: string | null }>(
+      'SELECT q.id, q.cancion_id, au.archivo FROM cola q LEFT JOIN canciones c ON c.id = q.cancion_id LEFT JOIN audios au ON au.id = c.audio_id ORDER BY q.id LIMIT 1');
+    if (!s) return elegir(ms, []);
+    await ejecutar('DELETE FROM cola WHERE id = ?', [s.id]);
+    if (audioDisponible(s.archivo)) return s.cancion_id;
+  }
 }
 
 // Un solo avance a la vez dentro del proceso (evita que dos peticiones simultáneas salten dos canciones)
@@ -105,6 +113,18 @@ export function avanzar() {
     } finally { enCurso = null; }
   })();
   return enCurso;
+}
+
+/** Si la canción al aire perdió su archivo (p. ej. tras un despliegue en Railway), empieza otra ya. */
+let reemplazando: Promise<void> | null = null;
+function reemplazarSiFalta() { return (reemplazando ??= revisarActual().finally(() => { reemplazando = null; })); }
+async function revisarActual() {
+  const e = await uno<{ archivo: string | null }>(
+    'SELECT au.archivo FROM estado_radio e LEFT JOIN canciones c ON c.id = e.cancion_id LEFT JOIN audios au ON au.id = c.audio_id WHERE e.id = 1');
+  if (!e || audioDisponible(e.archivo)) return;
+  const ms = Date.now();
+  await empezar(await sacarDeCola(ms), ms);
+  await rellenarCola(ms);
 }
 
 /* ---------- Motor AzuraCast ---------- */
@@ -170,6 +190,7 @@ export async function ahora() {
   const np = await npAzura();
   if (np?.now_playing) return ahoraAzura(np);
   await avanzar();
+  await reemplazarSiFalta();
   const e = await uno<{ cancion_id: number; inicio: string; en_silencio: number; lista: string | null }>(
     'SELECT e.cancion_id, e.inicio, e.en_silencio, l.nombre AS lista FROM estado_radio e LEFT JOIN listas l ON l.id = e.lista_id WHERE e.id = 1');
   const actual = (await uno<Pista>(`${PISTA} WHERE c.id = ?`, [e!.cancion_id]))!;
