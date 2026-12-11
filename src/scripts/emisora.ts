@@ -117,7 +117,7 @@ function cargarAudio() {
     // Al terminar la canción se pide la siguiente al instante (con la pantalla del celular apagada
     // los temporizadores se frenan, así que no se puede esperar al reloj de la página)
     audio.addEventListener('ended', () => (sinRed ? siguienteSinRed() : sincronizar()));
-    audio.addEventListener('error', () => { if (navigator.onLine === false || estado?.stream) setTimeout(sincronizar, 1500); });
+    audio.addEventListener('error', () => { cargado = 0; setTimeout(sincronizar, 1500); }); // si un audio falla, se vuelve a preguntar qué suena
   }
   aplicarVol();
   if (estado.motor === 'sin-red') {

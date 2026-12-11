@@ -5,7 +5,7 @@
 //  · Archivos con versión (/_astro, /iconos, fuentes): primero la caché.
 //  · Audio (/audio/*.mp3): se guarda completo la primera vez que suena y se sirve por rangos sin red.
 // Control de actualizaciones: la versión nueva espera hasta que la página pide «SALTAR_ESPERA».
-const VERSION = 'epiis-v3';
+const VERSION = 'epiis-v4';
 const ESTATICOS = `${VERSION}-estaticos`, PAGINAS = `${VERSION}-paginas`, API = `${VERSION}-api`, AUDIO = 'epiis-audio';
 const PRECARGA = ['/escuchar', '/login', '/sin-red', '/404', '/500', '/manifest.webmanifest', '/favicon.svg', '/iconos/icono-192.png', '/iconos/icono-512.png'];
 
@@ -32,6 +32,11 @@ async function deCache(req, cache) {
 async function audio(req) {
   const url = new URL(req.url); url.search = '';
   const c = await caches.open(AUDIO);
+  // Con red, el reproductor pide el audio por partes («Range»): se lo deja ir directo al servidor para que
+  // empiece a sonar al instante (antes había que bajar el archivo entero primero). Sin red, se usa lo guardado.
+  if (req.headers.get('Range')) {
+    try { const res = await fetch(req); if (res.ok) return res; } catch { /* sin red: se sirve desde la caché */ }
+  }
   let entero = await c.match(url.href);
   if (!entero) {
     try {
