@@ -128,6 +128,12 @@ web.use(express.static('dist/client', {
   setHeaders: (res, ruta) => { if (ruta.endsWith('sw.js') || ruta.endsWith('.webmanifest')) res.setHeader('Cache-Control', 'no-cache'); },
 }));
 web.use(astro);
+// Ruta que no existe: se muestra la vista de recuperación 404 del proyecto (no la página en blanco de Express)
+web.use((req, res, next) => {
+  if (req.method !== 'GET' || req.path.startsWith('/api/') || req.path.startsWith('/audio/')) return next();
+  req.url = '/404';
+  astro(req, res, next);
+});
 
 // WebSocket del 4321 → túnel al backend 3001 (el navegador solo conoce el 4321 / la URL pública)
 function tunelVivo(req, socket, head) {
